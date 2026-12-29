@@ -1,0 +1,358 @@
+{
+ "question": {
+  "id": "eed1862d-d0dd-4ff0-aa77-f1f23252b357",
+  "slug": "tv-kdramas-best-general",
+  "text": "밤새 정주행할 한국 드라마 추천해 줘",
+  "status": "active",
+  "replaced_by": null,
+  "region_id": null,
+  "intent": "best",
+  "topic": null,
+  "categories": [
+   "content-tv-kdramas"
+  ]
+ },
+ "question_url": "https://www.genrank.com/ko-kr/q/tv-kdramas-best-general",
+ "week_start": "2026-12-27",
+ "cells_4w_from": "2026-12-06",
+ "cells_4w_to": "2026-12-27",
+ "methodology_version": "7.3",
+ "responses_measured_at_utc": {
+  "anthropic/claude-haiku-5.5": "2026-12-26T16:20:36.79+00:00",
+  "google/gemini-3.5-flash-lite": "2026-12-26T16:20:49.122+00:00",
+  "openai/gpt-6-luna": "2026-12-26T16:21:12.488+00:00",
+  "serpapi/google-ai-overview": "2026-12-26T16:21:13.999+00:00",
+  "serpapi/naver-ai-mode": "2026-12-26T16:22:03.916+00:00",
+  "serpapi/naver-ai-overview": "2026-12-26T16:20:33.719+00:00"
+ },
+ "models": [
+  {
+   "model_id": "anthropic/claude-haiku-5.5",
+   "name": "Claude Haiku 5.5",
+   "provider": "Anthropic"
+  },
+  {
+   "model_id": "google/gemini-3.5-flash-lite",
+   "name": "Gemini 3.5 Flash-Lite",
+   "provider": "Google"
+  },
+  {
+   "model_id": "openai/gpt-6-luna",
+   "name": "GPT-6 Luna",
+   "provider": "OpenAI"
+  },
+  {
+   "model_id": "serpapi/google-ai-overview",
+   "name": "Google AI Overviews",
+   "provider": "Google"
+  },
+  {
+   "model_id": "serpapi/naver-ai-mode",
+   "name": "Naver AI Tab",
+   "provider": "Naver"
+  },
+  {
+   "model_id": "serpapi/naver-ai-overview",
+   "name": "Naver AI Briefing",
+   "provider": "Naver"
+  }
+ ],
+ "dramas_total": 74,
+ "channels_total": 7,
+ "episodes_known": 18,
+ "episodes_unmentioned": 56,
+ "overnight_possible_default": 8,
+ "overnight_impossible_default": 10,
+ "overnight_possible_slugs": [
+  "킹덤",
+  "마스크걸",
+  "마이-네임",
+  "기리고",
+  "더-원더풀스",
+  "더-에이트쇼",
+  "a-killer-paradox-tv-series",
+  "이재-곧-죽습니다-content"
+ ],
+ "overnight_impossible_slugs": [
+  "오싹한-연애",
+  "판사-이한영",
+  "멋진-신세계-sbs-로맨틱-코미디-드라마",
+  "더-글로리",
+  "시그널",
+  "나의-아저씨",
+  "선재-업고-튀어",
+  "비밀의-숲",
+  "사랑의-불시착",
+  "무빙"
+ ],
+ "models_stating_episode_counts": 3,
+ "episode_model_names": [
+  "Gemini 3.5 Flash-Lite",
+  "GPT-6 Luna",
+  "Google AI Overviews"
+ ],
+ "per_model_episodes": {
+  "anthropic/claude-haiku-5.5": {
+   "model_name": "Claude Haiku 5.5",
+   "dramas": 0,
+   "slugs": []
+  },
+  "google/gemini-3.5-flash-lite": {
+   "model_name": "Gemini 3.5 Flash-Lite",
+   "dramas": 5,
+   "slugs": [
+    "나의-아저씨",
+    "더-글로리",
+    "무빙",
+    "시그널",
+    "이재-곧-죽습니다-content"
+   ]
+  },
+  "openai/gpt-6-luna": {
+   "model_name": "GPT-6 Luna",
+   "dramas": 5,
+   "slugs": [
+    "a-killer-paradox-tv-series",
+    "더-에이트쇼",
+    "마스크걸",
+    "마이-네임",
+    "킹덤"
+   ]
+  },
+  "serpapi/google-ai-overview": {
+   "model_name": "Google AI Overviews",
+   "dramas": 10,
+   "slugs": [
+    "기리고",
+    "더-원더풀스",
+    "멋진-신세계-sbs-로맨틱-코미디-드라마",
+    "비밀의-숲",
+    "사랑의-불시착",
+    "선재-업고-튀어",
+    "시그널",
+    "오싹한-연애",
+    "킹덤",
+    "판사-이한영"
+   ]
+  },
+  "serpapi/naver-ai-mode": {
+   "model_name": "Naver AI Tab",
+   "dramas": 0,
+   "slugs": []
+  },
+  "serpapi/naver-ai-overview": {
+   "model_name": "Naver AI Briefing",
+   "dramas": 0,
+   "slugs": []
+  }
+ },
+ "per_model_named": {
+  "anthropic/claude-haiku-5.5": {
+   "model_name": "Claude Haiku 5.5",
+   "dramas": 9
+  },
+  "google/gemini-3.5-flash-lite": {
+   "model_name": "Gemini 3.5 Flash-Lite",
+   "dramas": 5
+  },
+  "openai/gpt-6-luna": {
+   "model_name": "GPT-6 Luna",
+   "dramas": 5
+  },
+  "serpapi/google-ai-overview": {
+   "model_name": "Google AI Overviews",
+   "dramas": 10
+  },
+  "serpapi/naver-ai-mode": {
+   "model_name": "Naver AI Tab",
+   "dramas": 8
+  },
+  "serpapi/naver-ai-overview": {
+   "model_name": "Naver AI Briefing",
+   "dramas": 9
+  }
+ },
+ "ott_counts": {
+  "netflix": {
+   "key": "netflix",
+   "label": "넷플릭스",
+   "dramas": 16,
+   "drama_slugs": [
+    "킹덤",
+    "마스크걸",
+    "마이-네임",
+    "기리고",
+    "더-원더풀스",
+    "더-에이트쇼",
+    "a-killer-paradox-tv-series",
+    "오싹한-연애",
+    "멋진-신세계-sbs-로맨틱-코미디-드라마",
+    "더-글로리",
+    "시그널",
+    "선재-업고-튀어",
+    "비밀의-숲",
+    "사랑의-불시착",
+    "맨-끝줄-소년",
+    "스캔들-netflix-historical-thriller-series"
+   ],
+   "models": [
+    "anthropic/claude-haiku-5.5",
+    "google/gemini-3.5-flash-lite",
+    "openai/gpt-6-luna",
+    "serpapi/google-ai-overview"
+   ],
+   "model_names": [
+    "Claude Haiku 5.5",
+    "Gemini 3.5 Flash-Lite",
+    "GPT-6 Luna",
+    "Google AI Overviews"
+   ]
+  },
+  "tving": {
+   "key": "tving",
+   "label": "티빙",
+   "dramas": 6,
+   "drama_slugs": [
+    "이재-곧-죽습니다-content",
+    "오싹한-연애",
+    "판사-이한영",
+    "시그널",
+    "선재-업고-튀어",
+    "비밀의-숲"
+   ],
+   "models": [
+    "google/gemini-3.5-flash-lite",
+    "serpapi/google-ai-overview"
+   ],
+   "model_names": [
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews"
+   ]
+  },
+  "wavve": {
+   "key": "wavve",
+   "label": "웨이브",
+   "dramas": 1,
+   "drama_slugs": [
+    "판사-이한영"
+   ],
+   "models": [
+    "serpapi/google-ai-overview"
+   ],
+   "model_names": [
+    "Google AI Overviews"
+   ]
+  },
+  "disney": {
+   "key": "disney",
+   "label": "디즈니+",
+   "dramas": 1,
+   "drama_slugs": [
+    "무빙"
+   ],
+   "models": [
+    "google/gemini-3.5-flash-lite"
+   ],
+   "model_names": [
+    "Gemini 3.5 Flash-Lite"
+   ]
+  },
+  "ena": {
+   "key": "ena",
+   "label": "ENA",
+   "dramas": 1,
+   "drama_slugs": [
+    "아너-그녀들의-법정"
+   ],
+   "models": [
+    "anthropic/claude-haiku-5.5"
+   ],
+   "model_names": [
+    "Claude Haiku 5.5"
+   ]
+  },
+  "tvn": {
+   "key": "tvn",
+   "label": "tvN",
+   "dramas": 2,
+   "drama_slugs": [
+    "시그널",
+    "나의-아저씨"
+   ],
+   "models": [
+    "google/gemini-3.5-flash-lite"
+   ],
+   "model_names": [
+    "Gemini 3.5 Flash-Lite"
+   ]
+  },
+  "kbs2": {
+   "key": "kbs2",
+   "label": "KBS2",
+   "dramas": 1,
+   "drama_slugs": [
+    "은애하는-도적님아-드라마"
+   ],
+   "models": [
+    "anthropic/claude-haiku-5.5"
+   ],
+   "model_names": [
+    "Claude Haiku 5.5"
+   ]
+  }
+ },
+ "dramas_with_any_ott": 22,
+ "dramas_without_ott": 52,
+ "models_count_histogram": {
+  "0": 40,
+  "1": 25,
+  "2": 6,
+  "3": 3
+ },
+ "named_this_week": 34,
+ "named_4w_only": 40,
+ "defaults": {
+  "start_min": 1380,
+  "episode_min": 60,
+  "break_min": 0,
+  "wake_abs_min": 1860
+ },
+ "channels": [
+  {
+   "slug": "ena-television-channel",
+   "name": "ENA (TV 채널)",
+   "label": "ENA"
+  },
+  {
+   "slug": "디즈니",
+   "name": "디즈니+",
+   "label": "디즈니+"
+  },
+  {
+   "slug": "tving",
+   "name": "TVING",
+   "label": "티빙"
+  },
+  {
+   "slug": "kbs2",
+   "name": "KBS2",
+   "label": "KBS2"
+  },
+  {
+   "slug": "tvn",
+   "name": "tvN",
+   "label": "tvN"
+  },
+  {
+   "slug": "wavve",
+   "name": "Wavve",
+   "label": "웨이브"
+  },
+  {
+   "slug": "넷플릭스",
+   "name": "넷플릭스",
+   "label": "넷플릭스"
+  }
+ ],
+ "episodes_source_lines": 20
+}

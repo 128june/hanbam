@@ -1,0 +1,930 @@
+/* 한 밤 (HANBAM) — 밤새 정주행 시계
+   데이터: GenRank 한국어 인덱스 질문 tv-kdramas-best-general (측정 주 2026-12-27) · 출처: GenRank.com */
+(function () {
+  'use strict';
+
+  const DATA_EL = document.getElementById('hanbam-data');
+  if (!DATA_EL) return;
+
+  let D = null;
+  try { D = JSON.parse(DATA_EL.textContent); } catch (e) { fatal('시계 데이터를 읽지 못했어요. 새로고침해 주세요.'); return; }
+  if (!D || !Array.isArray(D.dramas)) { fatal('시계 데이터 형식이 올바르지 않아요.'); return; }
+
+  const C = D.constants || {};
+  const WAKE_ABS = Number(C.wake_abs) || 1860;         // 시작한 날 다음 날 07:00
+  const DEFAULT_START = Number(C.default_start) || 1380; // 23:00
+  const DEFAULT_BREAK = 0;
+  const ATTRIBUTION = C.attribution || '출처: GenRank.com';
+  const SITE = C.site || 'https://128june.github.io/hanbam';
+  const STORAGE_KEY = 'hanbam.saved.v1';
+
+  const dramas = D.dramas;
+  const bySlug = Object.create(null);
+  const cardsBySlug = Object.create(null);
+  const OTT_LABEL = Object.create(null);
+  (D.ott || []).forEach(function (o) { OTT_LABEL[o.key] = o.label; });
+  dramas.forEach(function (d) { bySlug[d.slug] = d; });
+
+  const $ = function (sel, root) { return (root || document).querySelector(sel); };
+  const $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  const byId = function (id) { return document.getElementById(id); };
+
+  const els = {
+    sky: byId('sky'), skyPhase: byId('sky-phase'), skyTime: byId('sky-time'),
+    sun: byId('sun'), moon: byId('moon'),
+    hourHand: byId('hour-hand'), minuteHand: byId('minute-hand'),
+    epNow: byId('ep-now'), epTotal: byId('ep-total'), epStatus: byId('ep-status'), epStrip: byId('ep-strip'),
+    select: byId('drama-select'), quick: byId('quick-picks'),
+    runBtn: byId('run-btn'), runLabel: byId('run-label'), runSub: byId('run-sub'),
+    result: byId('result'), resKicker: byId('result-kicker'), resMain: byId('result-main'), resSub: byId('result-sub'),
+    resNote: byId('result-note'), verdict: byId('verdict'),
+    spanWrap: byId('spanbar-wrap'), spanStart: byId('span-start'), spanEnd: byId('span-end'), spanWake: byId('span-wake'),
+    spanOk: byId('span-ok'), spanOver: byId('span-over'), spanBuffer: byId('span-buffer'),
+    btnCard: byId('btn-card'), btnIcs: byId('btn-ics'), actionMsg: byId('action-msg'), cardError: byId('card-error'),
+    startRange: byId('start-range'), startOut: byId('start-out'), calcNote: byId('calc-note'),
+    tabs: $$('.tab'), ottChips: $$('.ott-chip'), ottClear: byId('ott-clear'), search: byId('search'),
+    listStatus: byId('list-status'), listEmpty: byId('list-empty'),
+    savedList: byId('saved-list'), savedEmpty: byId('saved-empty'), savedCount: byId('saved-count'), savedHeadingCount: byId('saved-heading-count'),
+    storageWarn: byId('storage-warning'),
+    tabPossibleCount: byId('tab-possible-count'), tabOverCount: byId('tab-over-count'), navPossibleCount: byId('nav-possible-count'),
+    canvas: byId('share-canvas'), jsError: byId('js-error'), liveStatus: byId('live-status')
+  };
+
+  if (!els.sky || !els.select || !els.runBtn || !els.result) { fatal('시계 화면 요소를 찾지 못했어요.'); return; }
+
+  function fatal(msg) {
+    const box = document.getElementById('js-error');
+    if (box) { box.hidden = false; box.textContent = msg; }
+  }
+
+  const state = {
+    startMin: DEFAULT_START, epMin: 60, breakMin: DEFAULT_BREAK,
+    slug: D.default_slug || (dramas[0] && dramas[0].slug),
+    tab: 'all', ott: new Set(), query: '',
+    saved: { items: Object.create(null) }, storageOk: true,
+    raf: 0, running: false, stripEpisodes: -1, lastRes: null
+  };
+
+  /* ---------------- 시간 계산 ---------------- */
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function wrapDay(m) { return ((Math.round(m) % 1440) + 1440) % 1440; }
+  function fmtClock(absMin) { const m = wrapDay(absMin); return pad2(Math.floor(m / 60)) + ':' + pad2(m % 60); }
+  function periodOf(h) { if (h < 5) return '새벽'; if (h < 9) return '아침'; if (h < 12) return '오전'; if (h === 12) return '낮'; if (h < 18) return '오후'; return '밤'; }
+  function koreanTime(absMin) {
+    const m = wrapDay(absMin); const h = Math.floor(m / 60); const mm = m % 60;
+    const h12 = (h % 12 === 0) ? 12 : (h % 12);
+    return periodOf(h) + ' ' + h12 + ':' + pad2(mm);
+  }
+  function fmtDuration(mins) {
+    const h = Math.floor(mins / 60), m = mins % 60; const parts = [];
+    if (h) parts.push(h + '시간'); if (m) parts.push(m + '분');
+    if (!parts.length) parts.push('0분');
+    return parts.join(' ');
+  }
+  function totalMinutes(eps, epMin, brk) { return eps * epMin + Math.max(0, eps - 1) * brk; }
+  function dayWordOf(startAbs, endAbs) {
+    const sd = Math.floor(startAbs / 1440), ed = Math.floor(endAbs / 1440);
+    if (ed === sd) return '같은 날';
+    if (ed === sd + 1) return '다음 날';
+    return (ed - sd) + '일 뒤';
+  }
+  function clampStart(v) {
+    v = Number(v);
+    if (!isFinite(v)) return DEFAULT_START;
+    return Math.min(1560, Math.max(1200, Math.round(v / 30) * 30));
+  }
+
+  /* 23:00 시작 · 1화 60분 · 쉬는 시간 0분 · 기상 07:00 기준의 결과 계산 */
+  function computeResult(d, start, epMin, brk) {
+    if (!d || d.episodes == null) return null;
+    const total = totalMinutes(d.episodes, epMin, brk);
+    const endAbs = start + total;
+    const dayWord = dayWordOf(start, endAbs);
+    const timeText = koreanTime(endAbs);
+    const overnight = endAbs <= WAKE_ABS;
+    let verdict, kind;
+    if (overnight) {
+      const diff = WAKE_ABS - endAbs;
+      kind = 'ok';
+      verdict = diff === 0 ? '밤샘 가능 — 딱 기상 시간 07:00에 끝나요'
+        : '밤샘 가능 — 기상 07:00보다 ' + fmtDuration(diff) + ' 먼저 끝나요';
+    } else {
+      kind = 'fail';
+      verdict = '밤샘 실패 — 기상 07:00을 ' + fmtDuration(endAbs - WAKE_ABS) + ' 넘겨요';
+    }
+    return {
+      total: total, endAbs: endAbs, dayWord: dayWord, timeText: timeText,
+      overnight: overnight, verdict: verdict, kind: kind,
+      kicker: fmtClock(start) + '에 시작하면',
+      main: dayWord + ' ' + timeText + '에 끝납니다',
+      sub: d.episodes + '부작 · 1화 ' + epMin + '분 · 쉬는 시간 ' + brk + '분 · 총 ' + fmtDuration(total),
+      note: d.episodes_note || '',
+      episodes: d.episodes, start: start, epMin: epMin, breakMin: brk
+    };
+  }
+
+  /* ---------------- 하늘 (시각별 그라데이션) ---------------- */
+  const SKY_KEYS = [
+    [0, [5, 9, 24], [11, 18, 44], [22, 33, 68]],
+    [300, [7, 12, 32], [18, 28, 62], [40, 54, 92]],
+    [345, [18, 28, 60], [72, 68, 104], [164, 102, 84]],
+    [390, [26, 44, 88], [162, 104, 84], [250, 156, 82]],
+    [450, [80, 128, 186], [214, 170, 142], [255, 216, 152]],
+    [510, [104, 162, 216], [180, 216, 240], [255, 238, 204]],
+    [750, [120, 180, 234], [198, 228, 248], [255, 246, 224]],
+    [1020, [86, 134, 188], [214, 186, 160], [255, 214, 150]],
+    [1110, [34, 54, 98], [150, 104, 86], [240, 150, 84]],
+    [1170, [10, 16, 38], [20, 32, 68], [44, 54, 92]],
+    [1440, [5, 9, 24], [11, 18, 44], [22, 33, 68]]
+  ];
+  const STAR_KEYS = [[0, 1], [300, 0.95], [345, 0.55], [390, 0.18], [450, 0], [1020, 0], [1110, 0.1], [1170, 0.65], [1320, 0.95], [1440, 1]];
+
+  function findSegment(keys, t) {
+    for (let i = 0; i < keys.length - 1; i++) {
+      if (t >= keys[i][0] && t <= keys[i + 1][0]) {
+        const span = (keys[i + 1][0] - keys[i][0]) || 1;
+        return { t: (t - keys[i][0]) / span, a: keys[i], b: keys[i + 1] };
+      }
+    }
+    const last = keys[keys.length - 1];
+    return { t: 0, a: last, b: last };
+  }
+  function mixRgb(a, b, t) { return [Math.round(a[0] + (b[0] - a[0]) * t), Math.round(a[1] + (b[1] - a[1]) * t), Math.round(a[2] + (b[2] - a[2]) * t)]; }
+  function rgbStr(c) { return 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')'; }
+
+  function skyAt(absMin) {
+    const tod = wrapDay(absMin);
+    const k = findSegment(SKY_KEYS, tod);
+    const sk = findSegment(STAR_KEYS, tod);
+    return {
+      top: mixRgb(k.a[1], k.b[1], k.t), mid: mixRgb(k.a[2], k.b[2], k.t), bot: mixRgb(k.a[3], k.b[3], k.t),
+      star: sk.a[1] + (sk.b[1] - sk.a[1]) * sk.t, tod: tod
+    };
+  }
+  function phaseOf(absMin) {
+    const tod = wrapDay(absMin);
+    if (tod >= 1170 || tod < 300) return { key: 'night', label: '밤' };
+    if (tod < 345) return { key: 'predawn', label: '새벽' };
+    if (tod < 390) return { key: 'dawn', label: '여명' };
+    if (tod < 450) return { key: 'sunrise', label: '일출' };
+    if (tod < 1020) return { key: 'day', label: '낮' };
+    return { key: 'sunset', label: '노을' };
+  }
+
+  function applySky(absMin) {
+    const s = skyAt(absMin);
+    els.sky.style.setProperty('--sky-top', rgbStr(s.top));
+    els.sky.style.setProperty('--sky-mid', rgbStr(s.mid));
+    els.sky.style.setProperty('--sky-bot', rgbStr(s.bot));
+    els.sky.style.setProperty('--stars', String(s.star.toFixed(2)));
+    const ph = phaseOf(absMin);
+    els.sky.dataset.phase = ph.key;
+    if (els.skyPhase) els.skyPhase.textContent = ph.label;
+    if (els.skyTime) els.skyTime.textContent = fmtClock(absMin);
+
+    const sunT = (s.tod - 330) / 900; // 05:30~20:30 (시계 다이얼 오른쪽에서 떠올라)
+    if (sunT >= 0 && sunT <= 1) {
+      els.sun.style.left = (44 + sunT * 52) + '%';
+      els.sun.style.bottom = (10 + Math.sin(sunT * Math.PI) * 50) + '%';
+      els.sun.style.opacity = String(Math.min(1, Math.min(sunT, 1 - sunT) * 12));
+    } else { els.sun.style.opacity = '0'; }
+
+    const moonT = s.tod >= 1170 ? (s.tod - 1170) / 630 : (s.tod + 270) / 630; // 19:30~06:00
+    if (moonT >= 0 && moonT <= 1) {
+      els.moon.style.left = (10 + moonT * 80) + '%';
+      els.moon.style.bottom = (10 + Math.sin(moonT * Math.PI) * 46) + '%';
+      els.moon.style.opacity = String(Math.min(1, Math.min(moonT, 1 - moonT) * 14));
+    } else { els.moon.style.opacity = '0'; }
+  }
+
+  function setHands(absMin) {
+    const m = wrapDay(absMin);
+    const hourDeg = ((m / 60) % 12) * 30;
+    const minDeg = (m % 60) * 6;
+    if (els.hourHand) els.hourHand.setAttribute('transform', 'rotate(' + hourDeg.toFixed(2) + ' 64 64)');
+    if (els.minuteHand) els.minuteHand.setAttribute('transform', 'rotate(' + minDeg.toFixed(2) + ' 64 64)');
+  }
+
+  function buildStrip(n) {
+    if (state.stripEpisodes === n) return;
+    state.stripEpisodes = n;
+    els.epStrip.innerHTML = '';
+    els.epStrip.style.gridTemplateColumns = 'repeat(' + n + ', minmax(0, 1fr))';
+    for (let i = 1; i <= n; i++) {
+      const t = document.createElement('span');
+      t.className = 'tick'; t.dataset.ep = String(i);
+      els.epStrip.appendChild(t);
+    }
+  }
+  function paintStrip(epIdx) {
+    const ticks = els.epStrip.children;
+    for (let i = 0; i < ticks.length; i++) {
+      const k = i + 1;
+      ticks[i].classList.toggle('on', k <= epIdx);
+      ticks[i].classList.toggle('is-current', k === epIdx);
+    }
+  }
+  function setEpLine(epIdx, eps, status) {
+    if (els.epNow) els.epNow.textContent = epIdx + '화';
+    if (els.epTotal) els.epTotal.textContent = eps != null ? eps + '화' : '—';
+    if (els.epStatus) els.epStatus.textContent = status;
+  }
+  function setView(absMin, epIdx, status) {
+    applySky(absMin); setHands(absMin);
+    if (epIdx != null) paintStrip(epIdx);
+    if (status) { els.epStatus.textContent = status; }
+  }
+
+  /* ---------------- 결과 표시 ---------------- */
+  function fillResult(res) {
+    els.resKicker.textContent = res.kicker;
+    els.resMain.textContent = res.main;
+    els.resSub.textContent = res.sub;
+    if (res.note) { els.resNote.hidden = false; els.resNote.textContent = res.note; } else { els.resNote.hidden = true; els.resNote.textContent = ''; }
+    els.verdict.hidden = false;
+    els.verdict.textContent = res.verdict;
+    els.verdict.className = 'verdict ' + res.kind;
+    els.spanWrap.hidden = false;
+    const span = Math.max(res.endAbs, WAKE_ABS) - res.start;
+    const okMin = Math.min(res.endAbs, WAKE_ABS) - res.start;
+    const overMin = Math.max(0, res.endAbs - WAKE_ABS);
+    const bufMin = Math.max(0, WAKE_ABS - res.endAbs);
+    els.spanOk.style.width = (okMin / span * 100) + '%';
+    els.spanOver.style.width = (overMin / span * 100) + '%';
+    els.spanBuffer.style.width = (bufMin / span * 100) + '%';
+    els.spanStart.textContent = fmtClock(res.start);
+    els.spanEnd.textContent = fmtClock(res.endAbs);
+    els.spanWake.style.left = (okMin / span * 100) + '%';
+  }
+
+  function renderHero() {
+    const d = bySlug[state.slug];
+    if (!d) return;
+    if (state.raf) { cancelAnimationFrame(state.raf); state.raf = 0; }
+    state.running = false;
+    document.body.dataset.sim = 'idle';
+    els.result.classList.remove('is-stamped', 'is-pending');
+    els.runBtn.classList.remove('is-running');
+
+    const res = computeResult(d, state.startMin, state.epMin, state.breakMin);
+    state.lastRes = res;
+
+    if (!res) {
+      els.result.dataset.known = 'false';
+      els.result.dataset.verdict = 'unknown';
+      els.resKicker.textContent = 'AI 답변에 회차 수가 없어요';
+      els.resMain.textContent = '회차 수 미언급';
+      els.resSub.textContent = '이 드라마는 답변 원문에 회차 수가 없어 종료 시각을 계산할 수 없어요. 회차 수가 적힌 18편을 고르거나 GenRank 원문에서 확인해 보세요.';
+      els.resNote.hidden = true; els.resNote.textContent = '';
+      els.verdict.hidden = true;
+      els.spanWrap.hidden = true;
+      els.epStrip.hidden = true; els.epStrip.innerHTML = ''; state.stripEpisodes = -1;
+      if (els.epNow) els.epNow.textContent = '회차 수';
+      if (els.epTotal) els.epTotal.textContent = '미언급';
+      if (els.epStatus) els.epStatus.textContent = '계산 불가';
+      els.runBtn.disabled = true;
+      els.runLabel.textContent = '밤새 ▶';
+      els.runSub.textContent = '회차 수가 없어 계산할 수 없어요';
+      els.btnCard.disabled = true; els.btnIcs.disabled = true;
+      setView(state.startMin, null);
+      return;
+    }
+
+    els.result.dataset.known = 'true';
+    els.result.dataset.verdict = res.kind;
+    els.runBtn.disabled = false;
+    els.runLabel.textContent = '밤새 ▶';
+    els.runSub.textContent = '시계 돌리기';
+    els.btnCard.disabled = false; els.btnIcs.disabled = false;
+    els.epStrip.hidden = false;
+    buildStrip(d.episodes);
+    fillResult(res);
+    setEpLine(1, d.episodes, '정주행 전');
+    setView(state.startMin, 1, '정주행 전');
+  }
+
+  /* ---------------- 시뮬레이션 ---------------- */
+  function runSimulation() {
+    const d = bySlug[state.slug];
+    if (!d || d.episodes == null || state.running) return;
+    const res = computeResult(d, state.startMin, state.epMin, state.breakMin);
+    if (!res) return;
+    const eps = d.episodes, epMin = state.epMin, brk = state.breakMin, start = state.startMin, total = res.total;
+    if (state.raf) cancelAnimationFrame(state.raf);
+    state.running = true;
+    document.body.dataset.sim = 'running';
+    els.result.classList.remove('is-stamped');
+    els.result.classList.add('is-pending');
+    els.runBtn.disabled = true;
+    els.runBtn.classList.add('is-running');
+    els.runLabel.textContent = '정주행 중…';
+    els.runSub.textContent = '시계가 빨리 감겨요';
+    buildStrip(eps);
+
+    const reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const realMs = Math.max(2800, Math.min(6400, 1500 + total * 4.4));
+
+    function finish() {
+      state.raf = 0; state.running = false;
+      document.body.dataset.sim = 'done';
+      setView(start + total, eps, '끝');
+      setEpLine(eps, eps, '끝');
+      fillResult(res);
+      els.result.classList.remove('is-pending');
+      els.result.classList.add('is-stamped');
+      els.runBtn.disabled = false;
+      els.runBtn.classList.remove('is-running');
+      els.runLabel.textContent = '밤새 ▶';
+      els.runSub.textContent = '다시 돌리기';
+      if (els.liveStatus) els.liveStatus.textContent = res.kicker + ' ' + res.main + '. ' + res.verdict;
+    }
+    if (reduced) { finish(); return; }
+
+    const t0 = performance.now();
+    function frame(now) {
+      const t = Math.min(1, (now - t0) / realMs);
+      const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const elapsed = e * total;
+      const abs = start + elapsed;
+      const unit = epMin + brk;
+      let epIdx = 1 + Math.floor(elapsed / unit);
+      if (epIdx > eps) epIdx = eps;
+      if (epIdx < 1) epIdx = 1;
+      setView(abs, epIdx);
+      setEpLine(epIdx, eps, '보는 중');
+      if (t < 1) state.raf = requestAnimationFrame(frame); else finish();
+    }
+    state.raf = requestAnimationFrame(frame);
+  }
+
+  /* ---------------- 공유 결과 카드 (1080×1080 PNG) ---------------- */
+  function fitFont(ctx, text, weight, family, size, maxWidth) {
+    let s = size;
+    while (s > 20) {
+      ctx.font = weight + ' ' + s + 'px ' + family;
+      if (ctx.measureText(text).width <= maxWidth) break;
+      s -= 2;
+    }
+    return s;
+  }
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+  function cardLines(d, res) {
+    const criteria = (state.epMin !== 60 || state.breakMin !== 0 || state.startMin !== DEFAULT_START)
+      ? '내 기준: ' + fmtClock(state.startMin) + ' 시작 · 1화 ' + state.epMin + '분 · 쉬는 시간 ' + state.breakMin + '분'
+      : '기본 기준: 23:00 시작 · 1화 60분 · 쉬는 시간 0분';
+    return [
+      '한 밤 — 밤새 정주행 시계',
+      d.short_name,
+      d.episodes + '부작 · 1화 ' + state.epMin + '분 · 쉬는 시간 ' + state.breakMin + '분',
+      fmtClock(state.startMin) + ' → ' + res.dayWord + ' ' + res.timeText,
+      res.verdict,
+      'AI 6곳 중 ' + d.models_count + '곳이 꼽음 · 측정 주 ' + (C.week_start || '2026-12-27'),
+      criteria, ATTRIBUTION, '128june.github.io/hanbam'
+    ];
+  }
+
+  function drawCard(canvas, d, res) {
+    const W = 1080, H = 1080;
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('canvas 2d context unavailable');
+    const SERIF = '"Noto Serif KR", "Noto Serif CJK KR", Georgia, serif';
+    const SANS = '"Pretendard", "Noto Sans KR", "Noto Sans CJK KR", sans-serif';
+
+    const sky = skyAt(res.endAbs);
+    const ph = phaseOf(res.endAbs);
+    const g = ctx.createLinearGradient(0, 0, 0, 460);
+    g.addColorStop(0, rgbStr(sky.top)); g.addColorStop(0.56, rgbStr(sky.mid)); g.addColorStop(1, rgbStr(sky.bot));
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, 460);
+
+    const startSky = skyAt(res.start);
+    if (startSky.star > 0.02) {
+      ctx.fillStyle = 'rgba(255,255,255,' + (0.8 * startSky.star).toFixed(2) + ')';
+      for (let i = 0; i < 64; i++) {
+        const x = (i * 149 + 41) % W, y = (i * 97 + 23) % 420;
+        ctx.beginPath(); ctx.arc(x, y, (i % 6 === 0) ? 3.2 : 1.9, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    const light = (ph.key === 'day' || ph.key === 'sunrise' || ph.key === 'dawn' || ph.key === 'sunset' || ph.key === 'predawn');
+    if (light) {
+      const sx = 830, sy = 250;
+      const sg = ctx.createRadialGradient(sx, sy, 12, sx, sy, 180);
+      sg.addColorStop(0, 'rgba(255,246,214,0.96)'); sg.addColorStop(0.4, 'rgba(255,196,110,0.72)'); sg.addColorStop(1, 'rgba(255,170,80,0)');
+      ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx, sy, 180, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff3cf'; ctx.beginPath(); ctx.arc(sx, sy, 66, 0, Math.PI * 2); ctx.fill();
+    } else {
+      const mx = 846, my = 190;
+      const mg = ctx.createRadialGradient(mx, my, 8, mx, my, 150);
+      mg.addColorStop(0, 'rgba(238,236,212,0.55)'); mg.addColorStop(1, 'rgba(238,236,212,0)');
+      ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(mx, my, 150, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f1ecd2'; ctx.beginPath(); ctx.arc(mx, my, 58, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // skyline silhouette
+    const blocks = [[0, 0, 380, 120], [120, 0, 340, 56], [176, 0, 400, 90], [266, 0, 352, 64], [330, 0, 410, 120], [450, 0, 372, 70], [520, 0, 418, 60], [580, 0, 344, 76], [656, 0, 402, 90], [746, 0, 366, 70], [816, 0, 414, 60], [876, 0, 350, 70], [946, 0, 398, 80], [1026, 0, 372, 54]];
+    ctx.fillStyle = 'rgba(5,8,18,0.94)';
+    blocks.forEach(function (b) { ctx.fillRect(b[0], b[2], b[3], 460 - b[2]); });
+    ctx.fillRect(0, 452, W, 8);
+
+    const ink = light ? '#0f1728' : '#f5f7ff';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = ink;
+    ctx.font = '700 116px ' + SERIF;
+    ctx.fillText('한 밤', 64, 190);
+    ctx.font = '600 34px ' + SANS;
+    ctx.globalAlpha = 0.86;
+    ctx.fillText('밤새 정주행 시계', 66, 244);
+    ctx.globalAlpha = 1;
+
+    // lower dark panel
+    ctx.fillStyle = '#080e20'; ctx.fillRect(0, 460, W, H - 460);
+    ctx.fillStyle = '#ffd9a6'; ctx.font = '700 30px ' + SANS;
+    ctx.fillText("AI가 '밤새 정주행'이라 추천한 드라마", 64, 536);
+
+    ctx.fillStyle = '#ffffff';
+    const nameSize = fitFont(ctx, d.short_name, '700', SERIF, 104, W - 128);
+    ctx.font = '700 ' + nameSize + 'px ' + SERIF;
+    ctx.fillText(d.short_name, 64, 652);
+
+    ctx.fillStyle = '#aebbd9'; ctx.font = '500 32px ' + SANS;
+    ctx.fillText(d.episodes + '부작 · 1화 ' + state.epMin + '분 · 쉬는 시간 ' + state.breakMin + '분 · 총 ' + fmtDuration(res.total), 64, 712);
+
+    ctx.fillStyle = '#ffffff';
+    const timeStr = fmtClock(state.startMin) + ' → ' + res.dayWord + ' ' + res.timeText;
+    const timeSize = fitFont(ctx, timeStr, '700', SERIF, 66, W - 128);
+    ctx.font = '700 ' + timeSize + 'px ' + SERIF;
+    ctx.fillText(timeStr, 64, 806);
+
+    // verdict pill
+    ctx.font = '800 30px ' + SANS;
+    const vw = Math.min(W - 128, ctx.measureText(res.verdict).width + 52);
+    ctx.fillStyle = res.overnight ? '#0f3a2c' : '#3a1d26';
+    roundRect(ctx, 64, 838, vw, 58, 29); ctx.fill();
+    ctx.fillStyle = res.overnight ? '#a8f5d3' : '#ffc1b6';
+    ctx.fillText(res.verdict, 90, 877);
+
+    ctx.fillStyle = '#93a2c4'; ctx.font = '500 25px ' + SANS;
+    const crit = '기상 07:00 기준 · AI 6곳 중 ' + d.models_count + '곳이 꼽음 · 측정 주 ' + (C.week_start || '2026-12-27');
+    ctx.fillText(crit, 64, 944);
+
+    ctx.strokeStyle = 'rgba(150,172,226,0.25)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(64, 976); ctx.lineTo(W - 64, 976); ctx.stroke();
+
+    ctx.fillStyle = '#ffd9a6'; ctx.font = '800 34px ' + SANS;
+    ctx.fillText(ATTRIBUTION, 64, 1030);
+    ctx.fillStyle = '#aebbd9'; ctx.font = '600 26px ' + SANS;
+    ctx.textAlign = 'right';
+    ctx.fillText('128june.github.io/hanbam', W - 64, 1030);
+    ctx.textAlign = 'left';
+
+    // accessibly-readable text alternative
+    canvas.setAttribute('aria-label', cardLines(d, res).join(' / '));
+  }
+
+  function showActionMsg(msg, isError) {
+    if (!els.actionMsg) return;
+    els.actionMsg.textContent = msg || '';
+    els.actionMsg.classList.toggle('is-error', !!isError);
+  }
+  function showCardError(msg) {
+    if (els.cardError) { els.cardError.hidden = false; els.cardError.textContent = msg; }
+    showActionMsg(msg, true);
+  }
+
+  function downloadCard() {
+    const d = bySlug[state.slug], res = state.lastRes;
+    if (!d || !res) return;
+    if (els.cardError) els.cardError.hidden = true;
+    try {
+      drawCard(els.canvas, d, res);
+      els.canvas.toBlob(function (blob) {
+        if (!blob) { showCardError('브라우저가 이미지를 만들지 못했어요. 화면을 캡처해 주세요.'); return; }
+        try {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = 'hanbam-' + d.slug + '.png';
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+          showActionMsg('결과 카드 PNG(1080×1080)를 내려받았어요 — ' + ATTRIBUTION + ' 표기 포함', false);
+        } catch (err) { showCardError('이 브라우저에서는 파일을 내려받지 못했어요.'); }
+      }, 'image/png');
+    } catch (err) {
+      showCardError('이 브라우저에서는 결과 카드를 만들지 못했어요. 화면을 캡처해 주세요.');
+    }
+  }
+
+  /* ---------------- 캘린더 (.ics) ---------------- */
+  function icsEscape(s) { return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+  function foldIcsLine(line) {
+    const out = []; let cur = ''; let curLen = 0;
+    for (const ch of line) {
+      const l = new TextEncoder().encode(ch).length;
+      if (curLen + l > 75) { out.push(cur); cur = ' '; curLen = 1; }
+      cur += ch; curLen += l;
+    }
+    out.push(cur);
+    return out.join('\r\n');
+  }
+  function toIcsUtc(dt) { return dt.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z'); }
+
+  function buildIcs(d, res) {
+    const now = new Date();
+    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+    const startDt = new Date(midnight.getTime() + res.start * 60000);
+    const endDt = new Date(startDt.getTime() + res.total * 60000);
+    const detailUrl = SITE + d.detail_path;
+    const summary = '밤샘 정주행: ' + d.short_name + ' ' + d.episodes + '부작';
+    const desc = [
+      fmtClock(res.start) + ' 시작 → ' + res.dayWord + ' ' + res.timeText + ' 종료',
+      res.sub, res.verdict,
+      'AI 6곳 중 ' + d.models_count + '곳이 꼽은 드라마 · 측정 주 ' + (C.week_start || '2026-12-27'),
+      ATTRIBUTION + ' · ' + detailUrl,
+      '원 질문: ' + (C.question_url || 'https://www.genrank.com/ko-kr/q/tv-kdramas-best-general')
+    ].join('\n');
+    const lines = [
+      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//HANBAM//밤새 정주행 시계//KO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+      'BEGIN:VTIMEZONE', 'TZID:Asia/Seoul', 'BEGIN:STANDARD', 'DTSTART:19500101T000000', 'TZOFFSETFROM:+0900', 'TZOFFSETTO:+0900', 'TZNAME:KST', 'END:STANDARD', 'END:VTIMEZONE',
+      'BEGIN:VEVENT',
+      'UID:hanbam-' + encodeURIComponent(d.slug) + '-' + toIcsUtc(startDt) + '@128june.github.io',
+      'DTSTAMP:' + toIcsUtc(new Date()),
+      'DTSTART:' + toIcsUtc(startDt),
+      'DTEND:' + toIcsUtc(endDt),
+      'SUMMARY:' + icsEscape(summary),
+      'DESCRIPTION:' + icsEscape(desc),
+      'URL:' + detailUrl,
+      'LOCATION:128june.github.io/hanbam',
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEscape('밤샘 정주행 시작: ' + d.short_name + ' ' + d.episodes + '부작'), 'TRIGGER:PT0M', 'END:VALARM',
+      'END:VEVENT', 'END:VCALENDAR'
+    ];
+    return lines.map(foldIcsLine).join('\r\n') + '\r\n';
+  }
+
+  function downloadIcs() {
+    const d = bySlug[state.slug], res = state.lastRes;
+    if (!d || !res) return;
+    try {
+      const blob = new Blob([buildIcs(d, res)], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'hanbam-' + d.slug + '.ics';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      showActionMsg('캘린더 파일(.ics)을 내려받았어요 — ' + res.kicker + ' ' + res.main, false);
+    } catch (err) {
+      showActionMsg('이 브라우저에서는 캘린더 파일을 만들지 못했어요.', true);
+    }
+  }
+
+  /* ---------------- 목록 필터 ---------------- */
+  function isOvernight(d) {
+    const r = computeResult(d, state.startMin, state.epMin, state.breakMin);
+    return !!(r && r.overnight);
+  }
+
+  function refreshListDynamics() {
+    let poss = 0, over = 0;
+    dramas.forEach(function (d) {
+      const card = cardsBySlug[d.slug];
+      if (!card || d.episodes == null) return;
+      const r = computeResult(d, state.startMin, state.epMin, state.breakMin);
+      const t = card.querySelector('[data-role="card-result"]');
+      if (t) t.textContent = fmtClock(state.startMin) + ' → ' + r.dayWord + ' ' + r.timeText + ' · ' + (r.overnight ? '밤샘 가능' : '밤샘 불가');
+      card.dataset.overnight = r.overnight ? '1' : '0';
+      card.classList.toggle('is-overnight', r.overnight);
+      if (r.overnight) poss++; else over++;
+    });
+    if (els.tabPossibleCount) els.tabPossibleCount.textContent = String(poss);
+    if (els.tabOverCount) els.tabOverCount.textContent = String(over);
+    if (els.navPossibleCount) els.navPossibleCount.textContent = String(poss);
+
+    const d = bySlug[state.slug];
+    if (els.calcNote) {
+      if (d && d.episodes != null) {
+        const total = totalMinutes(d.episodes, state.epMin, state.breakMin);
+        els.calcNote.textContent = state.breakMin > 0
+          ? d.episodes + '화 × ' + state.epMin + '분 + 쉬는 시간 ' + state.breakMin + '분 × ' + (d.episodes - 1) + '번 = ' + fmtDuration(total)
+          : d.episodes + '화 × ' + state.epMin + '분 = ' + fmtDuration(total);
+      } else {
+        els.calcNote.textContent = '회차 수 미언급 — 계산할 수 없어요';
+      }
+    }
+  }
+
+  function applyFilters() {
+    let shown = 0;
+    const q = state.query.trim().toLowerCase();
+    dramas.forEach(function (d) {
+      const card = cardsBySlug[d.slug];
+      if (!card) return;
+      let ok = true;
+      if (state.tab === 'possible') ok = d.episodes != null && isOvernight(d);
+      else if (state.tab === 'over') ok = d.episodes != null && !isOvernight(d);
+      else if (state.tab === 'unknown') ok = d.episodes == null;
+      if (ok && state.ott.size > 0) ok = d.ott.some(function (k) { return state.ott.has(k); });
+      if (ok && q) ok = d.name.toLowerCase().indexOf(q) >= 0 || d.short_name.toLowerCase().indexOf(q) >= 0 || d.slug.toLowerCase().indexOf(q) >= 0;
+      card.hidden = !ok;
+      if (ok) shown++;
+    });
+    els.tabs.forEach(function (t) { t.setAttribute('aria-pressed', t.dataset.tab === state.tab ? 'true' : 'false'); });
+    const tabName = { all: '전체', possible: '밤샘 가능', over: '밤샘 불가', unknown: '회차 미언급' }[state.tab] || '전체';
+    const parts = [tabName];
+    if (state.ott.size) parts.push(Array.from(state.ott).map(function (k) { return OTT_LABEL[k] || k; }).join('·'));
+    if (q) parts.push("'" + state.query.trim() + "'");
+    if (els.listStatus) els.listStatus.textContent = parts.join(' · ') + ' — ' + shown + '편 표시 중 (전체 ' + dramas.length + '편)';
+    if (els.listEmpty) els.listEmpty.hidden = shown !== 0;
+    if (els.ottClear) els.ottClear.hidden = state.ott.size === 0;
+  }
+
+  /* ---------------- 내 목록 (localStorage) ---------------- */
+  function markStorageBlocked() {
+    state.storageOk = false;
+    if (els.storageWarn) els.storageWarn.hidden = false;
+  }
+  function readSaved() {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { items: Object.create(null) };
+      const p = JSON.parse(raw);
+      const items = Object.create(null);
+      if (p && p.items && typeof p.items === 'object') {
+        Object.keys(p.items).forEach(function (k) {
+          if (!bySlug[k]) return;
+          const it = p.items[k] || {};
+          items[k] = { addedAt: Number(it.addedAt) || 0, watched: !!it.watched, progress: Math.max(0, Math.floor(Number(it.progress) || 0)) };
+        });
+      }
+      return { items: items };
+    } catch (e) { markStorageBlocked(); return { items: Object.create(null) }; }
+  }
+  function persistSaved() {
+    if (!state.storageOk) return;
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ v: 1, savedAt: new Date().toISOString(), items: state.saved.items }));
+    } catch (e) { markStorageBlocked(); }
+  }
+  function detailHref(slug) { return 'd/' + encodeURIComponent(slug) + '/'; }
+
+  function toggleSaved(slug) {
+    if (!bySlug[slug]) return;
+    if (state.saved.items[slug]) delete state.saved.items[slug];
+    else state.saved.items[slug] = { addedAt: Date.now(), watched: false, progress: 0 };
+    persistSaved(); syncSaveButtons(); renderSaved();
+  }
+  function syncSaveButtons() {
+    $$('.save-btn').forEach(function (b) {
+      const on = !!state.saved.items[b.dataset.save];
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.textContent = on ? '담김' : '내 목록에 담기';
+    });
+  }
+  function renderSaved() {
+    if (!els.savedList) return;
+    const slugs = Object.keys(state.saved.items).sort(function (a, b) { return (state.saved.items[b].addedAt || 0) - (state.saved.items[a].addedAt || 0); });
+    els.savedList.innerHTML = '';
+    if (els.savedCount) els.savedCount.textContent = String(slugs.length);
+    if (els.savedHeadingCount) els.savedHeadingCount.textContent = String(slugs.length);
+    if (els.savedEmpty) els.savedEmpty.hidden = slugs.length !== 0;
+
+    slugs.forEach(function (slug) {
+      const d = bySlug[slug], it = state.saved.items[slug];
+      const maxP = d.episodes != null ? d.episodes : 99;
+      if (it.progress > maxP) it.progress = maxP;
+      const li = document.createElement('li');
+      li.className = 'saved-item'; li.dataset.slug = slug;
+
+      const head = document.createElement('div'); head.className = 'si-head';
+      const a = document.createElement('a'); a.className = 'si-name'; a.href = detailHref(slug); a.textContent = d.short_name;
+      const meta = document.createElement('span'); meta.className = 'si-meta';
+      meta.textContent = (d.episodes != null ? d.episodes + '부작' : '회차 수 미언급') + ' · ' +
+        (d.episodes != null ? (isOvernight(d) ? '밤샘 가능' : '밤샘 불가') : '계산 불가');
+      head.appendChild(a); head.appendChild(meta);
+
+      const row = document.createElement('div'); row.className = 'si-row';
+      const chkLabel = document.createElement('label'); chkLabel.className = 'chk';
+      const chk = document.createElement('input'); chk.type = 'checkbox'; chk.checked = it.watched; chk.dataset.act = 'watched';
+      chk.setAttribute('aria-label', d.short_name + ' 다 봤어요');
+      chkLabel.appendChild(chk); chkLabel.appendChild(document.createTextNode(' 다 봤어요'));
+
+      const prog = document.createElement('div'); prog.className = 'prog';
+      const minus = document.createElement('button'); minus.type = 'button'; minus.className = 'prog-btn'; minus.dataset.act = 'minus';
+      minus.setAttribute('aria-label', d.short_name + ' 본 화수 줄이기'); minus.textContent = '−'; minus.disabled = it.progress <= 0;
+      const val = document.createElement('span'); val.className = 'prog-val';
+      const strong = document.createElement('strong'); strong.textContent = String(it.progress);
+      val.appendChild(strong); val.appendChild(document.createTextNode('화 봄'));
+      const plus = document.createElement('button'); plus.type = 'button'; plus.className = 'prog-btn'; plus.dataset.act = 'plus';
+      plus.setAttribute('aria-label', d.short_name + ' 본 화수 늘리기'); plus.textContent = '+'; plus.disabled = it.progress >= maxP;
+      prog.appendChild(minus); prog.appendChild(val); prog.appendChild(plus);
+
+      const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'si-remove'; rm.dataset.act = 'remove'; rm.textContent = '빼기';
+
+      row.appendChild(chkLabel); row.appendChild(prog); row.appendChild(rm);
+
+      const note = document.createElement('p'); note.className = 'si-note';
+      if (d.episodes != null) {
+        note.textContent = it.progress >= d.episodes ? ('완주! ' + d.episodes + '화 모두 봤어요')
+          : ('다음은 ' + (it.progress + 1) + '화 · ' + d.episodes + '화 중 ' + it.progress + '화 (' + Math.round(it.progress / d.episodes * 100) + '%)');
+      } else {
+        note.textContent = it.progress > 0 ? (it.progress + '화까지 기록 · 회차 수 미언급') : '회차 수 미언급 — 본 화수만 기록할 수 있어요';
+      }
+
+      li.appendChild(head); li.appendChild(row); li.appendChild(note);
+      if (d.episodes != null) {
+        const bar = document.createElement('div'); bar.className = 'prog-bar';
+        const sp = document.createElement('span'); sp.style.width = Math.min(100, Math.round(it.progress / d.episodes * 100)) + '%';
+        bar.appendChild(sp); li.appendChild(bar);
+      }
+      els.savedList.appendChild(li);
+    });
+  }
+
+  /* ---------------- 선택·칩·탭·내비 ---------------- */
+  function updateQuickChips() {
+    $$('.quick-chip').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.dataset.slug === state.slug ? 'true' : 'false');
+    });
+    if (els.select && els.select.value !== state.slug) els.select.value = state.slug;
+  }
+  function setSlug(slug) {
+    if (!bySlug[slug]) return;
+    state.slug = slug;
+    updateQuickChips();
+    renderHero();
+    refreshListDynamics();
+    renderSaved();
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('d', slug);
+      window.history.replaceState(null, '', url.toString());
+    } catch (e) { /* ignore */ }
+  }
+  function setActiveNav(target) {
+    $$('.tabbar a, .topnav a').forEach(function (a) { a.classList.toggle('is-active', a === target); });
+  }
+
+  function bindEvents() {
+    els.select.addEventListener('change', function () { setSlug(els.select.value); });
+
+    if (els.quick) {
+      els.quick.addEventListener('click', function (ev) {
+        const b = ev.target.closest('.quick-chip');
+        if (b && b.dataset.slug) setSlug(b.dataset.slug);
+      });
+    }
+
+    els.runBtn.addEventListener('click', function () {
+      if (els.runBtn.disabled) return;
+      runSimulation();
+    });
+
+    if (els.startRange) {
+      els.startRange.addEventListener('input', function () {
+        state.startMin = clampStart(els.startRange.value);
+        if (els.startOut) els.startOut.textContent = fmtClock(state.startMin);
+        renderHero(); refreshListDynamics(); renderSaved(); applyFilters();
+      });
+    }
+    $$('input[name="ep-min"]').forEach(function (r) {
+      r.addEventListener('change', function () {
+        if (!r.checked) return;
+        state.epMin = Number(r.value) || 60;
+        renderHero(); refreshListDynamics(); renderSaved(); applyFilters();
+      });
+    });
+    $$('input[name="break-min"]').forEach(function (r) {
+      r.addEventListener('change', function () {
+        if (!r.checked) return;
+        state.breakMin = Number(r.value) || 0;
+        renderHero(); refreshListDynamics(); renderSaved(); applyFilters();
+      });
+    });
+
+    els.btnCard.addEventListener('click', downloadCard);
+    els.btnIcs.addEventListener('click', downloadIcs);
+
+    els.tabs.forEach(function (t) {
+      t.addEventListener('click', function () { state.tab = t.dataset.tab; applyFilters(); });
+    });
+
+    els.ottChips.forEach(function (c) {
+      c.addEventListener('click', function () {
+        const k = c.dataset.ott;
+        if (state.ott.has(k)) state.ott.delete(k); else state.ott.add(k);
+        c.setAttribute('aria-pressed', state.ott.has(k) ? 'true' : 'false');
+        applyFilters();
+      });
+    });
+    if (els.ottClear) {
+      els.ottClear.addEventListener('click', function () {
+        state.ott.clear();
+        els.ottChips.forEach(function (c) { c.setAttribute('aria-pressed', 'false'); });
+        applyFilters();
+      });
+    }
+    if (els.search) {
+      els.search.addEventListener('input', function () { state.query = els.search.value; applyFilters(); });
+    }
+
+    document.addEventListener('click', function (ev) {
+      const saveBtn = ev.target.closest('.save-btn');
+      if (saveBtn) { toggleSaved(saveBtn.dataset.save); return; }
+      const tabLink = ev.target.closest('[data-tab-link]');
+      if (tabLink) {
+        state.tab = tabLink.dataset.tabLink;
+        applyFilters();
+        setActiveNav(tabLink);
+        return;
+      }
+      const nav = ev.target.closest('.tabbar a, .topnav a');
+      if (nav && !nav.hasAttribute('data-tab-link')) {
+        setActiveNav(nav);
+        if (nav.getAttribute('href') === '#list') { state.tab = 'all'; applyFilters(); }
+      }
+    });
+
+    if (els.savedList) {
+      els.savedList.addEventListener('click', function (ev) {
+        const btn = ev.target.closest('[data-act]');
+        if (!btn) return;
+        const li = btn.closest('.saved-item'); if (!li) return;
+        const slug = li.dataset.slug; const d = bySlug[slug]; const it = state.saved.items[slug];
+        if (!d || !it) return;
+        const act = btn.dataset.act;
+        const maxP = d.episodes != null ? d.episodes : 99;
+        if (act === 'minus') {
+          it.progress = Math.max(0, it.progress - 1);
+          if (d.episodes != null && it.progress < d.episodes) it.watched = false;
+        } else if (act === 'plus') {
+          it.progress = Math.min(maxP, it.progress + 1);
+          if (d.episodes != null && it.progress >= d.episodes) it.watched = true;
+        } else if (act === 'remove') {
+          delete state.saved.items[slug];
+        } else { return; }
+        persistSaved(); renderSaved(); syncSaveButtons();
+      });
+      els.savedList.addEventListener('change', function (ev) {
+        const chk = ev.target.closest('[data-act="watched"]');
+        if (!chk) return;
+        const li = chk.closest('.saved-item'); if (!li) return;
+        const slug = li.dataset.slug; const d = bySlug[slug]; const it = state.saved.items[slug];
+        if (!d || !it) return;
+        it.watched = chk.checked;
+        if (chk.checked && d.episodes != null) it.progress = d.episodes;
+        persistSaved(); renderSaved();
+      });
+    }
+  }
+
+  /* ---------------- 초기화 ---------------- */
+  function init() {
+    try {
+      const p = new URLSearchParams(window.location.search);
+      const qd = p.get('d');
+      if (qd && bySlug[qd]) state.slug = qd;
+    } catch (e) { /* ignore */ }
+
+    $$('.card').forEach(function (c) { if (c.dataset.slug) cardsBySlug[c.dataset.slug] = c; });
+
+    state.saved = readSaved();
+
+    if (els.startRange) els.startRange.value = String(state.startMin);
+    if (els.startOut) els.startOut.textContent = fmtClock(state.startMin);
+
+    bindEvents();
+    updateQuickChips();
+    renderHero();
+    refreshListDynamics();
+    applyFilters();
+    syncSaveButtons();
+    renderSaved();
+  }
+
+  /* 테스트·미리보기용 훅 (동작에는 영향 없음) */
+  window.__hanbam = {
+    state: state,
+    computeResult: function () { return computeResult(bySlug[state.slug], state.startMin, state.epMin, state.breakMin); },
+    run: runSimulation,
+    buildIcs: function () { return buildIcs(bySlug[state.slug], computeResult(bySlug[state.slug], state.startMin, state.epMin, state.breakMin)); },
+    cardLines: function () { return cardLines(bySlug[state.slug], computeResult(bySlug[state.slug], state.startMin, state.epMin, state.breakMin)); },
+    setSlug: setSlug,
+    previewAt: function (absMin, epIdx) {
+      const d = bySlug[state.slug];
+      if (!d || d.episodes == null) return false;
+      if (state.raf) { cancelAnimationFrame(state.raf); state.raf = 0; }
+      state.running = false;
+      document.body.dataset.sim = 'preview';
+      els.result.classList.remove('is-pending', 'is-stamped');
+      els.runBtn.disabled = false; els.runBtn.classList.remove('is-running');
+      els.runLabel.textContent = '밤새 ▶'; els.runSub.textContent = '시계 돌리기';
+      buildStrip(d.episodes);
+      setView(absMin, epIdx == null ? 1 : epIdx, '미리보기');
+      setEpLine(epIdx == null ? 1 : epIdx, d.episodes, '미리보기');
+      return true;
+    }
+  };
+
+  init();
+})();

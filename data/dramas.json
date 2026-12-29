@@ -1,0 +1,3028 @@
+{
+ "dramas": [
+  {
+   "id": "3e1033b7-b24e-4a32-bbc1-7746efac4c0d",
+   "slug": "킹덤",
+   "name": "킹덤",
+   "short_name": "킹덤",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/킹덤",
+   "detail_path": "/d/킹덤/",
+   "named_by": [
+    {
+     "model_id": "openai/gpt-6-luna",
+     "model_name": "GPT-6 Luna",
+     "rank": 6
+    },
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "model_name": "Google AI Overviews",
+     "rank": 13
+    },
+    {
+     "model_id": "serpapi/naver-ai-mode",
+     "model_name": "Naver AI Tab",
+     "rank": 6
+    }
+   ],
+   "models_count": 3,
+   "episodes": 6,
+   "episodes_note": "시즌 1 기준 6부작 · Google AI Overviews는 시즌 1·2 각 6부작으로 표기",
+   "episodes_evidence": [
+    {
+     "model_id": "openai/gpt-6-luna",
+     "model_name": "GPT-6 Luna",
+     "episodes": 6,
+     "line_index": 7,
+     "quote": "- **사극 좀비물:** 《킹덤》 — 시즌 1은 **6부작**이라 가볍게 시작하기 좋고, 재미 붙으면 시즌 2로 이어 달리기 딱이에요. ([netflix.com](https://www.netflix.com/kr-en/Title/80180171?utm_source=openai))"
+    },
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "model_name": "Google AI Overviews",
+     "episodes": 6,
+     "line_index": 26,
+     "quote": "- 킹덤 (2019) · 넷플릭스 | 시즌1·2 (각 6부작) — 역병으로 생지옥이 된 조선에서 왕세자가 반역자로 몰리며 굶주린 괴물들과 사투를 벌이는 웰메이드 좀비 미스터리입니다."
+    }
+   ],
+   "runtime_mentions": [],
+   "ott": [
+    {
+     "key": "netflix",
+     "label": "넷플릭스",
+     "models": [
+      "openai/gpt-6-luna",
+      "serpapi/google-ai-overview"
+     ],
+     "model_names": [
+      "GPT-6 Luna",
+      "Google AI Overviews"
+     ]
+    }
+   ],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 1,
+    "serpapi/google-ai-overview": 1,
+    "serpapi/naver-ai-mode": 1,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 3,
+   "models_4w": [
+    "openai/gpt-6-luna",
+    "serpapi/google-ai-overview",
+    "serpapi/naver-ai-mode"
+   ],
+   "models_count_4w": 3,
+   "end_abs_default": 1740,
+   "overnight_default": true
+  },
+  {
+   "id": "7dd23d39-5b5e-4b82-abc7-fbb24fdf5b3c",
+   "slug": "마스크걸",
+   "name": "마스크걸",
+   "short_name": "마스크걸",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/마스크걸",
+   "detail_path": "/d/마스크걸/",
+   "named_by": [
+    {
+     "model_id": "openai/gpt-6-luna",
+     "model_name": "GPT-6 Luna",
+     "rank": 1
+    }
+   ],
+   "models_count": 1,
+   "episodes": 7,
+   "episodes_note": null,
+   "episodes_evidence": [
+    {
+     "model_id": "openai/gpt-6-luna",
+     "model_name": "GPT-6 Luna",
+     "episodes": 7,
+     "line_index": 0,
+     "quote": "오늘 밤 **잠 안 자고 달릴 거면 《마스크걸》**부터 추천! **7부작**이라 부담 적고, 회차마다 시점이 확 바뀌는 어두운 스릴러라 다음 화 누르기 쉬워요. ([netflix.com](https://www.netflix.com/title/81516491?extra=81702840&g=8102e824-2916-4c…"
+    }
+   ],
+   "runtime_mentions": [],
+   "ott": [
+    {
+     "key": "netflix",
+     "label": "넷플릭스",
+     "models": [
+      "openai/gpt-6-luna"
+     ],
+     "model_names": [
+      "GPT-6 Luna"
+     ]
+    }
+   ],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 2,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 2,
+   "models_4w": [
+    "openai/gpt-6-luna"
+   ],
+   "models_count_4w": 1,
+   "end_abs_default": 1800,
+   "overnight_default": true
+  },
+  {
+   "id": "8b1960e0-b8ef-46fb-9fc8-9a44bd62fdab",
+   "slug": "마이-네임",
+   "name": "마이 네임",
+   "short_name": "마이 네임",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/마이-네임",
+   "detail_path": "/d/마이-네임/",
+   "named_by": [
+    {
+     "model_id": "openai/gpt-6-luna",
+     "model_name": "GPT-6 Luna",
+     "rank": 3
+    }
+   ],
+   "models_count": 1,
+   "episodes": 8,
+   "episodes_note": null,
+   "episodes_evidence": [
+    {
+     "model_id": "openai/gpt-6-luna",
+     "model_name": "GPT-6 Luna",
+     "episodes": 8,
+     "line_index": 4,
+     "quote": "- **복수 액션:** 《마이 네임》 — **8부작**, 아버지의 죽음을 파헤치는 잠입수사극. 액션이 시원시원해요. ([netflix.com](https://www.netflix.com/title/81011211?s=i&trkid=0&utm_source=openai))"
+    }
+   ],
+   "runtime_mentions": [],
+   "ott": [
+    {
+     "key": "netflix",
+     "label": "넷플릭스",
+     "models": [
+      "openai/gpt-6-luna"
+     ],
+     "model_names": [
+      "GPT-6 Luna"
+     ]
+    }
+   ],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 1,
+    "openai/gpt-6-luna": 2,
+    "serpapi/google-ai-overview": 1,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 4,
+   "models_4w": [
+    "google/gemini-3.5-flash-lite",
+    "openai/gpt-6-luna",
+    "serpapi/google-ai-overview"
+   ],
+   "models_count_4w": 3,
+   "end_abs_default": 1860,
+   "overnight_default": true
+  },
+  {
+   "id": "f81416e0-a1d5-4aea-b271-a20e225a7245",
+   "slug": "기리고",
+   "name": "기리고",
+   "short_name": "기리고",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/기리고",
+   "detail_path": "/d/기리고/",
+   "named_by": [
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "model_name": "Google AI Overviews",
+     "rank": 4
+    }
+   ],
+   "models_count": 1,
+   "episodes": 8,
+   "episodes_note": "Google AI Overviews는 '45분 내외'라고 표기",
+   "episodes_evidence": [
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "model_name": "Google AI Overviews",
+     "episodes": 8,
+     "line_index": 6,
+     "quote": "- 기리고 (2026) · 넷플릭스 | 8부작 — 소원을 들어주는 대신 24시간 뒤 죽음을 맞이하는 저주받은 앱을 둘러싸고 고등학생들이 벌이는 45분 내외의 빠르고 강렬한 공포 스릴러입니다."
+    }
+   ],
+   "runtime_mentions": [
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "model_name": "Google AI Overviews",
+     "minutes": 45,
+     "quote": "- 기리고 (2026) · 넷플릭스 | 8부작 — 소원을 들어주는 대신 24시간 뒤 죽음을 맞이하는 저주받은 앱을 둘러싸고 고등학생들이 벌이는 45분 내외의 빠르고 강렬한 공포 스릴러입니다."
+    }
+   ],
+   "ott": [
+    {
+     "key": "netflix",
+     "label": "넷플릭스",
+     "models": [
+      "serpapi/google-ai-overview"
+     ],
+     "model_names": [
+      "Google AI Overviews"
+     ]
+    }
+   ],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 1,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 3,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 4,
+   "models_4w": [
+    "anthropic/claude-haiku-5.5",
+    "serpapi/google-ai-overview"
+   ],
+   "models_count_4w": 2,
+   "end_abs_default": 1860,
+   "overnight_default": true
+  },
+  {
+   "id": "d04ced40-d2dd-4555-9541-c8e90a3eafe0",
+   "slug": "더-원더풀스",
+   "name": "더 원더풀스",
+   "short_name": "더 원더풀스",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/더-원더풀스",
+   "detail_path": "/d/더-원더풀스/",
+   "named_by": [
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "model_name": "Google AI Overviews",
+     "rank": 12
+    }
+   ],
+   "models_count": 1,
+   "episodes": 8,
+   "episodes_note": null,
+   "episodes_evidence": [
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "model_name": "Google AI Overviews",
+     "episodes": 8,
+     "line_index": 24,
+     "quote": "- 더 원더풀스 (2026) · 넷플릭스 | 8부작 — 1999년 세기말, 우연히 초능력을 얻게 된 허당 동네 주민들이 빌런으로부터 마을을 지키기 위해 뭉치는 유쾌한 코믹 히어로물입니다."
+    }
+   ],
+   "runtime_mentions": [],
+   "ott": [
+    {
+     "key": "netflix",
+     "label": "넷플릭스",
+     "models": [
+      "serpapi/google-ai-overview"
+     ],
+     "model_names": [
+      "Google AI Overviews"
+     ]
+    }
+   ],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 1,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 3,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 4,
+   "models_4w": [
+    "anthropic/claude-haiku-5.5",
+    "serpapi/google-ai-overview"
+   ],
+   "models_count_4w": 2,
+   "end_abs_default": 1860,
+   "overnight_default": true
+  },
+  {
+   "id": "4b77d8a2-3a07-45dc-8232-d953a76166a2",
+   "slug": "더-에이트쇼",
+   "name": "더 에이트쇼",
+   "short_name": "더 에이트쇼",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/더-에이트쇼",
+   "detail_path": "/d/더-에이트쇼/",
+   "named_by": [
+    {
+     "model_id": "openai/gpt-6-luna",
+     "model_name": "GPT-6 Luna",
+     "rank": 5
+    }
+   ],
+   "models_count": 1,
+   "episodes": 8,
+   "episodes_note": null,
+   "episodes_evidence": [
+    {
+     "model_id": "openai/gpt-6-luna",
+     "model_name": "GPT-6 Luna",
+     "episodes": 8,
+     "line_index": 6,
+     "quote": "- **생존 게임·인간 군상:** 《더 에이트 쇼》 — **8부작**, 돈을 벌기 위해 수상한 쇼에 들어간 사람들이 벌이는 심리전. 꽤 불편하고 잔혹한 장면이 있어요. ([netflix.com](https://www.netflix.com/title/81719583?src=tudum&utm_source=openai))"
+    }
+   ],
+   "runtime_mentions": [],
+   "ott": [
+    {
+     "key": "netflix",
+     "label": "넷플릭스",
+     "models": [
+      "openai/gpt-6-luna"
+     ],
+     "model_names": [
+      "GPT-6 Luna"
+     ]
+    }
+   ],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 1,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "openai/gpt-6-luna"
+   ],
+   "models_count_4w": 1,
+   "end_abs_default": 1860,
+   "overnight_default": true
+  },
+  {
+   "id": "c04093a7-f41a-46e6-88a5-89b6aabb8844",
+   "slug": "a-killer-paradox-tv-series",
+   "name": "살인자ㅇ난감 (드라마)",
+   "short_name": "살인자ㅇ난감",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/a-killer-paradox-tv-series",
+   "detail_path": "/d/a-killer-paradox-tv-series/",
+   "named_by": [
+    {
+     "model_id": "openai/gpt-6-luna",
+     "model_name": "GPT-6 Luna",
+     "rank": 4
+    }
+   ],
+   "models_count": 1,
+   "episodes": 8,
+   "episodes_note": null,
+   "episodes_evidence": [
+    {
+     "model_id": "openai/gpt-6-luna",
+     "model_name": "GPT-6 Luna",
+     "episodes": 8,
+     "line_index": 5,
+     "quote": "- **기묘한 추격 스릴러:** 《살인자ㅇ난감》 — **8부작**, 우발적 살인을 저지른 평범한 남자와 형사의 쫓고 쫓기는 이야기. ([netflix.com](https://www.netflix.com/title/81607354?fromWatch=true&isLanguageFilter=true&utm_source=o…"
+    }
+   ],
+   "runtime_mentions": [],
+   "ott": [
+    {
+     "key": "netflix",
+     "label": "넷플릭스",
+     "models": [
+      "openai/gpt-6-luna"
+     ],
+     "model_names": [
+      "GPT-6 Luna"
+     ]
+    }
+   ],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 1,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "openai/gpt-6-luna"
+   ],
+   "models_count_4w": 1,
+   "end_abs_default": 1860,
+   "overnight_default": true
+  },
+  {
+   "id": "fedd0668-8703-4ef0-b458-0a968bf0d4d5",
+   "slug": "이재-곧-죽습니다-content",
+   "name": "이재, 곧 죽습니다 (콘텐츠)",
+   "short_name": "이재, 곧 죽습니다",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/이재-곧-죽습니다-content",
+   "detail_path": "/d/이재-곧-죽습니다-content/",
+   "named_by": [
+    {
+     "model_id": "google/gemini-3.5-flash-lite",
+     "model_name": "Gemini 3.5 Flash-Lite",
+     "rank": 7
+    }
+   ],
+   "models_count": 1,
+   "episodes": 8,
+   "episodes_note": null,
+   "episodes_evidence": [
+    {
+     "model_id": "google/gemini-3.5-flash-lite",
+     "model_name": "Gemini 3.5 Flash-Lite",
+     "episodes": 8,
+     "line_index": 18,
+     "quote": "* **이재, 곧 죽습니다 (티빙, 총 8부작)**"
+    }
+   ],
+   "runtime_mentions": [],
+   "ott": [
+    {
+     "key": "tving",
+     "label": "티빙",
+     "models": [
+      "google/gemini-3.5-flash-lite"
+     ],
+     "model_names": [
+      "Gemini 3.5 Flash-Lite"
+     ]
+    }
+   ],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 1,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "google/gemini-3.5-flash-lite"
+   ],
+   "models_count_4w": 1,
+   "end_abs_default": 1860,
+   "overnight_default": true
+  },
+  {
+   "id": "82cc216c-9080-40b1-af10-fd75b1158232",
+   "slug": "오싹한-연애",
+   "name": "오싹한 연애",
+   "short_name": "오싹한 연애",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/오싹한-연애",
+   "detail_path": "/d/오싹한-연애/",
+   "named_by": [
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "model_name": "Google AI Overviews",
+     "rank": 9
+    }
+   ],
+   "models_count": 1,
+   "episodes": 12,
+   "episodes_note": null,
+   "episodes_evidence": [
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "model_name": "Google AI Overviews",
+     "episodes": 12,
+     "line_index": 16,
+     "quote": "- 오싹한 연애 (2026) · 넷플릭스, 티빙 | 12부작 — 귀신을 보는 호텔 CEO와 귀신을 무서워하는 에이스 검사가 스킨십을 통해 영혼과 소통하며 미제 사건을 해결하는 코믹 수사 로맨스입니다."
+    }
+   ],
+   "runtime_mentions": [],
+   "ott": [
+    {
+     "key": "netflix",
+     "label": "넷플릭스",
+     "models": [
+      "serpapi/google-ai-overview"
+     ],
+     "model_names": [
+      "Google AI Overviews"
+     ]
+    },
+    {
+     "key": "tving",
+     "label": "티빙",
+     "models": [
+      "serpapi/google-ai-overview"
+     ],
+     "model_names": [
+      "Google AI Overviews"
+     ]
+    }
+   ],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 2,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 2,
+   "models_4w": [
+    "serpapi/google-ai-overview"
+   ],
+   "models_count_4w": 1,
+   "end_abs_default": 2100,
+   "overnight_default": false
+  },
+  {
+   "id": "9c6f6eb8-2878-4667-9811-14f9caced8d5",
+   "slug": "판사-이한영",
+   "name": "판사 이한영",
+   "short_name": "판사 이한영",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/판사-이한영",
+   "detail_path": "/d/판사-이한영/",
+   "named_by": [
+    {
+     "model_id": "anthropic/claude-haiku-5.5",
+     "model_name": "Claude Haiku 5.5",
+     "rank": 5
+    },
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "model_name": "Google AI Overviews",
+     "rank": 1
+    }
+   ],
+   "models_count": 2,
+   "episodes": 14,
+   "episodes_note": null,
+   "episodes_evidence": [
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "model_name": "Google AI Overviews",
+     "episodes": 14,
+     "line_index": 4,
+     "quote": "- 판사 이한영 (2026) · 티빙, 웨이브 | 14부작 — 억울하게 죽음을 맞은 부패 판사가 10년 전으로 회귀해 거대 로펌과 악의 세력을 통쾌하게 응징하는 법정 복수극입니다."
+    }
+   ],
+   "runtime_mentions": [],
+   "ott": [
+    {
+     "key": "tving",
+     "label": "티빙",
+     "models": [
+      "serpapi/google-ai-overview"
+     ],
+     "model_names": [
+      "Google AI Overviews"
+     ]
+    },
+    {
+     "key": "wavve",
+     "label": "웨이브",
+     "models": [
+      "serpapi/google-ai-overview"
+     ],
+     "model_names": [
+      "Google AI Overviews"
+     ]
+    }
+   ],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 2,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 3,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 5,
+   "models_4w": [
+    "anthropic/claude-haiku-5.5",
+    "serpapi/google-ai-overview"
+   ],
+   "models_count_4w": 2,
+   "end_abs_default": 2220,
+   "overnight_default": false
+  },
+  {
+   "id": "5746c898-cd43-42d5-85d7-f42a411039f7",
+   "slug": "멋진-신세계-sbs-로맨틱-코미디-드라마",
+   "name": "멋진 신세계 (SBS 로맨틱 코미디 드라마)",
+   "short_name": "멋진 신세계",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/멋진-신세계-sbs-로맨틱-코미디-드라마",
+   "detail_path": "/d/멋진-신세계-sbs-로맨틱-코미디-드라마/",
+   "named_by": [
+    {
+     "model_id": "anthropic/claude-haiku-5.5",
+     "model_name": "Claude Haiku 5.5",
+     "rank": 13
+    },
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "model_name": "Google AI Overviews",
+     "rank": 8
+    }
+   ],
+   "models_count": 2,
+   "episodes": 14,
+   "episodes_note": null,
+   "episodes_evidence": [
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "model_name": "Google AI Overviews",
+     "episodes": 14,
+     "line_index": 14,
+     "quote": "- 멋진 신세계 (2026) · 넷플릭스 | 14부작 — 사약을 받고 죽은 조선 시대 악녀 후궁이 2026년 무명 배우의 몸으로 깨어나 안하무인 재벌 후계자와 얽히는 혐관 로맨스입니다."
+    }
+   ],
+   "runtime_mentions": [],
+   "ott": [
+    {
+     "key": "netflix",
+     "label": "넷플릭스",
+     "models": [
+      "serpapi/google-ai-overview"
+     ],
+     "model_names": [
+      "Google AI Overviews"
+     ]
+    }
+   ],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 2,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 2,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 4,
+   "models_4w": [
+    "anthropic/claude-haiku-5.5",
+    "serpapi/google-ai-overview"
+   ],
+   "models_count_4w": 2,
+   "end_abs_default": 2220,
+   "overnight_default": false
+  },
+  {
+   "id": "c579e0e5-3eed-4c16-a2a2-e7b18696f9cd",
+   "slug": "더-글로리",
+   "name": "더 글로리",
+   "short_name": "더 글로리",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/더-글로리",
+   "detail_path": "/d/더-글로리/",
+   "named_by": [
+    {
+     "model_id": "google/gemini-3.5-flash-lite",
+     "model_name": "Gemini 3.5 Flash-Lite",
+     "rank": 1
+    },
+    {
+     "model_id": "serpapi/naver-ai-mode",
+     "model_name": "Naver AI Tab",
+     "rank": 8
+    },
+    {
+     "model_id": "serpapi/naver-ai-overview",
+     "model_name": "Naver AI Briefing",
+     "rank": 3
+    }
+   ],
+   "models_count": 3,
+   "episodes": 16,
+   "episodes_note": null,
+   "episodes_evidence": [
+    {
+     "model_id": "google/gemini-3.5-flash-lite",
+     "model_name": "Gemini 3.5 Flash-Lite",
+     "episodes": 16,
+     "line_index": 6,
+     "quote": "* **더 글로리 (넷플릭스, 총 16부작)**"
+    }
+   ],
+   "runtime_mentions": [],
+   "ott": [
+    {
+     "key": "netflix",
+     "label": "넷플릭스",
+     "models": [
+      "google/gemini-3.5-flash-lite"
+     ],
+     "model_names": [
+      "Gemini 3.5 Flash-Lite"
+     ]
+    }
+   ],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 4,
+    "openai/gpt-6-luna": 2,
+    "serpapi/google-ai-overview": 1,
+    "serpapi/naver-ai-mode": 1,
+    "serpapi/naver-ai-overview": 4
+   },
+   "mentions_4w_total": 12,
+   "models_4w": [
+    "google/gemini-3.5-flash-lite",
+    "openai/gpt-6-luna",
+    "serpapi/google-ai-overview",
+    "serpapi/naver-ai-mode",
+    "serpapi/naver-ai-overview"
+   ],
+   "models_count_4w": 5,
+   "end_abs_default": 2340,
+   "overnight_default": false
+  },
+  {
+   "id": "21bc696d-200d-4394-97c7-a994e297e688",
+   "slug": "시그널",
+   "name": "시그널",
+   "short_name": "시그널",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/시그널",
+   "detail_path": "/d/시그널/",
+   "named_by": [
+    {
+     "model_id": "google/gemini-3.5-flash-lite",
+     "model_name": "Gemini 3.5 Flash-Lite",
+     "rank": 3
+    },
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "model_name": "Google AI Overviews",
+     "rank": 6
+    },
+    {
+     "model_id": "serpapi/naver-ai-overview",
+     "model_name": "Naver AI Briefing",
+     "rank": 9
+    }
+   ],
+   "models_count": 3,
+   "episodes": 16,
+   "episodes_note": null,
+   "episodes_evidence": [
+    {
+     "model_id": "google/gemini-3.5-flash-lite",
+     "model_name": "Gemini 3.5 Flash-Lite",
+     "episodes": 16,
+     "line_index": 9,
+     "quote": "* **시그널 (tvN, 총 16부작)**"
+    },
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "model_name": "Google AI Overviews",
+     "episodes": 16,
+     "line_index": 8,
+     "quote": "- 시그널 (2016) · 넷플릭스, 티빙 | 16부작 — 과거와 현재의 형사가 낡은 무전기로 교신하며 장기 미제 사건을 파헤치는 명작 타임슬립 수사극으로 엔딩 맛집이라 불립니다."
+    }
+   ],
+   "runtime_mentions": [],
+   "ott": [
+    {
+     "key": "netflix",
+     "label": "넷플릭스",
+     "models": [
+      "serpapi/google-ai-overview"
+     ],
+     "model_names": [
+      "Google AI Overviews"
+     ]
+    },
+    {
+     "key": "tving",
+     "label": "티빙",
+     "models": [
+      "serpapi/google-ai-overview"
+     ],
+     "model_names": [
+      "Google AI Overviews"
+     ]
+    },
+    {
+     "key": "tvn",
+     "label": "tvN",
+     "models": [
+      "google/gemini-3.5-flash-lite"
+     ],
+     "model_names": [
+      "Gemini 3.5 Flash-Lite"
+     ]
+    }
+   ],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 3,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 2,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 2
+   },
+   "mentions_4w_total": 7,
+   "models_4w": [
+    "google/gemini-3.5-flash-lite",
+    "serpapi/google-ai-overview",
+    "serpapi/naver-ai-overview"
+   ],
+   "models_count_4w": 3,
+   "end_abs_default": 2340,
+   "overnight_default": false
+  },
+  {
+   "id": "6fe7b529-dc2b-449f-9cf0-e905b3549a90",
+   "slug": "나의-아저씨",
+   "name": "나의 아저씨",
+   "short_name": "나의 아저씨",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/나의-아저씨",
+   "detail_path": "/d/나의-아저씨/",
+   "named_by": [
+    {
+     "model_id": "google/gemini-3.5-flash-lite",
+     "model_name": "Gemini 3.5 Flash-Lite",
+     "rank": 9
+    },
+    {
+     "model_id": "serpapi/naver-ai-overview",
+     "model_name": "Naver AI Briefing",
+     "rank": 8
+    }
+   ],
+   "models_count": 2,
+   "episodes": 16,
+   "episodes_note": null,
+   "episodes_evidence": [
+    {
+     "model_id": "google/gemini-3.5-flash-lite",
+     "model_name": "Gemini 3.5 Flash-Lite",
+     "episodes": 16,
+     "line_index": 24,
+     "quote": "* **나의 아저씨 (tvN, 총 16부작)**"
+    }
+   ],
+   "runtime_mentions": [],
+   "ott": [
+    {
+     "key": "tvn",
+     "label": "tvN",
+     "models": [
+      "google/gemini-3.5-flash-lite"
+     ],
+     "model_names": [
+      "Gemini 3.5 Flash-Lite"
+     ]
+    }
+   ],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 2,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 2,
+    "serpapi/naver-ai-overview": 4
+   },
+   "mentions_4w_total": 8,
+   "models_4w": [
+    "google/gemini-3.5-flash-lite",
+    "serpapi/naver-ai-mode",
+    "serpapi/naver-ai-overview"
+   ],
+   "models_count_4w": 3,
+   "end_abs_default": 2340,
+   "overnight_default": false
+  },
+  {
+   "id": "8a36e6fd-fd21-4029-9159-784f03e99e64",
+   "slug": "선재-업고-튀어",
+   "name": "선재 업고 튀어",
+   "short_name": "선재 업고 튀어",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/선재-업고-튀어",
+   "detail_path": "/d/선재-업고-튀어/",
+   "named_by": [
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "model_name": "Google AI Overviews",
+     "rank": 10
+    }
+   ],
+   "models_count": 1,
+   "episodes": 16,
+   "episodes_note": null,
+   "episodes_evidence": [
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "model_name": "Google AI Overviews",
+     "episodes": 16,
+     "line_index": 18,
+     "quote": "- 선재 업고 튀어 (2024) · 티빙, 넷플릭스 | 16부작 — 최애 아티스트를 살리기 위해 과거로 돌아간 열성 팬의 고군분투를 그린 쌍방 구원 로맨스로 엄청난 화제성을 모았습니다."
+    }
+   ],
+   "runtime_mentions": [],
+   "ott": [
+    {
+     "key": "netflix",
+     "label": "넷플릭스",
+     "models": [
+      "serpapi/google-ai-overview"
+     ],
+     "model_names": [
+      "Google AI Overviews"
+     ]
+    },
+    {
+     "key": "tving",
+     "label": "티빙",
+     "models": [
+      "serpapi/google-ai-overview"
+     ],
+     "model_names": [
+      "Google AI Overviews"
+     ]
+    }
+   ],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 1,
+    "openai/gpt-6-luna": 1,
+    "serpapi/google-ai-overview": 4,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 6,
+   "models_4w": [
+    "google/gemini-3.5-flash-lite",
+    "openai/gpt-6-luna",
+    "serpapi/google-ai-overview"
+   ],
+   "models_count_4w": 3,
+   "end_abs_default": 2340,
+   "overnight_default": false
+  },
+  {
+   "id": "419ae573-fd7b-4712-9583-359ebb501d4d",
+   "slug": "비밀의-숲",
+   "name": "비밀의 숲",
+   "short_name": "비밀의 숲",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/비밀의-숲",
+   "detail_path": "/d/비밀의-숲/",
+   "named_by": [
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "model_name": "Google AI Overviews",
+     "rank": 7
+    }
+   ],
+   "models_count": 1,
+   "episodes": 16,
+   "episodes_note": null,
+   "episodes_evidence": [
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "model_name": "Google AI Overviews",
+     "episodes": 16,
+     "line_index": 10,
+     "quote": "- 비밀의 숲 (2017) · 넷플릭스, 티빙 | 16부작 — 감정을 잃은 검사와 정의로운 형사가 검찰 스폰서 살인 사건과 그 이면의 거대한 진실을 추적하는 치밀한 추리 스릴러입니다."
+    }
+   ],
+   "runtime_mentions": [],
+   "ott": [
+    {
+     "key": "netflix",
+     "label": "넷플릭스",
+     "models": [
+      "serpapi/google-ai-overview"
+     ],
+     "model_names": [
+      "Google AI Overviews"
+     ]
+    },
+    {
+     "key": "tving",
+     "label": "티빙",
+     "models": [
+      "serpapi/google-ai-overview"
+     ],
+     "model_names": [
+      "Google AI Overviews"
+     ]
+    }
+   ],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 2,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 2,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 4,
+   "models_4w": [
+    "google/gemini-3.5-flash-lite",
+    "serpapi/google-ai-overview"
+   ],
+   "models_count_4w": 2,
+   "end_abs_default": 2340,
+   "overnight_default": false
+  },
+  {
+   "id": "2c707c56-dc67-4369-a871-75b78f87db9f",
+   "slug": "사랑의-불시착",
+   "name": "사랑의 불시착",
+   "short_name": "사랑의 불시착",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/사랑의-불시착",
+   "detail_path": "/d/사랑의-불시착/",
+   "named_by": [
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "model_name": "Google AI Overviews",
+     "rank": 11
+    }
+   ],
+   "models_count": 1,
+   "episodes": 16,
+   "episodes_note": null,
+   "episodes_evidence": [
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "model_name": "Google AI Overviews",
+     "episodes": 16,
+     "line_index": 20,
+     "quote": "- 사랑의 불시착 (2019) · 넷플릭스 | 16부작 — 패러글라이딩 사고로 북한에 불시착한 재벌 상속녀와 그녀를 숨기고 지키다 사랑에 빠지는 특급 장교의 절대 극비 로맨스입니다."
+    }
+   ],
+   "runtime_mentions": [],
+   "ott": [
+    {
+     "key": "netflix",
+     "label": "넷플릭스",
+     "models": [
+      "serpapi/google-ai-overview"
+     ],
+     "model_names": [
+      "Google AI Overviews"
+     ]
+    }
+   ],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 1,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 1
+   },
+   "mentions_4w_total": 2,
+   "models_4w": [
+    "serpapi/google-ai-overview",
+    "serpapi/naver-ai-overview"
+   ],
+   "models_count_4w": 2,
+   "end_abs_default": 2340,
+   "overnight_default": false
+  },
+  {
+   "id": "79a4da52-0dfc-478c-98f8-5cae8772d235",
+   "slug": "무빙",
+   "name": "무빙",
+   "short_name": "무빙",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/무빙",
+   "detail_path": "/d/무빙/",
+   "named_by": [
+    {
+     "model_id": "google/gemini-3.5-flash-lite",
+     "model_name": "Gemini 3.5 Flash-Lite",
+     "rank": 5
+    }
+   ],
+   "models_count": 1,
+   "episodes": 20,
+   "episodes_note": null,
+   "episodes_evidence": [
+    {
+     "model_id": "google/gemini-3.5-flash-lite",
+     "model_name": "Gemini 3.5 Flash-Lite",
+     "episodes": 20,
+     "line_index": 15,
+     "quote": "* **무빙 (디즈니+, 총 20부작)**"
+    }
+   ],
+   "runtime_mentions": [],
+   "ott": [
+    {
+     "key": "disney",
+     "label": "디즈니+",
+     "models": [
+      "google/gemini-3.5-flash-lite"
+     ],
+     "model_names": [
+      "Gemini 3.5 Flash-Lite"
+     ]
+    }
+   ],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 1,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 1,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 2,
+   "models_4w": [
+    "google/gemini-3.5-flash-lite",
+    "serpapi/google-ai-overview"
+   ],
+   "models_count_4w": 2,
+   "end_abs_default": 2580,
+   "overnight_default": false
+  },
+  {
+   "id": "f310aa0b-3554-410c-8a00-f9c05d5537fc",
+   "slug": "지금-이-순간을-살아요-when-life-gives-you-tangerines",
+   "name": "지금 이 순간을 살아요 (When Life Gives You Tangerines)",
+   "short_name": "지금 이 순간을 살아요",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/지금-이-순간을-살아요-when-life-gives-you-tangerines",
+   "detail_path": "/d/지금-이-순간을-살아요-when-life-gives-you-tangerines/",
+   "named_by": [
+    {
+     "model_id": "anthropic/claude-haiku-5.5",
+     "model_name": "Claude Haiku 5.5",
+     "rank": 8
+    },
+    {
+     "model_id": "serpapi/naver-ai-overview",
+     "model_name": "Naver AI Briefing",
+     "rank": 1
+    }
+   ],
+   "models_count": 2,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 1,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 2,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 2,
+    "serpapi/naver-ai-overview": 4
+   },
+   "mentions_4w_total": 9,
+   "models_4w": [
+    "anthropic/claude-haiku-5.5",
+    "openai/gpt-6-luna",
+    "serpapi/naver-ai-mode",
+    "serpapi/naver-ai-overview"
+   ],
+   "models_count_4w": 4,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "a73d60f8-ba3b-462c-830a-b8a15d2f8ba3",
+   "slug": "flower-of-evil-2",
+   "name": "Flower of Evil",
+   "short_name": "Flower of Evil",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/flower-of-evil-2",
+   "detail_path": "/d/flower-of-evil-2/",
+   "named_by": [
+    {
+     "model_id": "serpapi/naver-ai-mode",
+     "model_name": "Naver AI Tab",
+     "rank": 4
+    },
+    {
+     "model_id": "serpapi/naver-ai-overview",
+     "model_name": "Naver AI Briefing",
+     "rank": 4
+    }
+   ],
+   "models_count": 2,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 3,
+    "serpapi/naver-ai-overview": 3
+   },
+   "mentions_4w_total": 6,
+   "models_4w": [
+    "serpapi/naver-ai-mode",
+    "serpapi/naver-ai-overview"
+   ],
+   "models_count_4w": 2,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "1a070dbf-1765-4b40-ac4e-f138b5b000bb",
+   "slug": "괴물-2021년-드라마",
+   "name": "괴물 (2021년 드라마)",
+   "short_name": "괴물",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/괴물-2021년-드라마",
+   "detail_path": "/d/괴물-2021년-드라마/",
+   "named_by": [
+    {
+     "model_id": "serpapi/naver-ai-mode",
+     "model_name": "Naver AI Tab",
+     "rank": 5
+    },
+    {
+     "model_id": "serpapi/naver-ai-overview",
+     "model_name": "Naver AI Briefing",
+     "rank": 5
+    }
+   ],
+   "models_count": 2,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 1,
+    "serpapi/naver-ai-overview": 3
+   },
+   "mentions_4w_total": 4,
+   "models_4w": [
+    "serpapi/naver-ai-mode",
+    "serpapi/naver-ai-overview"
+   ],
+   "models_count_4w": 2,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "763ad16d-e630-4077-b1ff-39a4dd01d7b8",
+   "slug": "나의-해방일지",
+   "name": "나의 해방일지",
+   "short_name": "나의 해방일지",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/나의-해방일지",
+   "detail_path": "/d/나의-해방일지/",
+   "named_by": [
+    {
+     "model_id": "serpapi/naver-ai-overview",
+     "model_name": "Naver AI Briefing",
+     "rank": 2
+    }
+   ],
+   "models_count": 1,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 1,
+    "serpapi/naver-ai-overview": 4
+   },
+   "mentions_4w_total": 5,
+   "models_4w": [
+    "serpapi/naver-ai-mode",
+    "serpapi/naver-ai-overview"
+   ],
+   "models_count_4w": 2,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "e942272e-c7c4-4330-9e4c-23c8c0d95551",
+   "slug": "지금-우리-학교는",
+   "name": "지금 우리 학교는",
+   "short_name": "지금 우리 학교는",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/지금-우리-학교는",
+   "detail_path": "/d/지금-우리-학교는/",
+   "named_by": [
+    {
+     "model_id": "serpapi/naver-ai-mode",
+     "model_name": "Naver AI Tab",
+     "rank": 3
+    }
+   ],
+   "models_count": 1,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 3,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 3,
+   "models_4w": [
+    "serpapi/naver-ai-mode"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "2582b981-5a2d-4508-a65c-b56ae7538467",
+   "slug": "아너-그녀들의-법정",
+   "name": "아너: 그녀들의 법정",
+   "short_name": "아너: 그녀들의 법정",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/아너-그녀들의-법정",
+   "detail_path": "/d/아너-그녀들의-법정/",
+   "named_by": [
+    {
+     "model_id": "anthropic/claude-haiku-5.5",
+     "model_name": "Claude Haiku 5.5",
+     "rank": 6
+    }
+   ],
+   "models_count": 1,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [
+    {
+     "key": "ena",
+     "label": "ENA",
+     "models": [
+      "anthropic/claude-haiku-5.5"
+     ],
+     "model_names": [
+      "Claude Haiku 5.5"
+     ]
+    }
+   ],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 2,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 2,
+   "models_4w": [
+    "anthropic/claude-haiku-5.5"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "0b376313-7ca9-4a15-9d5c-d0ade73f8899",
+   "slug": "트렁크-드라마",
+   "name": "트렁크 (드라마)",
+   "short_name": "트렁크",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/트렁크-드라마",
+   "detail_path": "/d/트렁크-드라마/",
+   "named_by": [
+    {
+     "model_id": "serpapi/naver-ai-mode",
+     "model_name": "Naver AI Tab",
+     "rank": 1
+    }
+   ],
+   "models_count": 1,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 2,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 2,
+   "models_4w": [
+    "serpapi/naver-ai-mode"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "1a0df4d5-f42b-4bd9-bc40-fdd30a5d7bfb",
+   "slug": "나인-퍼즐-한국-드라마",
+   "name": "나인 퍼즐 (한국 드라마)",
+   "short_name": "나인 퍼즐",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/나인-퍼즐-한국-드라마",
+   "detail_path": "/d/나인-퍼즐-한국-드라마/",
+   "named_by": [
+    {
+     "model_id": "anthropic/claude-haiku-5.5",
+     "model_name": "Claude Haiku 5.5",
+     "rank": 1
+    }
+   ],
+   "models_count": 1,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 1,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "anthropic/claude-haiku-5.5"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "59ae2c69-ce70-42ac-b4d5-d83266ba9cd1",
+   "slug": "도적-칼의-소리",
+   "name": "도적: 칼의 소리",
+   "short_name": "도적: 칼의 소리",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/도적-칼의-소리",
+   "detail_path": "/d/도적-칼의-소리/",
+   "named_by": [
+    {
+     "model_id": "serpapi/naver-ai-mode",
+     "model_name": "Naver AI Tab",
+     "rank": 7
+    }
+   ],
+   "models_count": 1,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 1,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "serpapi/naver-ai-mode"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "b5e7148d-79e3-4eb0-9327-5aac3a9eb14b",
+   "slug": "로맨스는-별책부록",
+   "name": "로맨스는 별책부록",
+   "short_name": "로맨스는 별책부록",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/로맨스는-별책부록",
+   "detail_path": "/d/로맨스는-별책부록/",
+   "named_by": [
+    {
+     "model_id": "serpapi/naver-ai-overview",
+     "model_name": "Naver AI Briefing",
+     "rank": 7
+    }
+   ],
+   "models_count": 1,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 1
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "serpapi/naver-ai-overview"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "96e5f00c-5537-46e0-bf39-f9ad286577a3",
+   "slug": "맨-끝줄-소년",
+   "name": "맨 끝줄 소년",
+   "short_name": "맨 끝줄 소년",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/맨-끝줄-소년",
+   "detail_path": "/d/맨-끝줄-소년/",
+   "named_by": [
+    {
+     "model_id": "anthropic/claude-haiku-5.5",
+     "model_name": "Claude Haiku 5.5",
+     "rank": 9
+    }
+   ],
+   "models_count": 1,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [
+    {
+     "key": "netflix",
+     "label": "넷플릭스",
+     "models": [
+      "anthropic/claude-haiku-5.5"
+     ],
+     "model_names": [
+      "Claude Haiku 5.5"
+     ]
+    }
+   ],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 1,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "anthropic/claude-haiku-5.5"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "03df6fd7-2c06-4447-b0a1-2b7c9c95d774",
+   "slug": "멜로가-체질",
+   "name": "멜로가 체질",
+   "short_name": "멜로가 체질",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/멜로가-체질",
+   "detail_path": "/d/멜로가-체질/",
+   "named_by": [
+    {
+     "model_id": "serpapi/naver-ai-overview",
+     "model_name": "Naver AI Briefing",
+     "rank": 6
+    }
+   ],
+   "models_count": 1,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 1
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "serpapi/naver-ai-overview"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "9f68b620-e957-434e-9395-afee934a7600",
+   "slug": "밤이-되었습니다",
+   "name": "밤이 되었습니다",
+   "short_name": "밤이 되었습니다",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/밤이-되었습니다",
+   "detail_path": "/d/밤이-되었습니다/",
+   "named_by": [
+    {
+     "model_id": "serpapi/naver-ai-mode",
+     "model_name": "Naver AI Tab",
+     "rank": 2
+    }
+   ],
+   "models_count": 1,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 1,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "serpapi/naver-ai-mode"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "30a9ffb1-388a-465f-8722-b422dc5ad500",
+   "slug": "스캔들-netflix-historical-thriller-series",
+   "name": "스캔들",
+   "short_name": "스캔들",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/스캔들-netflix-historical-thriller-series",
+   "detail_path": "/d/스캔들-netflix-historical-thriller-series/",
+   "named_by": [
+    {
+     "model_id": "anthropic/claude-haiku-5.5",
+     "model_name": "Claude Haiku 5.5",
+     "rank": 3
+    }
+   ],
+   "models_count": 1,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [
+    {
+     "key": "netflix",
+     "label": "넷플릭스",
+     "models": [
+      "anthropic/claude-haiku-5.5"
+     ],
+     "model_names": [
+      "Claude Haiku 5.5"
+     ]
+    }
+   ],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 1,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "anthropic/claude-haiku-5.5"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "a4f410b3-7277-48bb-9801-b604cbe60f08",
+   "slug": "은애하는-도적님아-드라마",
+   "name": "은애하는 도적님아 (드라마)",
+   "short_name": "은애하는 도적님아",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/은애하는-도적님아-드라마",
+   "detail_path": "/d/은애하는-도적님아-드라마/",
+   "named_by": [
+    {
+     "model_id": "anthropic/claude-haiku-5.5",
+     "model_name": "Claude Haiku 5.5",
+     "rank": 11
+    }
+   ],
+   "models_count": 1,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [
+    {
+     "key": "kbs2",
+     "label": "KBS2",
+     "models": [
+      "anthropic/claude-haiku-5.5"
+     ],
+     "model_names": [
+      "Claude Haiku 5.5"
+     ]
+    }
+   ],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 1,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "anthropic/claude-haiku-5.5"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "d7be2b2b-64d6-442b-b084-db5127cac6ad",
+   "slug": "트리거-총기-액션-스릴러",
+   "name": "트리거 (총기 액션 스릴러)",
+   "short_name": "트리거",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/트리거-총기-액션-스릴러",
+   "detail_path": "/d/트리거-총기-액션-스릴러/",
+   "named_by": [
+    {
+     "model_id": "anthropic/claude-haiku-5.5",
+     "model_name": "Claude Haiku 5.5",
+     "rank": 2
+    }
+   ],
+   "models_count": 1,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 1,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "anthropic/claude-haiku-5.5"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "800be2f3-1e54-4ba5-a77b-b017ea51ee46",
+   "slug": "약한영웅-class-1",
+   "name": "약한영웅 Class 1",
+   "short_name": "약한영웅 Class 1",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/약한영웅-class-1",
+   "detail_path": "/d/약한영웅-class-1/",
+   "named_by": [],
+   "models_count": 0,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 1,
+    "openai/gpt-6-luna": 1,
+    "serpapi/google-ai-overview": 1,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 3,
+   "models_4w": [
+    "google/gemini-3.5-flash-lite",
+    "openai/gpt-6-luna",
+    "serpapi/google-ai-overview"
+   ],
+   "models_count_4w": 3,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "9d49ef73-55e6-4b52-8e7a-94efd043ba02",
+   "slug": "d-p",
+   "name": "D.P.",
+   "short_name": "D.P.",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/d-p",
+   "detail_path": "/d/d-p/",
+   "named_by": [],
+   "models_count": 0,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 2,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 1,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 3,
+   "models_4w": [
+    "google/gemini-3.5-flash-lite",
+    "serpapi/naver-ai-mode"
+   ],
+   "models_count_4w": 2,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "ca54128d-636c-4a02-8341-687e3cfa1732",
+   "slug": "queen-of-tears-2",
+   "name": "Queen of Tears",
+   "short_name": "Queen of Tears",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/queen-of-tears-2",
+   "detail_path": "/d/queen-of-tears-2/",
+   "named_by": [],
+   "models_count": 0,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 1,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 1
+   },
+   "mentions_4w_total": 2,
+   "models_4w": [
+    "google/gemini-3.5-flash-lite",
+    "serpapi/naver-ai-overview"
+   ],
+   "models_count_4w": 2,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "9e00a175-71ed-4197-8cc7-0aff7549aa9e",
+   "slug": "twenty-five-twenty-one",
+   "name": "Twenty-Five Twenty-One",
+   "short_name": "Twenty-Five Twenty-One",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/twenty-five-twenty-one",
+   "detail_path": "/d/twenty-five-twenty-one/",
+   "named_by": [],
+   "models_count": 0,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 1,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 1,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 2,
+   "models_4w": [
+    "google/gemini-3.5-flash-lite",
+    "serpapi/google-ai-overview"
+   ],
+   "models_count_4w": 2,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "da6f9391-ea5b-4019-b0ee-949f44f1f612",
+   "slug": "악연",
+   "name": "악연",
+   "short_name": "악연",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/악연",
+   "detail_path": "/d/악연/",
+   "named_by": [],
+   "models_count": 0,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 1,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 1,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 2,
+   "models_4w": [
+    "anthropic/claude-haiku-5.5",
+    "serpapi/google-ai-overview"
+   ],
+   "models_count_4w": 2,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "249057de-e829-4834-b5ee-6b8e8cb8a4ba",
+   "slug": "인간수업",
+   "name": "인간수업",
+   "short_name": "인간수업",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/인간수업",
+   "detail_path": "/d/인간수업/",
+   "named_by": [],
+   "models_count": 0,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 1,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 1,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 2,
+   "models_4w": [
+    "google/gemini-3.5-flash-lite",
+    "serpapi/google-ai-overview"
+   ],
+   "models_count_4w": 2,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "51a112a3-0345-4cfe-9350-367b0eec3b68",
+   "slug": "신이랑-법률사무소-tv-series",
+   "name": "신이랑 법률사무소",
+   "short_name": "신이랑 법률사무소",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/신이랑-법률사무소-tv-series",
+   "detail_path": "/d/신이랑-법률사무소-tv-series/",
+   "named_by": [],
+   "models_count": 0,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 3,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 3,
+   "models_4w": [
+    "anthropic/claude-haiku-5.5"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "0b2f822f-e9cd-4cb6-84f6-1ca978273138",
+   "slug": "자백의-대가",
+   "name": "자백의 대가",
+   "short_name": "자백의 대가",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/자백의-대가",
+   "detail_path": "/d/자백의-대가/",
+   "named_by": [],
+   "models_count": 0,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 2
+   },
+   "mentions_4w_total": 2,
+   "models_4w": [
+    "serpapi/naver-ai-overview"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "89310874-9932-4c58-9f10-095e9d90d13a",
+   "slug": "킬러들의-쇼핑몰",
+   "name": "킬러들의 쇼핑몰",
+   "short_name": "킬러들의 쇼핑몰",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/킬러들의-쇼핑몰",
+   "detail_path": "/d/킬러들의-쇼핑몰/",
+   "named_by": [],
+   "models_count": 0,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 2,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 2,
+   "models_4w": [
+    "openai/gpt-6-luna"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "10b026c0-d01d-422f-8b3d-494e7d721a88",
+   "slug": "alchemy-of-souls-2",
+   "name": "Alchemy of Souls",
+   "short_name": "Alchemy of Souls",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/alchemy-of-souls-2",
+   "detail_path": "/d/alchemy-of-souls-2/",
+   "named_by": [],
+   "models_count": 0,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 1,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "serpapi/google-ai-overview"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "0d69986a-99e0-4894-80f5-caba90ba88bd",
+   "slug": "bloody-game",
+   "name": "Bloody Game",
+   "short_name": "Bloody Game",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/bloody-game",
+   "detail_path": "/d/bloody-game/",
+   "named_by": [],
+   "models_count": 0,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 1,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "google/gemini-3.5-flash-lite"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "fbef1987-32e9-4b53-a57e-f59314e1f10a",
+   "slug": "d-p-시즌-1-2",
+   "name": "D.P. 시즌 1·2",
+   "short_name": "D.P. 시즌 1·2",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/d-p-시즌-1-2",
+   "detail_path": "/d/d-p-시즌-1-2/",
+   "named_by": [],
+   "models_count": 0,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 1,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "google/gemini-3.5-flash-lite"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "1ae0efea-23cc-4e69-b6d3-adf54b04f4fd",
+   "slug": "my-bias-my-boss",
+   "name": "My Bias, My Boss",
+   "short_name": "My Bias, My Boss",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/my-bias-my-boss",
+   "detail_path": "/d/my-bias-my-boss/",
+   "named_by": [],
+   "models_count": 0,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 1,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "anthropic/claude-haiku-5.5"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "d4ad5630-fffb-40d2-a5d5-c74231860181",
+   "slug": "perfect-crown-2",
+   "name": "Perfect Crown",
+   "short_name": "Perfect Crown",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/perfect-crown-2",
+   "detail_path": "/d/perfect-crown-2/",
+   "named_by": [],
+   "models_count": 0,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 1,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "anthropic/claude-haiku-5.5"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "28d71796-9a8c-495c-9f2b-3e1503230071",
+   "slug": "teach-you-a-lesson",
+   "name": "Teach You a Lesson",
+   "short_name": "Teach You a Lesson",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/teach-you-a-lesson",
+   "detail_path": "/d/teach-you-a-lesson/",
+   "named_by": [],
+   "models_count": 0,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 1,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "anthropic/claude-haiku-5.5"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "9978f2a2-8fde-4c8b-acd3-981519e726b7",
+   "slug": "갯마을-차차차",
+   "name": "갯마을 차차차",
+   "short_name": "갯마을 차차차",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/갯마을-차차차",
+   "detail_path": "/d/갯마을-차차차/",
+   "named_by": [],
+   "models_count": 0,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 1
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "serpapi/naver-ai-overview"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "dccae221-58f3-4b38-8f94-1a1d0d0fe30e",
+   "slug": "결혼의-완성",
+   "name": "결혼의 완성",
+   "short_name": "결혼의 완성",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/결혼의-완성",
+   "detail_path": "/d/결혼의-완성/",
+   "named_by": [],
+   "models_count": 0,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 1,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "anthropic/claude-haiku-5.5"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "2511d123-a6c4-4f56-a6f5-f4c4225ad8ce",
+   "slug": "그림자-도시의-연인",
+   "name": "그림자 도시의 연인",
+   "short_name": "그림자 도시의 연인",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/그림자-도시의-연인",
+   "detail_path": "/d/그림자-도시의-연인/",
+   "named_by": [],
+   "models_count": 0,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 1,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "anthropic/claude-haiku-5.5"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "f156d61f-de2f-4037-a5cb-189d00621cba",
+   "slug": "꼬리-없는-이야기",
+   "name": "꼬리 없는 이야기",
+   "short_name": "꼬리 없는 이야기",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/꼬리-없는-이야기",
+   "detail_path": "/d/꼬리-없는-이야기/",
+   "named_by": [],
+   "models_count": 0,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 1,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "anthropic/claude-haiku-5.5"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "59593ccc-e79d-4836-b00c-982215f1a777",
+   "slug": "낙원의-마지막-밤",
+   "name": "낙원의 마지막 밤",
+   "short_name": "낙원의 마지막 밤",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/낙원의-마지막-밤",
+   "detail_path": "/d/낙원의-마지막-밤/",
+   "named_by": [],
+   "models_count": 0,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 1,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "anthropic/claude-haiku-5.5"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "6a686283-27af-4a51-99af-fc896e9ecae3",
+   "slug": "대한민국에서-건물주-되는-법",
+   "name": "대한민국에서 건물주 되는 법",
+   "short_name": "대한민국에서 건물주 되는 법",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/대한민국에서-건물주-되는-법",
+   "detail_path": "/d/대한민국에서-건물주-되는-법/",
+   "named_by": [],
+   "models_count": 0,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 1,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "anthropic/claude-haiku-5.5"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "15c43762-d451-4d95-a40d-aa778c4f43c0",
+   "slug": "더-스케어크로우",
+   "name": "더 스케어크로우",
+   "short_name": "더 스케어크로우",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/더-스케어크로우",
+   "detail_path": "/d/더-스케어크로우/",
+   "named_by": [],
+   "models_count": 0,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 1,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "anthropic/claude-haiku-5.5"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "293dc3c4-840c-4850-b595-1a369148cf06",
+   "slug": "동궁",
+   "name": "동궁",
+   "short_name": "동궁",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/동궁",
+   "detail_path": "/d/동궁/",
+   "named_by": [],
+   "models_count": 0,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 1
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "serpapi/naver-ai-overview"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "34413561-4277-40b6-bce4-fe5d1aea170d",
+   "slug": "디피",
+   "name": "디피",
+   "short_name": "디피",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/디피",
+   "detail_path": "/d/디피/",
+   "named_by": [],
+   "models_count": 0,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 1,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "google/gemini-3.5-flash-lite"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "9703a2ee-bea4-48e2-9892-04ca0fcf3893",
+   "slug": "멜로무비",
+   "name": "멜로무비",
+   "short_name": "멜로무비",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/멜로무비",
+   "detail_path": "/d/멜로무비/",
+   "named_by": [],
+   "models_count": 0,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 1
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "serpapi/naver-ai-overview"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "6944caca-42d3-4bab-85de-20c0ca16c2c2",
+   "slug": "무브-투-헤븐",
+   "name": "무브 투 헤븐",
+   "short_name": "무브 투 헤븐",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/무브-투-헤븐",
+   "detail_path": "/d/무브-투-헤븐/",
+   "named_by": [],
+   "models_count": 0,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 1,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "openai/gpt-6-luna"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "9f46383e-cadf-4f71-ba08-e3a90e1e7d53",
+   "slug": "사냥개들",
+   "name": "사냥개들",
+   "short_name": "사냥개들",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/사냥개들",
+   "detail_path": "/d/사냥개들/",
+   "named_by": [],
+   "models_count": 0,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 1,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "serpapi/google-ai-overview"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "371ca79a-fa1d-409e-84d4-4fa459ce4fb4",
+   "slug": "알고있지만",
+   "name": "알고있지만",
+   "short_name": "알고있지만",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/알고있지만",
+   "detail_path": "/d/알고있지만/",
+   "named_by": [],
+   "models_count": 0,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 1,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "google/gemini-3.5-flash-lite"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "65902b40-ca2e-4cf4-a3ea-63facf4e33e2",
+   "slug": "우리는-모두-여기서-노력-중",
+   "name": "우리는 모두 여기서 노력 중",
+   "short_name": "우리는 모두 여기서 노력 중",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/우리는-모두-여기서-노력-중",
+   "detail_path": "/d/우리는-모두-여기서-노력-중/",
+   "named_by": [],
+   "models_count": 0,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 1,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "anthropic/claude-haiku-5.5"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "47b06f5d-7917-44c6-9ab8-45683adc1d5b",
+   "slug": "월간남친-netflix-series",
+   "name": "월간남친 (드라마)",
+   "short_name": "월간남친",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/월간남친-netflix-series",
+   "detail_path": "/d/월간남친-netflix-series/",
+   "named_by": [],
+   "models_count": 0,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 1,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "anthropic/claude-haiku-5.5"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "cc2e898c-1536-41c0-bbf5-53f49bee425d",
+   "slug": "유부녀-킬러",
+   "name": "유부녀 킬러",
+   "short_name": "유부녀 킬러",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/유부녀-킬러",
+   "detail_path": "/d/유부녀-킬러/",
+   "named_by": [],
+   "models_count": 0,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 1,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "serpapi/google-ai-overview"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "5127e9db-17f4-404e-9cf5-2256e455d855",
+   "slug": "인간실격-드라마",
+   "name": "인간실격 (드라마)",
+   "short_name": "인간실격",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/인간실격-드라마",
+   "detail_path": "/d/인간실격-드라마/",
+   "named_by": [],
+   "models_count": 0,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 1
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "serpapi/naver-ai-overview"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "c88384a8-dec5-4511-ada7-f5844e5430e7",
+   "slug": "재벌집-막내아들",
+   "name": "재벌집 막내아들",
+   "short_name": "재벌집 막내아들",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/재벌집-막내아들",
+   "detail_path": "/d/재벌집-막내아들/",
+   "named_by": [],
+   "models_count": 0,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 1,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "google/gemini-3.5-flash-lite"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "41ccea1e-5f6f-459a-98a7-18cc4ca1ba74",
+   "slug": "조선-마법사-영조",
+   "name": "조선 마법사 영조",
+   "short_name": "조선 마법사 영조",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/조선-마법사-영조",
+   "detail_path": "/d/조선-마법사-영조/",
+   "named_by": [],
+   "models_count": 0,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 1,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "anthropic/claude-haiku-5.5"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "fbca9b79-8bc0-4177-8544-da041f72e996",
+   "slug": "중증외상센터-골든-아워",
+   "name": "중증외상센터: 골든 아워",
+   "short_name": "중증외상센터: 골든 아워",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/중증외상센터-골든-아워",
+   "detail_path": "/d/중증외상센터-골든-아워/",
+   "named_by": [],
+   "models_count": 0,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 1,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "openai/gpt-6-luna"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "01f52481-f554-4922-936e-221e1449c5c2",
+   "slug": "지옥이-호수다",
+   "name": "지옥이 호수다",
+   "short_name": "지옥이 호수다",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/지옥이-호수다",
+   "detail_path": "/d/지옥이-호수다/",
+   "named_by": [],
+   "models_count": 0,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 1,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "google/gemini-3.5-flash-lite"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "fbf40c39-341b-4fdb-9db7-9d11478af576",
+   "slug": "참교육-드라마",
+   "name": "참교육 (드라마)",
+   "short_name": "참교육",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/참교육-드라마",
+   "detail_path": "/d/참교육-드라마/",
+   "named_by": [],
+   "models_count": 0,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 1,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "anthropic/claude-haiku-5.5"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "b4c8f6b5-ce41-415f-bf4a-5acb0d73c205",
+   "slug": "천천히-강렬하게",
+   "name": "천천히 강렬하게",
+   "short_name": "천천히 강렬하게",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/천천히-강렬하게",
+   "detail_path": "/d/천천히-강렬하게/",
+   "named_by": [],
+   "models_count": 0,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 1
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "serpapi/naver-ai-overview"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "722c3769-389b-4a02-b3ef-617f5b4f26f0",
+   "slug": "터널-드라마",
+   "name": "터널 (드라마)",
+   "short_name": "터널",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/터널-드라마",
+   "detail_path": "/d/터널-드라마/",
+   "named_by": [],
+   "models_count": 0,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 0,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 1
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "serpapi/naver-ai-overview"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  },
+  {
+   "id": "24d9ee03-003b-41f9-8758-771dc7b07204",
+   "slug": "perfect-crown-2026-korean-tv-series",
+   "name": "퍼펙트 크라운",
+   "short_name": "퍼펙트 크라운",
+   "genrank_entity_url": "https://www.genrank.com/ko-kr/e/perfect-crown-2026-korean-tv-series",
+   "detail_path": "/d/perfect-crown-2026-korean-tv-series/",
+   "named_by": [],
+   "models_count": 0,
+   "episodes": null,
+   "episodes_note": null,
+   "episodes_evidence": [],
+   "runtime_mentions": [],
+   "ott": [],
+   "mentions_4w": {
+    "anthropic/claude-haiku-5.5": 1,
+    "google/gemini-3.5-flash-lite": 0,
+    "openai/gpt-6-luna": 0,
+    "serpapi/google-ai-overview": 0,
+    "serpapi/naver-ai-mode": 0,
+    "serpapi/naver-ai-overview": 0
+   },
+   "mentions_4w_total": 1,
+   "models_4w": [
+    "anthropic/claude-haiku-5.5"
+   ],
+   "models_count_4w": 1,
+   "overnight_default": null,
+   "end_abs_default": null
+  }
+ ],
+ "channels": [
+  {
+   "slug": "ena-television-channel",
+   "name": "ENA (TV 채널)",
+   "label": "ENA"
+  },
+  {
+   "slug": "디즈니",
+   "name": "디즈니+",
+   "label": "디즈니+"
+  },
+  {
+   "slug": "tving",
+   "name": "TVING",
+   "label": "티빙"
+  },
+  {
+   "slug": "kbs2",
+   "name": "KBS2",
+   "label": "KBS2"
+  },
+  {
+   "slug": "tvn",
+   "name": "tvN",
+   "label": "tvN"
+  },
+  {
+   "slug": "wavve",
+   "name": "Wavve",
+   "label": "웨이브"
+  },
+  {
+   "slug": "넷플릭스",
+   "name": "넷플릭스",
+   "label": "넷플릭스"
+  }
+ ]
+}

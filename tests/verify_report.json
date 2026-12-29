@@ -1,0 +1,657 @@
+{
+ "passed": 130,
+ "total": 130,
+ "failed": [],
+ "results": [
+  {
+   "check": "데스크톱 홈 title",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "데스크톱 홈 콘솔 에러 0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "데스크톱 홈 실패 요청 0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "데스크톱 1440 가로 넘침 0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "데스크톱 홈 '출처: GenRank.com' (HTML 원문) 1회 이상",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "데스크톱 홈 '출처: GenRank.com' (보이는 텍스트)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "홈 카드 74개",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "홈 회차 확인 배지 18개",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "홈 회차 수 미언급 56개",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "기본 선택 드라마 = 더 글로리",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "첫 화면: 시계·선택·[밤새 ▶]·끝나는 시각 모두 뷰포트 안",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "초기 결과 문구",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "초기 kicker",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "초기 부제",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "초기 판정",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "핵심 문장 배너",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "측정 주 표기",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "[밤새 ▶] 시뮬레이션 완료(2~12초)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "시뮬레이션 하늘 단계 변화: night→…→day",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "시뮬레이션 후 결과 유지",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "시뮬레이션 후 16화·끝",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "시뮬레이션 후 하늘 낮 15:00",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "마스크걸 7부작 → 다음 날 아침 6:00",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "마스크걸 판정 → 밤샘 가능(1시간 먼저)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "킹덤 6부작 → 다음 날 아침 5:00",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "킹덤 판정 → 밤샘 가능(2시간 먼저)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "마이 네임 8부작 → 다음 날 아침 7:00",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "마이 네임 판정 → 딱 07:00",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "시그널 16부작 → 다음 날 오후 3:00",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "퀵칩으로 더 글로리 복귀",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "회차 수 미언급 드라마 → 계산 불가 표시",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "회차 수 미언급 → 공유 카드·.ics 비활성",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "시작 20:00 → output 20:00",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "시작 20:00 → 다음 날 낮 12:00 종료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "시작 20:00 → 밤샘 실패(5시간 초과)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "45분·10분 → 총 14시간 30분",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "45분·10분 → 종료 시각 재계산",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "계산식 표시",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "기본값 복원 → 다음 날 오후 3:00",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "기본값 복원 → 밤샘가능 8",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "탭: 밤샘 가능 = 8편",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "탭: 밤샘 가능 목록 = 스탯과 일치",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "탭: aria-pressed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "탭: 밤샘 불가 = 10편",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "탭: 회차 미언급 = 56편",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "탭: 전체 = 74편",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "OTT 넷플릭스 → 16편",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "OTT 넷플릭스+티빙 → 합집합",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "OTT 필터 지우기 버튼 표시",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "OTT 필터 지우기 → 74편",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "검색 '킹덤' → 1편",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "검색 무매칭 → 빈 결과 안내",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "검색 지우기 → 74편·빈 안내 숨김",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "저장 2편 → 내 목록 2",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "저장 버튼 aria-pressed/라벨",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "더 글로리 본 화수 3화",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "다음은 4화 안내",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "마스크걸 '다 봤어요' → 7화·완주",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "localStorage 에 저장",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "새로고침 후 내 목록 유지(2편)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "새로고침 후 진도 유지(3화)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "내 목록에서 빼기",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "결과 카드 다운로드 파일명",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "결과 카드 PNG 1080×1080",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "공유 카드 문구: 출처·주소·시각·화수",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "결과 카드 성공 메시지",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": ".ics 파일명",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": ".ics VCALENDAR/VEVENT",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": ".ics 요약 '밤샘 정주행: 더 글로리 16부작'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": ".ics 설명에 출처·원 질문",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": ".ics URL 128june.github.io/hanbam",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": ".ics 종료-시작 = 16시간",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": ".ics 줄바꿈 CRLF·75옥텟 이하",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "주요 텍스트 대비 ≥ 4.5:1",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "상세: title",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "상세: h1",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "상세: 콘솔 에러 0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "상세: 가로 넘침 0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "상세: 출처 표기",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "상세: GenRank 엔티티 링크",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "상세: GenRank 원 질문 링크",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "상세: JSON-LD TVSeries numberOfEpisodes=16",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "상세: 회차 근거 인용",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "미언급 상세: '회차 수 미언급'",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "미언급 상세: 출처·엔티티 링크",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "미언급 상세: 콘솔 에러 0·가로 넘침 0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "질문 페이지: title",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "질문 페이지: 모델 카드 6개",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "질문 페이지: 출처·원 질문 링크",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "질문 페이지: 드라마 74 링크",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "질문 페이지: 콘솔 에러 0·가로 넘침 0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "질문 → 드라마 상세 상대 링크 이동",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "404 페이지: 안내·출처",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "404 페이지: 콘솔 에러 0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "모바일 390: 콘솔 에러 0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "모바일 390: 가로 넘침 0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "모바일 390: 출처 표기",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "모바일 390 above-the-fold: 시계(하늘)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "모바일 390 above-the-fold: 드라마 선택",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "모바일 390 above-the-fold: [밤새 ▶]",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "모바일 390 above-the-fold: 끝나는 시각",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "모바일 390: 하단 내비 표시",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "모바일 390: 하단 내비 화면 하단 고정",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "모바일 390: 하단 내비 라벨 4종",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "모바일 390: 터치 영역 ≥44px (첫 화면)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "모바일 390: 터치 영역 ≥44px 위반 0 (첫 화면)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "모바일 390: [밤새 ▶] 후 결과",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "모바일 390: 종료 하늘 day 15:00",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "일출 장면 미리보기: 일출 06:40 · 6화",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "모바일 390: 목록 화면 카드 보임",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "모바일 390: 밤샘 가능 탭 8편",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "모바일 390: 터치 영역 ≥44px 위반 0 (목록)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "모바일 390: 내 목록 3편·진도",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "모바일 390: 터치 영역 ≥44px 위반 0 (내 목록)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "모바일 390: 하단 내비가 본문(footer)을 가리지 않음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "모바일 390: 하단 내비 '밤샘가능' → 탭 전환",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "모바일 390: 하단 내비 '내 목록' 클릭 → #saved 이동",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "모바일 390: 콘솔 에러 0 (전체)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "모바일 390: 실패 요청 0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "모바일 360: 가로 넘침 0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "모바일 360: 콘솔 에러 0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "모바일 360 above-the-fold: 시계·선택·버튼·결과 모두 740 안",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "모바일 360: 터치 영역 위반 0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "모바일 360: 상세 가로 넘침 0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "모바일 360: 질문 페이지 가로 넘침 0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "localStorage 차단: 안내 배너 표시",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "localStorage 차단: 화면 내 목록은 동작(메모리)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "localStorage 차단: 콘솔 에러 0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "Canvas 실패: 대체 안내 표시",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "Canvas 실패: 오류 메시지 표시",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}
