@@ -4,7 +4,7 @@
 로컬 HTTP 서버(docs/)를 띄우고
   - 데스크톱 1440×900
   - 모바일 390×844 / 360×740
-에서 가로 넘침 0 · 콘솔 에러 0 · [밤새 ▶] 시뮬레이션 · 위키 실측 런타임/토글 · 장르 칩 필터 ·
+에서 가로 넘침 0 · 콘솔 에러 0 · [밤새 ▶] 시뮬레이션 · 위키 표기 런타임/토글 · 장르 칩 필터 ·
 필터 · 내 목록(localStorage) · 결과 카드 PNG · .ics · 상세/질문 8개/404 · 출처 표기 100% 를 확인한다.
 
 스크린샷은 docs/screenshots/ 와 /workspace/tmp/hanbam/ 에 저장.
@@ -197,10 +197,10 @@ def main() -> int:
         check(f"홈 카드 {n_dramas}개", page.locator(".card").count() == n_dramas, page.locator(".card").count())
         check("홈 회차 배지 212개(위키 210 + AI 원문 2)", page.locator(".badge.ep").count() == 212, page.locator(".badge.ep").count())
         check("홈 회차 미확인 배지 50개", page.locator(".badge.unknown:has-text('회차 미확인')").count() == 50)
-        check("홈 카드 위키 실측 배지 210개", page.locator(".card .src-badge.wiki").count() == 210, page.locator(".card .src-badge.wiki").count())
+        check("홈 카드 위키 표기 배지 210개", page.locator(".card .src-badge.wiki").count() == 210, page.locator(".card .src-badge.wiki").count())
         check("홈 카드 AI 원문만 배지 2개", page.locator(".card .src-badge.ai").count() == 2, page.locator(".card .src-badge.ai").count())
         check("홈 카드 미확인 배지 50개", page.locator(".card .src-badge.none").count() == 50, page.locator(".card .src-badge.none").count())
-        check("홈 카드 위키 실측 배지는 ko.wikipedia 문서로 링크",
+        check("홈 카드 위키 표기 배지는 ko.wikipedia 문서로 링크",
               page.locator('.card .src-badge.wiki[href^="https://ko.wikipedia.org/wiki/"]').count() == 210)
         check("기본 선택 드라마 = 더 글로리", page.locator("#drama-select").input_value() == "더-글로리", page.locator("#drama-select").input_value())
         check("첫 화면: 시계·선택·[밤새 ▶]·끝나는 시각 모두 뷰포트 안",
@@ -211,8 +211,8 @@ def main() -> int:
         check("초기 부제(위키 회차 16·분량 미확인 → 60분 가정)",
               text_of(page, "#result-sub") == "16부작 · 1화 60분 (분량 미확인·가정) · 쉬는 시간 0분 · 총 16시간", text_of(page, "#result-sub"))
         check("초기 판정", text_of(page, "#verdict") == "밤샘 실패 — 기상 07:00을 8시간 넘겨요", text_of(page, "#verdict"))
-        check("결과 출처 배지 = 위키 실측 · 분량 미확인 링크",
-              text_of(page, "#result-source") == "위키 실측 · 분량 미확인"
+        check("결과 출처 배지 = 위키 표기 · 분량 미확인 링크",
+              text_of(page, "#result-source") == "위키 표기 · 분량 미확인"
               and "ko.wikipedia.org/wiki/" in (page.locator("#result-source").get_attribute("href") or ""),
               text_of(page, "#result-source"))
         check("홈: 결과 배지 옆 GenRank 직접 링크(원문 근거·원 질문)",
@@ -224,16 +224,16 @@ def main() -> int:
         snap_note = "정적 스냅샷 기반이라 느린 응답·API 실패 화면 없이 즉시 표시됩니다 · 오류 시 재현: pipeline/fetch_genrank.py"
         check("홈: 정적 스냅샷 즉시 표시 안내 문구", snap_note in page.inner_text("#snapshot-note"))
         fact = page.inner_text(".fact-line")
-        check("핵심 문장 배너(262편 · 위키 210편 · 26편 12.4%)",
-              "한국 드라마 262편" in fact and "위키백과에서 회차 수를 확인한 210편" in fact and "26편(12.4%)" in fact, fact[:160])
+        check("핵심 문장 배너(262편 · 위키 210편 · 23편 11.0%)",
+              "한국 드라마 262편" in fact and "위키백과에서 회차 수를 확인한 210편" in fact and "23편(11.0%)" in fact, fact[:160])
         check("측정 주 표기", "측정 주 2026-12-27" in page.inner_text("body"))
         check("장르별 실측 밤샘률 8행", page.locator("#genre-table .genre-row").count() == 8, page.locator("#genre-table .genre-row").count())
         check("교차검증 불일치 2건 카드", page.locator("#crosscheck .mismatch").count() == 2, page.locator("#crosscheck .mismatch").count())
         check("교차검증 섹션 문구(31편 일치·2편 불일치·킹덤)",
               "31편 일치" in page.inner_text("#crosscheck") and "2편 불일치" in page.inner_text("#crosscheck") and "킹덤" in page.inner_text("#crosscheck"))
         check("장르 칩 9개(전체+8질문)", page.locator("#genre-chips .genre-chip").count() == 9)
-        check("위키 실측 분량 토글: 더 글로리는 분량 미확인이라 비활성",
-              page.locator("#runtime-toggle").is_disabled() and "위키 실측 분량 없음" in text_of(page, "#runtime-toggle"))
+        check("위키 표기 분량 토글: 더 글로리는 분량 미확인이라 비활성",
+              page.locator("#runtime-toggle").is_disabled() and "확인된 분량 없음" in text_of(page, "#runtime-toggle"))
         check("분량 미확인 드라마는 1화 길이 라디오 활성", not page.locator('input[name="ep-min"][value="45"]').is_disabled())
 
         page.screenshot(path=str(SHOTS / "desktop_clock_1440.png"))
@@ -268,16 +268,16 @@ def main() -> int:
         page.screenshot(path=str(SHOTS / "desktop_result_1440.png"))
         page.screenshot(path=str(TMP / "desktop_result_1440.png"))
 
-        # --- 위키 실측 런타임이 있는 드라마: 판사 이한영 (14부작 · 90분) ---
+        # --- 위키 표기 런타임이 있는 드라마: 판사 이한영 (14부작 · 90분) ---
         page.select_option("#drama-select", "판사-이한영")
         page.wait_for_timeout(120)
-        check("판사 이한영: 위키 실측 90분 기본 적용",
-              text_of(page, "#result-sub") == "14부작 · 1화 90분 (위키 실측) · 쉬는 시간 0분 · 총 21시간", text_of(page, "#result-sub"))
+        check("판사 이한영: 위키 표기 90분 기본 적용",
+              text_of(page, "#result-sub") == "14부작 · 1화 90분 (위키 표기) · 쉬는 시간 0분 · 총 21시간", text_of(page, "#result-sub"))
         check("판사 이한영: 23:00 + 21시간 → 다음 날 밤 8:00",
               text_of(page, "#result-main") == "다음 날 밤 8:00에 끝납니다" and text_of(page, "#verdict") == "밤샘 실패 — 기상 07:00을 13시간 넘겨요",
               f'{text_of(page, "#result-main")} / {text_of(page, "#verdict")}')
-        check("판사 이한영: 결과 출처 배지 '위키 실측 · 회당 90분' + 위키 문서 링크",
-              text_of(page, "#result-source") == "위키 실측 · 회당 90분"
+        check("판사 이한영: 결과 출처 배지 '위키 표기 · 회당 90분' + 위키 문서 링크",
+              text_of(page, "#result-source") == "위키 표기 · 회당 90분"
               and "ko.wikipedia.org/wiki/" in (page.locator("#result-source").get_attribute("href") or ""),
               text_of(page, "#result-source"))
         check("판사 이한영: 런타임 토글 활성·pressed=true, 1화 길이 라디오 비활성",
@@ -309,7 +309,7 @@ def main() -> int:
               text_of(page, "#calc-note") == "14화 × 45분 = 10시간 30분", text_of(page, "#calc-note"))
         page.locator("#runtime-toggle").click()
         page.wait_for_timeout(120)
-        check("토글 다시 켜기 → 위키 실측 90분 복귀",
+        check("토글 다시 켜기 → 위키 표기 90분 복귀",
               page.locator("#runtime-toggle").get_attribute("aria-pressed") == "true"
               and text_of(page, "#result-main") == "다음 날 밤 8:00에 끝납니다"
               and page.locator('input[name="ep-min"][value="45"]').is_disabled(),
@@ -321,7 +321,7 @@ def main() -> int:
         page.wait_for_timeout(80)
         page.locator("#runtime-toggle").click()
         page.wait_for_timeout(80)
-        check("수동 60분 후 토글 켜기 → 위키 실측 90분",
+        check("수동 60분 후 토글 켜기 → 위키 표기 90분",
               page.locator("#runtime-toggle").get_attribute("aria-pressed") == "true"
               and text_of(page, "#result-main") == "다음 날 밤 8:00에 끝납니다")
 
@@ -329,7 +329,7 @@ def main() -> int:
         page.select_option("#drama-select", "d-p")
         page.wait_for_timeout(120)
         check("D.P.: 12부작(다시즌 합산) · 회당 48분(45~50 중간값)",
-              text_of(page, "#result-sub") == "12부작 · 1화 48분 (위키 실측) · 쉬는 시간 0분 · 총 9시간 36분", text_of(page, "#result-sub"))
+              text_of(page, "#result-sub") == "12부작 · 1화 48분 (위키 표기) · 쉬는 시간 0분 · 총 9시간 36분", text_of(page, "#result-sub"))
         check("D.P.: 23:00 + 9시간 36분 → 다음 날 아침 8:36 · 1시간 36분 초과",
               text_of(page, "#result-main") == "다음 날 아침 8:36에 끝납니다"
               and text_of(page, "#verdict") == "밤샘 실패 — 기상 07:00을 1시간 36분 넘겨요",
@@ -341,7 +341,7 @@ def main() -> int:
         check("마스크걸 7부작(위키·분량 미확인 → 60분) → 다음 날 아침 6:00",
               text_of(page, "#result-main") == "다음 날 아침 6:00에 끝납니다"
               and text_of(page, "#verdict") == "밤샘 가능 — 기상 07:00보다 1시간 먼저 끝나요", text_of(page, "#result-main"))
-        check("마스크걸 출처 배지 '위키 실측 · 분량 미확인'", text_of(page, "#result-source") == "위키 실측 · 분량 미확인")
+        check("마스크걸 출처 배지 '위키 표기 · 분량 미확인'", text_of(page, "#result-source") == "위키 표기 · 분량 미확인")
         page.select_option("#drama-select", "기리고")
         page.wait_for_timeout(120)
         check("기리고 8부작 → 딱 아침 7:00",
@@ -361,6 +361,21 @@ def main() -> int:
               f'{text_of(page, "#result-main")} / {text_of(page, "#result-source")}')
         check("AI 원문만 배지는 링크 없음", page.locator("#result-source").get_attribute("href") is None)
 
+        page.select_option("#drama-select", "트렁크-드라마")
+        page.wait_for_timeout(120)
+        check("트렁크 수동 정정: 8부작 회차별 합계 503분 → 밤샘 불가",
+              text_of(page, "#result-sub") == "8부작 · 회차별 분량 합계 503분 (수동 정정) · 쉬는 시간 0분 · 총 8시간 23분"
+              and text_of(page, "#result-main") == "다음 날 아침 7:23에 끝납니다"
+              and text_of(page, "#result-source") == "위키 표기·정정 · 총 503분 정정",
+              f'{text_of(page, "#result-sub")} / {text_of(page, "#result-main")} / {text_of(page, "#result-source")}')
+        page.select_option("#drama-select", "사냥개들-시즌-2")
+        page.wait_for_timeout(120)
+        check("사냥개들 시즌 2 수동 정정: 7부작 회차별 합계 414분 → 밤샘 가능",
+              text_of(page, "#result-sub") == "7부작 · 회차별 분량 합계 414분 (수동 정정) · 쉬는 시간 0분 · 총 6시간 54분"
+              and text_of(page, "#result-main") == "다음 날 아침 5:54에 끝납니다"
+              and text_of(page, "#result-source") == "위키 표기·정정 · 총 414분 정정",
+              f'{text_of(page, "#result-sub")} / {text_of(page, "#result-main")} / {text_of(page, "#result-source")}')
+
         page.select_option("#drama-select", "퍼펙트-크라운")
         page.wait_for_timeout(120)
         check("미확인 드라마 → '미확인 — 회차 정보 없음'·계산 불가·버튼 비활성",
@@ -372,7 +387,7 @@ def main() -> int:
         page.select_option("#drama-select", "더-글로리")
         page.wait_for_timeout(150)
         check("더 글로리 복귀 → 다음 날 오후 3:00", text_of(page, "#result-main") == "다음 날 오후 3:00에 끝납니다", text_of(page, "#result-main"))
-        check("기본 기준 밤샘가능 28", text_of(page, "#tab-possible-count") == "28" and text_of(page, "#nav-possible-count") == "28",
+        check("기본 기준 밤샘가능 25", text_of(page, "#tab-possible-count") == "25" and text_of(page, "#nav-possible-count") == "25",
               f'{text_of(page, "#tab-possible-count")} / {text_of(page, "#nav-possible-count")}')
 
         # --- 장르 칩 필터 (+ 빠른 선택·드롭다운 연동) ---
@@ -393,7 +408,7 @@ def main() -> int:
         check("장르 칩 '스릴러' → 카드 47편", visible_cards(page) == 47, visible_cards(page))
         check("장르 칩 '스릴러' → 오징어 게임 22화 × 54분 → 다음 날 밤 6:48 · 11시간 48분 초과",
               page.locator("#drama-select").input_value() == "오징어-게임"
-              and text_of(page, "#result-sub") == "22부작 · 1화 54분 (위키 실측) · 쉬는 시간 0분 · 총 19시간 48분"
+              and text_of(page, "#result-sub") == "22부작 · 1화 54분 (위키 표기) · 쉬는 시간 0분 · 총 19시간 48분"
               and text_of(page, "#result-main") == "다음 날 밤 6:48에 끝납니다"
               and text_of(page, "#verdict") == "밤샘 실패 — 기상 07:00을 11시간 48분 넘겨요",
               f'{page.locator("#drama-select").input_value()} / {text_of(page, "#result-main")} / {text_of(page, "#verdict")}')
@@ -410,12 +425,12 @@ def main() -> int:
         # --- 탭 ---
         page.locator('.tab[data-tab="possible"]').click()
         page.wait_for_timeout(150)
-        check("탭: 밤샘 가능 = 28편", visible_cards(page) == 28, visible_cards(page))
+        check("탭: 밤샘 가능 = 25편", visible_cards(page) == 25, visible_cards(page))
         check("탭: 밤샘 가능 목록 = 스탯과 일치", set(visible_slugs(page)) == set(stats["overnight_possible_slugs"]))
         check("탭: aria-pressed", page.locator('.tab[data-tab="possible"]').get_attribute("aria-pressed") == "true")
         page.locator('.tab[data-tab="over"]').click()
         page.wait_for_timeout(120)
-        check("탭: 밤샘 불가 = 184편", visible_cards(page) == 184, visible_cards(page))
+        check("탭: 밤샘 불가 = 187편", visible_cards(page) == 187, visible_cards(page))
         page.locator('.tab[data-tab="unknown"]').click()
         page.wait_for_timeout(120)
         check("탭: 미확인 = 50편", visible_cards(page) == 50, visible_cards(page))
@@ -497,8 +512,8 @@ def main() -> int:
             card_size = Image.open(png_path).size
         check("결과 카드 PNG 1080×1080", card_size == (1080, 1080), card_size)
         alt = page.locator("#share-canvas").get_attribute("aria-label") or ""
-        check("공유 카드 문구: 출처·주소·시각·화수·위키 실측",
-              all(x in alt for x in [ATTR, "128june.github.io/hanbam", "23:00 → 다음 날 오후 3:00", "16부작", "더 글로리", "한국어 위키백과 실측 16부작"]), alt[:160])
+        check("공유 카드 문구: 출처·주소·시각·화수·위키 표기",
+              all(x in alt for x in [ATTR, "128june.github.io/hanbam", "23:00 → 다음 날 오후 3:00", "16부작", "더 글로리", "한국어 위키백과 표기 16부작"]), alt[:160])
         check("결과 카드 성공 메시지", "내려받았어요" in text_of(page, "#action-msg"))
 
         # --- .ics ---
@@ -513,7 +528,7 @@ def main() -> int:
         check(".ics 파일명", d.suggested_filename == "hanbam-더-글로리.ics", d.suggested_filename)
         check(".ics VCALENDAR/VEVENT", ics.startswith("BEGIN:VCALENDAR") and "END:VCALENDAR" in ics and "BEGIN:VEVENT" in ics)
         check(".ics 요약 '밤샘 정주행: 더 글로리 16부작'", "SUMMARY:밤샘 정주행: 더 글로리 16부작" in ics, ics[:300])
-        check(".ics 설명에 출처·원 질문·위키 실측", ATTR in ics and Q_URL in ics and "한국어 위키백과 실측 16부작" in ics)
+        check(".ics 설명에 출처·원 질문·위키 표기", ATTR in ics and Q_URL in ics and "한국어 위키백과 표기 16부작" in ics)
         check(".ics URL 128june.github.io/hanbam", "URL:https://128june.github.io/hanbam/d/" in ics)
         m1 = re.search(r"DTSTART:(\d{8}T\d{6}Z)", ics)
         m2 = re.search(r"DTEND:(\d{8}T\d{6}Z)", ics)
@@ -553,10 +568,10 @@ def main() -> int:
         check("상세: 판정 박스 옆 GenRank 직접 링크 2개",
               page.locator('.detail-result .verdict-row .gr-link').count() >= 2
               and page.locator('.detail-result .verdict-row .gr-link[href="https://www.genrank.com/ko-kr/e/더-글로리"]').count() >= 1)
-        check("상세: 위키백과 실측 섹션·문서 링크", "한국어 위키백과 실측" in page.inner_text("body")
+        check("상세: 위키백과 표기 섹션·문서 링크", "한국어 위키백과 표기" in page.inner_text("body")
               and page.locator('.kv a[href^="https://ko.wikipedia.org/wiki/"]').count() >= 1)
         check("상세: 방송 횟수 원문 보존('총 16부작')", "방송 횟수 원문" in page.inner_text("body") and "총 16부작" in page.inner_text("body"))
-        check("상세: 위키 실측 출처 배지(상세 배지 영역)", page.locator('.detail-badges .src-badge.wiki').count() == 1)
+        check("상세: 위키 표기 출처 배지(상세 배지 영역)", page.locator('.detail-badges .src-badge.wiki').count() == 1)
         check("상세: 질문 칩 4개(정주행·스릴러·역대·글로벌)", page.locator('.detail-head .q-pills .pill').count() == 4, page.locator('.detail-head .q-pills .pill').count())
         ld_blocks = page.locator('script[type="application/ld+json"]').all_inner_texts()
         ld_ok = False
@@ -649,7 +664,7 @@ def main() -> int:
         check("모바일 390: 하단 내비 화면 하단 고정", tb is not None and abs((tb["y"] + tb["height"]) - 844) <= 1, tb)
         tab_texts = mp.locator(".tabbar a").all_inner_texts()
         tab_norm = [t.replace("\n", " ").strip() for t in tab_texts]
-        check("모바일 390: 하단 내비 라벨 4종(밤샘가능 28·전체 262)", tab_norm == ["시계", "밤샘가능 28", "전체 262", "내 목록"], tab_norm)
+        check("모바일 390: 하단 내비 라벨 4종(밤샘가능 25·전체 262)", tab_norm == ["시계", "밤샘가능 25", "전체 262", "내 목록"], tab_norm)
         small_taps = mp.evaluate(TAP_JS)
         check("모바일 390: 터치 영역 ≥44px 위반 0 (첫 화면)", len(small_taps) == 0, small_taps[:5])
         mp.screenshot(path=str(SHOTS / "mobile_clock_390.png"))
@@ -686,7 +701,7 @@ def main() -> int:
         mp.wait_for_timeout(150)
         mp.locator('.tab[data-tab="possible"]').click()
         mp.wait_for_timeout(150)
-        check("모바일 390: 밤샘 가능 탭 28편", visible_cards(mp) == 28, visible_cards(mp))
+        check("모바일 390: 밤샘 가능 탭 25편", visible_cards(mp) == 25, visible_cards(mp))
         mp.locator('.tab[data-tab="all"]').click()
         mp.wait_for_timeout(100)
 
@@ -718,7 +733,7 @@ def main() -> int:
         mp.locator('.tabbar a[data-nav="possible"]').click()
         mp.wait_for_timeout(300)
         check("모바일 390: 하단 내비 '밤샘가능' → 탭 전환 28편",
-              mp.locator('.tab[data-tab="possible"]').get_attribute("aria-pressed") == "true" and visible_cards(mp) == 28)
+              mp.locator('.tab[data-tab="possible"]').get_attribute("aria-pressed") == "true" and visible_cards(mp) == 25)
         mp.locator('.tabbar a[data-nav="saved"]').click()
         mp.wait_for_timeout(400)
         sb = mp.locator('#saved').bounding_box()

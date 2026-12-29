@@ -35,6 +35,8 @@ def main() -> int:
     questions = doc["questions"]
     excluded = json.loads((ROOT / "data" / "excluded_entities.json").read_text(encoding="utf-8"))
     audit = json.loads((ROOT / "data" / "wiki_audit.json").read_text(encoding="utf-8"))
+    corrections = json.loads((ROOT / "data" / "manual_corrections.json").read_text(encoding="utf-8"))
+    correction_source_urls = {x["source_url"] for x in corrections["items"].values()}
     qstats = {x["slug"]: x for x in stats["questions"]}
 
     n_dramas = len(dramas)
@@ -58,7 +60,7 @@ def main() -> int:
         for m in re.finditer(r'(?:href|src)="([^"]+)"', s):
             u = m.group(1)
             if u.startswith(("http://", "https://", "#", "mailto:", "data:", "javascript:")):
-                if u.startswith(("http://", "https://")) and not any(ok in u for ok in EXTERNAL_OK):
+                if u.startswith(("http://", "https://")) and u not in correction_source_urls and not any(ok in u for ok in EXTERNAL_OK):
                     ext_deps.append((rel, u))
                 continue
             pure = u.split("#")[0].split("?")[0]
@@ -97,7 +99,7 @@ def main() -> int:
     check("내부 링크 깨짐 0", not broken, broken[:8])
     check("JSON-LD 파싱 실패 0", not jsonld_bad, jsonld_bad[:3])
     check("필수 메타 0 누락", not meta_missing, meta_missing[:5])
-    check("외부 링크는 genrank.com·ko.wikipedia.org·128june.github.io/hanbam 만", not ext_deps, ext_deps[:5])
+    check("외부 링크는 genrank.com·ko.wikipedia.org·128june.github.io/hanbam·수동 정정 출처만", not ext_deps, ext_deps[:5])
 
     # ---------- 홈 ----------
     home = (DOCS / "index.html").read_text(encoding="utf-8")
@@ -157,7 +159,7 @@ def main() -> int:
     def _group(d):
         return 2 if d["episodes"] is None else (0 if d["overnight_default"] else 1)
     def _total(d):
-        return d["episodes"] * d["epmin_default"] if d["episodes"] is not None else 0
+        return d["total_min_default"] if d["episodes"] is not None else 0
     card_keys = [(_group(by_slug[x]), _total(by_slug[x])) for x in card_slugs]
     check("홈 목록 기본 순서 = 밤샘 가능 먼저 + 총시간 짧은 순, 미확인 뒤로",
           card_keys == sorted(card_keys) and len(card_slugs) == n_dramas, card_keys[:5])
@@ -168,12 +170,12 @@ def main() -> int:
           f'밤샘가능 <span id="nav-possible-count">{stats["overnight_possible_default"]}</span>' in home
           and f'<span>전체 <span>{n_dramas}</span></span>' in home)
     check("홈 초기 결과 문구(더 글로리 16부작·60분 가정)", "다음 날 오후 3:00에 끝납니다" in home and "밤샘 실패 — 기상 07:00을 8시간 넘겨요" in home and "1화 60분 (분량 미확인·가정)" in home)
-    check("홈 위키 표기 분량 토글 존재", 'id="runtime-toggle"' in home and 'id="runtime-toggle-val"' in home)
+    check("홈 확인된 분량 토글 존재", 'id="runtime-toggle"' in home and 'id="runtime-toggle-val"' in home)
     check("홈 결과 배지 옆 GenRank 원문 근거·질문 원문 + 결과 출처 배지",
           'id="result-entity-link"' in home and 'id="result-question-link"' in home and 'id="result-source"' in home)
     snap_text = "정적 스냅샷 기반이라 느린 응답·API 실패 화면 없이 즉시 표시됩니다 · 오류 시 재현: pipeline/fetch_genrank.py"
     check("홈 정적 스냅샷 안내", snap_text in home)
-    check("홈 방법론에 위키백과 API·감사 파일 언급", "ko.wikipedia.org/w/api.php" in home and "data/wiki_audit.json" in home and "data/excluded_entities.json" in home)
+    check("홈 방법론에 위키백과 API·감사·수동 정정 파일 언급", "ko.wikipedia.org/w/api.php" in home and "data/wiki_audit.json" in home and "data/manual_corrections.json" in home and "data/excluded_entities.json" in home)
 
     # ---------- 드라마 상세 ----------
     detail_missing = []
@@ -256,9 +258,13 @@ def main() -> int:
           and stats["dramas_total"] + stats["excluded_total"] == stats["unique_entities_before_exclusion"])
     check("통계: 위키 verified+partial+unmatched = 드라마 수",
           w["verified"] + w["partial"] + w["unmatched"] == n_dramas, w)
-    check("통계: 회차+분량 + 회차만 = 위키 회차 확인 / 분량 표기 = 회차+분량 + 분량만",
+    check("통계: 위키 회차+분량 + 회차만 = 위키 회차 확인 / 위키 분량 표기 = 회차+분량 + 분량만",
           w["episodes_and_runtime"] + w["episodes_only"] == stats["episodes_known_wiki"]
-          and w["episodes_and_runtime"] + w["runtime_only"] == stats["runtime_known"], w)
+          and w["episodes_and_runtime"] + w["runtime_only"] == w["runtime_verified"], w)
+    check("통계: 수동 정정 후 회차+분량 + 회차만 = 위키 회차 확인 / 확인된 분량 = 정정 후 회차+분량 + 분량만",
+          w["episodes_and_runtime_effective"] + w["episodes_only_effective"] == stats["episodes_known_wiki"]
+          and w["episodes_and_runtime_effective"] + w["runtime_only"] == stats["runtime_known"]
+          and w["manual_corrections"] == stats["manual_corrections"]["count"] == len(corrections["items"]), w)
     check("통계: 회차 확인 위키 + AI 원문만 + 미확인 = 드라마 수",
           stats["episodes_known_wiki"] + stats["episodes_known_ai_only"] + stats["episodes_unknown"] == n_dramas)
     check("통계: 위키 기준 밤샘 가능+불가 = 분모, 비율 재계산 일치",
@@ -282,6 +288,26 @@ def main() -> int:
           {x["chip"]: x["overnight_rate_wiki_pct"] for x in stats["questions"]})
     check("통계: 제외 사유별 합 = 제외 총수",
           sum(stats["excluded_by_reason"].values()) == stats["excluded_total"], stats["excluded_by_reason"])
+    correction_bad = []
+    for slug, correction in corrections["items"].items():
+        d = by_slug.get(slug)
+        if not d:
+            correction_bad.append(slug + ":missing")
+            continue
+        if d["episodes"] != correction["episodes"]:
+            correction_bad.append(slug + ":episodes")
+        if d["runtime_episode_mins"] != correction["episode_runtimes_min"]:
+            correction_bad.append(slug + ":episode_runtimes")
+        if d["runtime_total_min"] != correction["runtime_total_min"] != sum(correction["episode_runtimes_min"]):
+            correction_bad.append(slug + ":total")
+        if d["total_min_default"] != correction["runtime_total_min"]:
+            correction_bad.append(slug + ":default_total")
+        if d["overnight_default"] != (correction["runtime_total_min"] <= 480):
+            correction_bad.append(slug + ":overnight")
+        detail = (DOCS / "d" / slug / "index.html").read_text(encoding="utf-8")
+        if "수동 정정" not in detail or correction["source_url"] not in detail:
+            correction_bad.append(slug + ":detail_source")
+    check("수동 정정 4편: 회차·회차별 분량 합계·판정·상세 출처 일치", not correction_bad, correction_bad)
 
     # ---------- 위키 감사 ----------
     items = audit["items"]
