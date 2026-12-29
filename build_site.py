@@ -664,7 +664,7 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
         assumed_txt = (f"그중 {assumed_poss}편은 분량이 확인되지 않아 1화 60분으로 가정한 값이고, "
                        f"{known_poss}편은 확인된 분량으로 계산했습니다.")
     else:
-        assumed_txt = "분량은 확인된 값을 썼습니다."
+        assumed_txt = f"그 {wiki_poss}편은 전부 회차별 분량 합계로 확인했습니다."
     qs_json = json.dumps([{"slug": x["slug"], "chip": x["chip"], "label": x["label"]} for x in stats["questions"]], ensure_ascii=False)
     default_src_badge = source_badge_html(default, as_link=True, extra_cls="result-badge").replace('class="', 'id="result-source" class="', 1)
 
@@ -844,7 +844,7 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
     <ul class="method-list">
       <li><strong>데이터</strong>: GenRank 한국어 인덱스 질문 8개(정주행·로코·스릴러·사극·방영중·힐링·역대·글로벌)의 측정 주 {WEEK} 응답 48건(AI 6곳 × 8질문)과 4주 셀({WINDOW_FROM}~{WINDOW_TO}). 캐시 스냅샷 data/sources/*.json 만 읽습니다. {ATTRIBUTION}</li>
       <li><strong>드라마 {stats["dramas_total"]}편</strong>: 8개 질문의 엔티티 {stats["entities_total"]}행(고유 {stats["unique_entities_before_exclusion"]}개)에서 드라마가 아닌 엔티티 {stats["excluded_total"]}개(OTT {stats["excluded_by_reason"]["ott"]} · 방송 채널 {stats["excluded_by_reason"]["network"]} · 인물 {stats["excluded_by_reason"]["person"]} · 시간대 {stats["excluded_by_reason"]["slot"]} · 시리즈 묶음 {stats["excluded_by_reason"]["series"]} · 예능 {stats["excluded_by_reason"]["variety"]})를 빼고, 질문마다 한/영 제목 등으로 갈린 같은 작품을 합친 고유 드라마 수. 감사 목록은 data/excluded_entities.json.</li>
-      <li><strong>위키백과 표기</strong>: 한국어 위키백과 API(ko.wikipedia.org/w/api.php)로 제목 조회·검색 → 문서가 TV 드라마인지 확인(방송 프로그램 정보 틀·장르/서술) → 방송 횟수·방송 분량을 읽었습니다. 회차+분량 {w["verified"]}편 · 회차만 {w["episodes_only"]}편 · 분량만 {w["runtime_only"]}편 · 미매칭 {w["unmatched"]}편. 영화·소설·웹툰·인물·동음이의 문서는 거절하고 사유를 data/wiki_audit.json 에 남겼습니다. 위키백과는 ‘방송 시간’ 칸에 방송 시간대 대신 분량(예: 32~76분)을 적는 경우가 있어 숫자+분/시간 형태일 때만 분량으로 읽었습니다. 다만 60분 가정이 판정을 바꾼 {stats["manual_corrections"]["count"]}편은 회차별 공개 분량 합계로 수동 정정했고, 출처·사유를 data/manual_corrections.json에 남겼습니다.</li>
+      <li><strong>위키백과 표기</strong>: 한국어 위키백과 API(ko.wikipedia.org/w/api.php)로 제목 조회·검색 → 문서가 TV 드라마인지 확인(방송 프로그램 정보 틀·장르/서술) → 방송 횟수·방송 분량을 읽었습니다. 회차+분량 {w["verified"]}편 · 회차만 {w["episodes_only"]}편 · 분량만 {w["runtime_only"]}편 · 미매칭 {w["unmatched"]}편. 영화·소설·웹툰·인물·동음이의 문서는 거절하고 사유를 data/wiki_audit.json 에 남겼습니다. 위키백과는 ‘방송 시간’ 칸에 방송 시간대 대신 분량(예: 32~76분)을 적는 경우가 있어 숫자+분/시간 형태일 때만 분량으로 읽었습니다. 다만 밤샘 가능 판정에 닿는 {stats["manual_corrections"]["count"]}편은 회차별 공개 분량 합계로 수동 정정했고, 출처·사유를 data/manual_corrections.json에 남겼습니다.</li>
       <li><strong>분량 범위·다시즌</strong>: ‘60~70분’ 같은 범위는 중간값으로 계산하고 원문은 wiki_note 에 남겼습니다. ‘2시간 40분 (2회 분량)’은 회당으로 환산했습니다. 다시즌(킹덤 13화·더 글로리 파트 16부작·오징어 게임 22화·D.P. 12화)은 전체 회차를 기준으로 하고 시즌1 회차를 함께 적었습니다.</li>
       <li><strong>AI 회차 수</strong>: 각 모델 답변 원문의 ‘N부작’만 읽되, 같은 문장에 다른 드라마 이름도 나오면 귀속할 수 없어 세지 않습니다. 위키백과와 단일 시즌·단일 값으로 비교 가능한 {aw["comparable"]}편 중 불일치 {aw["mismatch"]}편(참교육 AI 7 vs 위키 10 · 소년심판 AI 6 vs 위키 10)만 위 교차검증 영역에 적었습니다.</li>
       <li><strong>계산</strong>: 1화 길이는 위키 표기·수동 정정 분량이 있으면 그 값을 기본으로 쓰고(위 기준에서 끄고 45/50/60/70분 중 선택 가능), 없으면 60분 가정입니다. 시작 시각 기본 23:00, 쉬는 시간 0분, 기상 07:00. 플랫폼·채널은 답변 원문 같은 문장에 이름이 나온 경우만 붙였습니다(실제 시청 가능 여부 아님)({stats["dramas_with_any_ott"]}편).</li>
@@ -1449,7 +1449,7 @@ def build_submission_copy(stats: dict, questions: list[dict], dramas: list[dict]
 
 데이터 — GenRank 질문 8개 · 측정 주 2026-12-27(4주, 방법론 7.3) · AI 6곳 답변 48건 · 엔티티 {stats['entities_total']}행. 캐시 스냅샷 재현.
 · 드라마 {stats['dramas_total']}편 = 엔티티 {stats['entities_total']}행에서 비드라마(OTT·채널·인물·시간대·시리즈·예능) {stats['excluded_total']}개 제외·한/영 제목 병합
-· 위키백과 표기(ko.wikipedia.org): 회차+분량 {w['verified']}편·회차만 {w['episodes_only']}편·미매칭 {w['unmatched']}편, 판정을 바꾼 {stats['manual_corrections']['count']}편은 회차별 분량으로 수동 정정 → 회차 확인 {stats['episodes_known_wiki']}편(위키)+{stats['episodes_known_ai_only']}편(AI), 미확인 {stats['episodes_unknown']}편
+· 위키백과 표기(ko.wikipedia.org): 회차+분량 {w['verified']}편·회차만 {w['episodes_only']}편·미매칭 {w['unmatched']}편, 밤샘 판정에 닿는 {stats['manual_corrections']['count']}편은 회차별 분량으로 수동 정정 → 회차 확인 {stats['episodes_known_wiki']}편(위키)+{stats['episodes_known_ai_only']}편(AI), 미확인 {stats['episodes_unknown']}편
 · 기본 기준(23:00 시작·기상 07:00·확인된 분량 또는 60분·쉬는 시간 0분): 위키 회차 확인 {stats['wiki_overnight_calculable']}편 중 밤샘 가능 {stats['wiki_overnight_possible']}편({stats['wiki_overnight_rate_pct']}%)
 · 장르별 밤샘률: {per_genre}
 · AI vs 위키 회차: 비교 가능 {aw['comparable']}편 중 일치 {aw['match']} · 불일치 {aw['mismatch']}편({mism})
@@ -1461,7 +1461,7 @@ def build_submission_copy(stats: dict, questions: list[dict], dramas: list[dict]
 
 링크 — https://128june.github.io/hanbam/ · 질문 /q/tv-kdramas-best-general/ · 데이터 https://www.genrank.com/ko-kr/q/tv-kdramas-best-general · 커밋 {commit_url}
 
-한계 — 위키 회차 확인 {stats['episodes_known_wiki']}/{stats['dramas_total']}편(정정 후 회차+분량 {w['episodes_and_runtime_effective']}편·회차만 {w['episodes_only_effective']}편, 밤샘 가능 {stats['wiki_overnight_possible']}편 중 {stats['wiki_overnight_possible_runtime_assumed']}편은 분량 미확인·60분 가정) · 위키 미매칭 {w['unmatched']}편은 회차 없으면 제외 · 범위 분량 중간값·다시즌 전체 회차 · 4주 창 이전 주 추천 포함 · 플랫폼·채널 원문 언급만 · 1화 길이·쉬는 시간·시작 시각은 사용자 가정 · 내 목록 localStorage.
+한계 — 위키 회차 확인 {stats['episodes_known_wiki']}/{stats['dramas_total']}편(정정 후 회차+분량 {w['episodes_and_runtime_effective']}편·회차만 {w['episodes_only_effective']}편, 밤샘 가능 {stats['wiki_overnight_possible']}편은 전부 회차별 분량 합계로 확인) · 위키 미매칭 {w['unmatched']}편은 회차 없으면 제외 · 범위 분량 중간값·다시즌 전체 회차 · 4주 창 이전 주 추천 포함 · 플랫폼·채널 원문 언급만 · 1화 길이·쉬는 시간·시작 시각은 사용자 가정 · 내 목록 localStorage.
 
 쓴 도구 — AI(정준영님의 Pickle): 데이터 정제·위키백과 API 파서·빌드·시계/공유 카드/.ics 구현·주간 cron·검증·문서. 사람(정준영): 컨셉·방향·출품 결정. 외부: GenRank API v2(캐시 스냅샷만), 한국어 위키백과 API, GitHub Pages·Actions."""
 
@@ -1507,7 +1507,7 @@ def build_submission_copy(stats: dict, questions: list[dict], dramas: list[dict]
 ## v2에서 달라진 점
 
 - GenRank 질문 1개 → **8개**(정주행 · 로코 · 스릴러 · 사극 · 방영중 · 힐링 · 역대 · 글로벌), 드라마 74편 → **{stats['dramas_total']}편**(중복 병합).
-- **한국어 위키백과 API 표기 확인**: 회차+분량 {w['verified']}편 · 회차만 {w['episodes_only']}편 · 미매칭 {w['unmatched']}편. 판정을 바꾼 {stats['manual_corrections']['count']}편은 회차별 공개 분량으로 수동 정정했습니다. 회차 확인 {stats['episodes_known_wiki']}편(이전 18편).
+- **한국어 위키백과 API 표기 확인**: 회차+분량 {w['verified']}편 · 회차만 {w['episodes_only']}편 · 미매칭 {w['unmatched']}편. 밤샘 판정에 닿는 {stats['manual_corrections']['count']}편은 회차별 공개 분량으로 수동 정정했습니다. 회차 확인 {stats['episodes_known_wiki']}편(이전 18편).
 - 확인된 분량을 기본값으로 사용, 45/50/60/70분 선택으로 덮어쓰기. 카드·결과·상세에 출처 배지(위키 표기·정정 / AI 원문만 / 미확인).
 - 장르별 밤샘률 표, AI vs 위키 회차 불일치 2건 교차검증 섹션, 질문 페이지 8개, 드라마 상세 {stats['dramas_total']}개.
 - `docs/submission-copy.md` 중복 표현 오타 정리(방법론 줄의 “응답 수집 2026-12-27 01:20–01:22 KST”).
@@ -1523,7 +1523,7 @@ def build_submission_copy(stats: dict, questions: list[dict], dramas: list[dict]
 ## 정직한 한계
 
 - 위키백과 문서가 없거나 방송 횟수 칸이 비어 회차를 못 읽은 드라마는 미확인({stats['episodes_unknown']}편)으로 두고 계산하지 않습니다.
-- 위키 회차를 확인한 {stats['episodes_known_wiki']}편 중 정정 후 회차+분량까지 확인된 건 {w['episodes_and_runtime_effective']}편, 회차만 확인된 건 {w['episodes_only_effective']}편(1화 60분 가정)입니다. 밤샘 가능 {stats['wiki_overnight_possible']}편 중 {stats['wiki_overnight_possible_runtime_assumed']}편은 분량 미확인이라 60분 가정에 기대고 있습니다.
+- 위키 회차를 확인한 {stats['episodes_known_wiki']}편 중 정정 후 회차+분량까지 확인된 건 {w['episodes_and_runtime_effective']}편, 회차만 확인된 건 {w['episodes_only_effective']}편(1화 60분 가정)입니다. 밤샘 가능 {stats['wiki_overnight_possible']}편은 전부 회차별 분량 합계로 확인했습니다.
 - ‘60~70분’ 같은 범위 분량은 중간값, 다시즌(킹덤 13화·더 글로리 16부작·오징어 게임 22화·D.P. 12화)은 전체 회차 기준입니다.
 - 드라마 {stats['dramas_total']}편에는 이번 주 응답에 이름이 없고 4주 창의 이전 주에서만 나온 작품이 포함됩니다(질문별 named_this_week 참고).
 - 플랫폼·채널 정보는 답변 원문 같은 문장에 이름이 나온 경우만({stats['dramas_with_any_ott']}편)이며 실제 시청 가능 여부와 다를 수 있습니다.

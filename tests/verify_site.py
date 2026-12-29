@@ -237,8 +237,8 @@ def main() -> int:
         snap_note = "정적 스냅샷 기반이라 느린 응답·API 실패 화면 없이 즉시 표시됩니다 · 오류 시 재현: pipeline/fetch_genrank.py"
         check("홈: 정적 스냅샷 즉시 표시 안내 문구", snap_note in page.inner_text("#snapshot-note"))
         fact = page.inner_text(".fact-line")
-        check("핵심 문장 배너(262편 · 위키 210편 · 23편 11.0%)",
-              "한국 드라마 262편" in fact and "위키백과에서 회차 수를 확인한 210편" in fact and "23편(11.0%)" in fact, fact[:160])
+        check("핵심 문장 배너(262편 · 위키 210편 · 22편 10.5%)",
+              "한국 드라마 262편" in fact and "위키백과에서 회차 수를 확인한 210편" in fact and "22편(10.5%)" in fact, fact[:160])
         check("측정 주 표기", "측정 주 2026-12-27" in page.inner_text("body"))
         check("장르별 실측 밤샘률 8행", page.locator("#genre-table .genre-row").count() == 8, page.locator("#genre-table .genre-row").count())
         check("교차검증 불일치 2건 카드", page.locator("#crosscheck .mismatch").count() == 2, page.locator("#crosscheck .mismatch").count())
@@ -351,15 +351,15 @@ def main() -> int:
 
         page.select_option("#drama-select", "마스크걸")
         page.wait_for_timeout(120)
-        check("마스크걸 7부작(위키·분량 미확인 → 60분) → 다음 날 아침 6:00",
-              text_of(page, "#result-main") == "다음 날 아침 6:00에 끝납니다"
-              and text_of(page, "#verdict") == "밤샘 가능 — 기상 07:00보다 1시간 먼저 끝나요", text_of(page, "#result-main"))
-        check("마스크걸 출처 배지 '위키 표기 · 분량 미확인'", text_of(page, "#result-source") == "위키 표기 · 분량 미확인")
+        check("마스크걸 7부작(회차별 합계 410분) → 다음 날 아침 5:50",
+              text_of(page, "#result-main") == "다음 날 아침 5:50에 끝납니다"
+              and text_of(page, "#verdict") == "밤샘 가능 — 기상 07:00보다 1시간 10분 먼저 끝나요", text_of(page, "#result-main"))
+        check("마스크걸 출처 배지 '위키 표기·정정 · 총 410분 정정'", text_of(page, "#result-source") == "위키 표기·정정 · 총 410분 정정")
         page.select_option("#drama-select", "기리고")
         page.wait_for_timeout(120)
-        check("기리고 8부작 → 딱 아침 7:00",
-              text_of(page, "#result-main") == "다음 날 아침 7:00에 끝납니다"
-              and text_of(page, "#verdict") == "밤샘 가능 — 딱 기상 시간 07:00에 끝나요", text_of(page, "#result-main"))
+        check("기리고 8부작(회차별 합계 355분) → 새벽 4:55",
+              text_of(page, "#result-main") == "다음 날 새벽 4:55에 끝납니다"
+              and text_of(page, "#verdict") == "밤샘 가능 — 기상 07:00보다 2시간 5분 먼저 끝나요", text_of(page, "#result-main"))
         page.select_option("#drama-select", "킹덤")
         page.wait_for_timeout(120)
         check("킹덤 13화(다시즌 전체) → 다음 날 낮 12:00 · 5시간 초과",
@@ -400,7 +400,7 @@ def main() -> int:
         page.select_option("#drama-select", "더-글로리")
         page.wait_for_timeout(150)
         check("더 글로리 복귀 → 다음 날 오후 3:00", text_of(page, "#result-main") == "다음 날 오후 3:00에 끝납니다", text_of(page, "#result-main"))
-        check("기본 기준 밤샘가능 25", text_of(page, "#tab-possible-count") == "25" and text_of(page, "#nav-possible-count") == "25",
+        check("기본 기준 밤샘가능 24", text_of(page, "#tab-possible-count") == "24" and text_of(page, "#nav-possible-count") == "24",
               f'{text_of(page, "#tab-possible-count")} / {text_of(page, "#nav-possible-count")}')
 
         # --- 장르 칩 필터 (+ 빠른 선택·드롭다운 연동) ---
@@ -438,12 +438,12 @@ def main() -> int:
         # --- 탭 ---
         page.locator('.tab[data-tab="possible"]').click()
         page.wait_for_timeout(150)
-        check("탭: 밤샘 가능 = 25편", visible_cards(page) == 25, visible_cards(page))
+        check("탭: 밤샘 가능 = 24편", visible_cards(page) == 24, visible_cards(page))
         check("탭: 밤샘 가능 목록 = 스탯과 일치", set(visible_slugs(page)) == set(stats["overnight_possible_slugs"]))
         check("탭: aria-pressed", page.locator('.tab[data-tab="possible"]').get_attribute("aria-pressed") == "true")
         page.locator('.tab[data-tab="over"]').click()
         page.wait_for_timeout(120)
-        check("탭: 밤샘 불가 = 187편", visible_cards(page) == 187, visible_cards(page))
+        check("탭: 밤샘 불가 = 188편", visible_cards(page) == 188, visible_cards(page))
         page.locator('.tab[data-tab="unknown"]').click()
         page.wait_for_timeout(120)
         check("탭: 미확인 = 50편", visible_cards(page) == 50, visible_cards(page))
@@ -457,7 +457,7 @@ def main() -> int:
         page.wait_for_timeout(100)
         page.locator('.tab[data-tab="possible"]').click()
         page.wait_for_timeout(120)
-        check("조합: 스릴러 + 밤샘 가능 = 16편(위키 15 + AI 원문만 1)", visible_cards(page) == 16, visible_cards(page))
+        check("조합: 스릴러 + 밤샘 가능 = 15편(위키 14 + AI 원문만 1)", visible_cards(page) == 15, visible_cards(page))
         page.locator('.tab[data-tab="all"]').click()
         page.locator('#genre-chips .genre-chip[data-genre="all"]').click()
         page.wait_for_timeout(150)
@@ -677,7 +677,7 @@ def main() -> int:
         check("모바일 390: 하단 내비 화면 하단 고정", tb is not None and abs((tb["y"] + tb["height"]) - 844) <= 1, tb)
         tab_texts = mp.locator(".tabbar a").all_inner_texts()
         tab_norm = [t.replace("\n", " ").strip() for t in tab_texts]
-        check("모바일 390: 하단 내비 라벨 4종(밤샘가능 25·전체 262)", tab_norm == ["시계", "밤샘가능 25", "전체 262", "내 목록"], tab_norm)
+        check("모바일 390: 하단 내비 라벨 4종(밤샘가능 24·전체 262)", tab_norm == ["시계", "밤샘가능 24", "전체 262", "내 목록"], tab_norm)
         small_taps = mp.evaluate(TAP_JS)
         check("모바일 390: 터치 영역 ≥44px 위반 0 (첫 화면)", len(small_taps) == 0, small_taps[:5])
         mp.screenshot(path=str(SHOTS / "mobile_clock_390.png"))
@@ -714,7 +714,7 @@ def main() -> int:
         mp.wait_for_timeout(150)
         mp.locator('.tab[data-tab="possible"]').click()
         mp.wait_for_timeout(150)
-        check("모바일 390: 밤샘 가능 탭 25편", visible_cards(mp) == 25, visible_cards(mp))
+        check("모바일 390: 밤샘 가능 탭 24편", visible_cards(mp) == 24, visible_cards(mp))
         mp.locator('.tab[data-tab="all"]').click()
         mp.wait_for_timeout(100)
 
@@ -745,8 +745,8 @@ def main() -> int:
               f"footer bottom={fb['y'] + fb['height'] if fb else None} tabbar top={tb2['y'] if tb2 else None}")
         mp.locator('.tabbar a[data-nav="possible"]').click()
         mp.wait_for_timeout(300)
-        check("모바일 390: 하단 내비 '밤샘가능' → 탭 전환 28편",
-              mp.locator('.tab[data-tab="possible"]').get_attribute("aria-pressed") == "true" and visible_cards(mp) == 25)
+        check("모바일 390: 하단 내비 '밤샘가능' → 탭 전환 24편",
+              mp.locator('.tab[data-tab="possible"]').get_attribute("aria-pressed") == "true" and visible_cards(mp) == 24)
         mp.locator('.tabbar a[data-nav="saved"]').click()
         mp.wait_for_timeout(400)
         sb = mp.locator('#saved').bounding_box()
