@@ -13,7 +13,7 @@ SITE = "https://128june.github.io/hanbam"
 SLUG = "tv-kdramas-best-general"
 Q_URL = "https://www.genrank.com/ko-kr/q/tv-kdramas-best-general"
 ATTR = "출처: GenRank.com"
-EXTERNAL_OK = ("128june.github.io/hanbam", "genrank.com", "ko.wikipedia.org")
+EXTERNAL_OK = ("128june.github.io/hanbam", "genrank.com", "ko.wikipedia.org", "github.com/128june/hanbam")
 
 failures: list[str] = []
 checks = 0
