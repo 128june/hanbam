@@ -1,5 +1,11 @@
 # 한 밤 (HANBAM) — 밤새 정주행 시계 (v2)
 
+[![주간 자동 갱신](https://github.com/128june/hanbam/actions/workflows/weekly-refresh.yml/badge.svg)](https://github.com/128june/hanbam/actions/workflows/weekly-refresh.yml)
+
+> **AI 추천 감사** — AI가 추천한 262편 중 밤새 끝나는 건 **22/210편(10.5%)**뿐입니다(전부 회차별 분량 합계로 확인). 스릴러 14/46(30.4%)은 밤 안에 끝나지만 로코는 0/38, 한 편도 안 끝납니다. AI가 말한 회차 수는 비교 가능한 33편 중 2편이 위키백과와 달랐습니다.
+>
+> 검증: 정적 검사 **94/94** · Playwright **180/180** (1440×900·390×844·360×740) · 측정 주 **2026-12-27** · 매주 월요일 06:00 KST 자동 갱신
+
 GenRank 한국어 인덱스 질문 **8개**에서 AI 6곳이 추천한 한국 드라마 **262편**을, **한국어 위키백과에 표기된 회차 수·방송 분량(밤샘 판정에 닿는 26편은 회차별 분량으로 수동 정정)**과 아날로그 밤하늘 시계로 대조해 **23:00에 시작하면 밤 안에 끝나는지** 보여 주는 정적 웹앱입니다.
 
 - 라이브: <https://128june.github.io/hanbam/>
@@ -7,7 +13,7 @@ GenRank 한국어 인덱스 질문 **8개**에서 AI 6곳이 추천한 한국 �
 - 데이터 원문: [GenRank.com — 밤새 정주행할 한국 드라마 추천해 줘](https://www.genrank.com/ko-kr/q/tv-kdramas-best-general) 외 7개 질문
 - 위키백과 표기: [한국어 위키백과](https://ko.wikipedia.org) API(`ko.wikipedia.org/w/api.php`) — 감사 로그 `data/wiki_audit.json` · 수동 정정 `data/manual_corrections.json`
 - 측정 주 **2026-12-27** (2026-12-06~2026-12-27 4주 집계) · 방법론 7.3 · 응답 수집 2026-12-27 00:53–01:22 KST (질문별 상이)
-- 60초 시연 영상 (YouTube 공개 · v1 기준, 재녹화 선택): <https://youtu.be/ezadyV99Hro>
+- 시연 영상 (YouTube 공개 · 현재 화면 녹화 v2, 46초): <https://youtu.be/lFloWbfPttg>
 - **출처: GenRank.com**
 
 ## 빠른 실행 방법 (Quick Start)
@@ -100,7 +106,7 @@ python3 pipeline/fetch_wikipedia.py --check   # 기존 감사 파일 검증
 5. **장르별 밤샘률 표** — 8개 질문 각각 `질문 N편 · 위키 회차 확인 M편`, 미니 막대, `밤샘 가능 K편 · 비율%`, 질문 원문 링크. KPI 상자 격자 대신 텍스트 행 8개.
 6. **AI vs 위키 회차 교차검증** — AI 답변 원문의 ‘N부작’과 위키백과 방송 횟수를 비교. 불일치 2건(소년심판 · 참교육)은 AI 인용 원문과 위키 원문·문서 링크를 나란히 표시하고, 일치 31편은 접어서 보여 줍니다. 시즌 기준 차이(킹덤)는 별도 줄로 적습니다.
 7. **오늘 밤 볼 목록 262편** — 탭(전체 262 · 밤샘 가능 25 · 밤샘 불가 187 · 미확인 50) · OTT 칩(넷플릭스 25 · 티빙 13 · tvN 20 · MBC 9 등) · 제목 검색.
-8. **판정 배지 바로 옆 GenRank.com 직접 링크** — 홈 결과 배지, 카드 262개, `/d/{slug}/` 상세 판정 박스마다 **`원문 근거 →`**(`https://www.genrank.com/ko-kr/e/{slug}`)와 **`질문 원문`**(그 드라마가 등장한 질문의 `genrank.com/ko-kr/q/{slug}`) 링크. 드라마·장르를 바꾸면 함께 갱신됩니다.
+8. **판정 배지 바로 옆 GenRank.com 직접 링크** — 홈 결과 배지, 카드 262개, `/d/{slug}/` 상세 판정 박스마다 **`GenRank 원문 보기 ↗`**(`https://www.genrank.com/ko-kr/e/{slug}`)와 **`질문 원문`**(그 드라마가 등장한 질문의 `genrank.com/ko-kr/q/{slug}`) 링크. 드라마·장르를 바꾸면 함께 갱신됩니다.
 9. **내 목록 (localStorage)** — 담기 · `다 봤어요` · 본 화수 진도(- / +). 차단 환경에서는 안내 배너.
 10. **결과 카드 PNG (1080×1080) · 캘린더 .ics** — 카드에 `출처: GenRank.com`·주소·측정 주·위키 표기 문구, .ics에 출처·원 질문·위키 표기 문구.
 11. **정적 SSR + 검색 노출** — 홈 · 드라마 262편 `/d/{slug}/` · 질문 8개 `/q/{slug}/` · `404.html` · `sitemap.xml`(271 URL) · `robots.txt`(AI 크롤러 허용) · `og-image.png`(1200×630) · JSON-LD. **모든 HTML 272개 + og-image + 공유 카드에 `출처: GenRank.com`**.

@@ -17,6 +17,7 @@
   const ATTRIBUTION = C.attribution || '출처: GenRank.com';
   const SITE = C.site || 'https://128june.github.io/hanbam';
   const STORAGE_KEY = 'hanbam.saved.v1';
+  const PROFILE_KEY = 'hanbam.profile.v1';
   const WIKI_BASE = 'https://ko.wikipedia.org/wiki/';
 
   const dramas = D.dramas;
@@ -42,7 +43,7 @@
     epNow: byId('ep-now'), epTotal: byId('ep-total'), epStatus: byId('ep-status'), epStrip: byId('ep-strip'),
     select: byId('drama-select'), quick: byId('quick-picks'),
     runBtn: byId('run-btn'), runLabel: byId('run-label'), runSub: byId('run-sub'),
-    result: byId('result'), resKicker: byId('result-kicker'), resMain: byId('result-main'), resSub: byId('result-sub'),
+    result: byId('result'), resKicker: byId('result-kicker'), resMain: byId('result-main'), resSub: byId('result-sub'), nowLine: byId('now-line'),
     resNote: byId('result-note'), verdict: byId('verdict'),
     resultSource: byId('result-source'),
     resultEntity: byId('result-entity-link'), resultQuestion: byId('result-question-link'),
@@ -51,7 +52,7 @@
     btnCard: byId('btn-card'), btnIcs: byId('btn-ics'), btnSaveCurrent: byId('btn-save-current'), btnPossible: byId('btn-possible'), actionMsg: byId('action-msg'), cardError: byId('card-error'),
     startRange: byId('start-range'), startOut: byId('start-out'), calcNote: byId('calc-note'),
     runtimeToggle: byId('runtime-toggle'), runtimeToggleVal: byId('runtime-toggle-val'), epMinSeg: byId('ep-min-seg'),
-    epMinRadios: $$('input[name="ep-min"]'), breakRadios: $$('input[name="break-min"]'),
+    epMinRadios: $$('input[name="ep-min"]'), breakRadios: $$('input[name="break-min"]'), wakeRadios: $$('input[name="wake-min"]'),
     tabs: $$('.tab'), ottChips: $$('.ott-chip'), ottClear: byId('ott-clear'), search: byId('search'),
     genreChips: $$('.genre-chip[data-genre]'),
     listStatus: byId('list-status'), listEmpty: byId('list-empty'), cards: byId('cards'),
@@ -70,7 +71,7 @@
   }
 
   const state = {
-    startMin: DEFAULT_START, epMin: 60, breakMin: DEFAULT_BREAK,
+    startMin: DEFAULT_START, epMin: 60, breakMin: DEFAULT_BREAK, wakeMin: 420,
     runtimeMode: 'wiki',  // 'wiki' = 위키 표기·수동 정정 분량이 있으면 사용, 'manual' = 45/50/60/70 선택
     slug: D.default_slug || (dramas[0] && dramas[0].slug),
     genre: 'all',
@@ -102,6 +103,7 @@
     if (ed === sd + 1) return '다음 날';
     return (ed - sd) + '일 뒤';
   }
+  function wakeAbs() { return 1440 + state.wakeMin; }  // 시작한 날 다음 날 기상 시각
   function clampStart(v) {
     v = Number(v);
     if (!isFinite(v)) return DEFAULT_START;
@@ -122,16 +124,16 @@
     const endAbs = start + total;
     const dayWord = dayWordOf(start, endAbs);
     const timeText = koreanTime(endAbs);
-    const overnight = endAbs <= WAKE_ABS;
+    const overnight = endAbs <= wakeAbs();
     let verdict, kind;
     if (overnight) {
-      const diff = WAKE_ABS - endAbs;
+      const diff = wakeAbs() - endAbs;
       kind = 'ok';
-      verdict = diff === 0 ? '밤샘 가능 — 딱 기상 시간 07:00에 끝나요'
-        : '밤샘 가능 — 기상 07:00보다 ' + fmtDuration(diff) + ' 먼저 끝나요';
+      verdict = diff === 0 ? '밤샘 가능 — 딱 기상 시간 ' + fmtClock(state.wakeMin) + '에 끝나요'
+        : '밤샘 가능 — 기상 ' + fmtClock(state.wakeMin) + '보다 ' + fmtDuration(diff) + ' 먼저 끝나요';
     } else {
       kind = 'fail';
-      verdict = '밤샘 실패 — 기상 07:00을 ' + fmtDuration(endAbs - WAKE_ABS) + ' 넘겨요';
+      verdict = '밤샘 실패 — 기상 ' + fmtClock(state.wakeMin) + '을 ' + fmtDuration(endAbs - wakeAbs()) + ' 넘겨요';
     }
     let rtTag;
     if (useWiki && d.runtime_source === 'manual_correction') rtTag = '수동 정정';
@@ -276,16 +278,17 @@
     els.verdict.textContent = res.verdict;
     els.verdict.className = 'verdict ' + res.kind;
     els.spanWrap.hidden = false;
-    const span = Math.max(res.endAbs, WAKE_ABS) - res.start;
-    const okMin = Math.min(res.endAbs, WAKE_ABS) - res.start;
-    const overMin = Math.max(0, res.endAbs - WAKE_ABS);
-    const bufMin = Math.max(0, WAKE_ABS - res.endAbs);
+    const span = Math.max(res.endAbs, wakeAbs()) - res.start;
+    const okMin = Math.min(res.endAbs, wakeAbs()) - res.start;
+    const overMin = Math.max(0, res.endAbs - wakeAbs());
+    const bufMin = Math.max(0, wakeAbs() - res.endAbs);
     els.spanOk.style.width = (okMin / span * 100) + '%';
     els.spanOver.style.width = (overMin / span * 100) + '%';
     els.spanBuffer.style.width = (bufMin / span * 100) + '%';
     els.spanStart.textContent = fmtClock(res.start);
     els.spanEnd.textContent = fmtClock(res.endAbs);
     els.spanWake.style.left = (okMin / span * 100) + '%';
+    els.spanWake.textContent = '기상 ' + fmtClock(state.wakeMin);
   }
 
   function updateSourceBadge(d) {
@@ -330,6 +333,25 @@
     if (els.epMinSeg) els.epMinSeg.classList.toggle('is-disabled', useWiki);
   }
 
+  /* 지금 시작하면: 현재 시각 기준 종료 시각과 기상까지 남은 시간 */
+  function updateNowLine() {
+    if (!els.nowLine) return;
+    const d = bySlug[state.slug];
+    const now = new Date();
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    // 기상까지 남은 시간: 오늘 기상이 지났으면 내일 기상 기준
+    let untilWake = state.wakeMin - nowMin;
+    if (untilWake <= 0) untilWake += 1440;
+    if (!d || d.episodes == null) {
+      els.nowLine.textContent = '지금 ' + fmtClock(nowMin) + ' · 기상 ' + fmtClock(state.wakeMin) + '까지 ' + fmtDuration(untilWake) + ' 남았어요.';
+      return;
+    }
+    const res = computeResult(d, nowMin, state.epMin, state.breakMin, state.runtimeMode === 'wiki');
+    const endTxt = dayWordOf(nowMin, res.endAbs) + ' ' + koreanTime(res.endAbs);
+    els.nowLine.textContent = '지금 ' + fmtClock(nowMin) + '에 시작하면 ' + endTxt + '에 끝나요 · 기상 ' + fmtClock(state.wakeMin) + '까지 ' + fmtDuration(untilWake) + ' 남았어요'
+      + (res.total <= untilWake ? ' — 밤 안에 끝납니다.' : ' — 밤이 ' + fmtDuration(res.total - untilWake) + ' 모자라요.');
+  }
+
   function renderHero() {
     const d = bySlug[state.slug];
     if (!d) return;
@@ -341,7 +363,7 @@
 
     if (els.resultEntity) {
       els.resultEntity.href = d.genrank_entity_url || ('https://www.genrank.com/ko-kr/e/' + encodeURIComponent(d.slug));
-      els.resultEntity.setAttribute('aria-label', d.short_name + ' GenRank 원문 근거');
+      els.resultEntity.setAttribute('aria-label', d.short_name + ' GenRank 원문 보기');
     }
     if (els.resultQuestion) {
       els.resultQuestion.href = d.question_url || (C.question_url || '');
@@ -349,6 +371,7 @@
     }
     updateSourceBadge(d);
     updateRuntimeControls(d);
+    updateNowLine();
     if (els.btnSaveCurrent) { els.btnSaveCurrent.dataset.save = d.slug; syncSaveButtons(); }
 
     const res = computeResult(d, state.startMin, state.epMin, state.breakMin, state.runtimeMode === 'wiki');
@@ -573,7 +596,7 @@
     ctx.fillText(res.verdict, 90, 877);
 
     ctx.fillStyle = '#93a2c4'; ctx.font = '500 23px ' + SANS;
-    const crit = '기상 07:00 기준 · AI 6곳 중 ' + d.models_count + '곳이 꼽음 · 측정 주 ' + (C.week_start || '2026-12-27');
+    const crit = '기상 ' + fmtClock(state.wakeMin) + ' 기준 · AI 6곳 중 ' + d.models_count + '곳이 꼽음 · 측정 주 ' + (C.week_start || '2026-12-27');
     ctx.fillText(crit, 64, 930);
     ctx.fillText(srcLine(d), 64, 962);
 
@@ -793,6 +816,28 @@
   function markStorageBlocked() {
     state.storageOk = false;
     if (els.storageWarn) els.storageWarn.hidden = false;
+  }
+  /* 내 밤 프로필: 시작·기상·쉬는 시간·1화 길이를 저장해 재방문 시 적용 */
+  function readProfile() {
+    try {
+      const raw = window.localStorage.getItem(PROFILE_KEY);
+      if (!raw) return;
+      const p = JSON.parse(raw);
+      if (!p || typeof p !== 'object') return;
+      if (isFinite(p.startMin)) state.startMin = clampStart(p.startMin);
+      if ([360, 420, 480].indexOf(Number(p.wakeMin)) >= 0) state.wakeMin = Number(p.wakeMin);
+      if ([0, 5, 10].indexOf(Number(p.breakMin)) >= 0) state.breakMin = Number(p.breakMin);
+      if ([45, 50, 60, 70].indexOf(Number(p.epMin)) >= 0) state.epMin = Number(p.epMin);
+    } catch (e) { markStorageBlocked(); }
+  }
+  function persistProfile() {
+    if (!state.storageOk) return;
+    try {
+      window.localStorage.setItem(PROFILE_KEY, JSON.stringify({
+        v: 1, startMin: state.startMin, wakeMin: state.wakeMin,
+        breakMin: state.breakMin, epMin: state.epMin
+      }));
+    } catch (e) { markStorageBlocked(); }
   }
   function readSaved() {
     try {
@@ -1034,7 +1079,7 @@
       els.startRange.addEventListener('input', function () {
         state.startMin = clampStart(els.startRange.value);
         if (els.startOut) els.startOut.textContent = fmtClock(state.startMin);
-        renderHero(); refreshListDynamics(); renderSaved(); applyFilters();
+        persistProfile(); renderHero(); refreshListDynamics(); renderSaved(); applyFilters();
       });
     }
     if (els.runtimeToggle) {
@@ -1050,14 +1095,22 @@
         if (!r.checked) return;
         state.epMin = Number(r.value) || 60;
         state.runtimeMode = 'manual';
-        renderHero(); refreshListDynamics(); renderSaved(); applyFilters();
+        persistProfile(); renderHero(); refreshListDynamics(); renderSaved(); applyFilters();
       });
     });
     els.breakRadios.forEach(function (r) {
       r.addEventListener('change', function () {
         if (!r.checked) return;
         state.breakMin = Number(r.value) || 0;
-        renderHero(); refreshListDynamics(); renderSaved(); applyFilters();
+        persistProfile(); renderHero(); refreshListDynamics(); renderSaved(); applyFilters();
+      });
+    });
+
+    els.wakeRadios.forEach(function (r) {
+      r.addEventListener('change', function () {
+        if (!r.checked) return;
+        state.wakeMin = Number(r.value) || 420;
+        persistProfile(); renderHero(); refreshListDynamics(); renderSaved(); applyFilters();
       });
     });
 
@@ -1158,6 +1211,11 @@
     $$('.card').forEach(function (c) { if (c.dataset.slug) cardsBySlug[c.dataset.slug] = c; });
 
     state.saved = readSaved();
+    readProfile();
+    els.wakeRadios.forEach(function (r) { r.checked = Number(r.value) === state.wakeMin; });
+    els.breakRadios.forEach(function (r) { r.checked = Number(r.value) === state.breakMin; });
+    els.epMinRadios.forEach(function (r) { r.checked = Number(r.value) === state.epMin; });
+    window.setInterval(updateNowLine, 60000);
 
     if (els.startRange) els.startRange.value = String(state.startMin);
     if (els.startOut) els.startOut.textContent = fmtClock(state.startMin);

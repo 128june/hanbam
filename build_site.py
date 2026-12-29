@@ -38,7 +38,7 @@ WEEK = "2026-12-27"
 WINDOW_FROM = "2026-12-06"
 WINDOW_TO = "2026-12-27"
 ATTRIBUTION = "출처: GenRank.com"
-GR_LINK_LABEL = "원문 근거 →"
+GR_LINK_LABEL = "GenRank 원문 보기 ↗"
 SNAPSHOT_NOTE = "정적 스냅샷 기반이라 느린 응답·API 실패 화면 없이 즉시 표시됩니다 · 오류 시 재현: pipeline/fetch_genrank.py"
 WIKI_NOTE = "위키백과 표기: 한국어 위키백과 API(pipeline/fetch_wikipedia.py)로 방송 횟수·방송 분량을 읽어 캐시 .cache/wiki/ · 감사 로그 data/wiki_audit.json"
 BUILD_DATE = "2026-12-30"
@@ -282,6 +282,7 @@ def footer_html(prefix: str, stats: dict) -> str:
   <p><strong>{ATTRIBUTION}</strong> — GenRank 한국어 인덱스 질문 8개(<a href="{q1_href}">‘밤새 정주행할 한국 드라마 추천해 줘’</a> 등) · <a href="https://www.genrank.com" rel="noopener" target="_blank">GenRank.com</a> · <a href="https://ko.wikipedia.org" rel="noopener" target="_blank">한국어 위키백과</a> 표기</p>
   <p>측정 주 {WEEK} ({WINDOW_FROM}~{WINDOW_TO} 4주 집계, 방법론 7.3) · AI 6곳: {esc(" · ".join(KOREAN_MODELS))}</p>
   <p>회차 수는 한국어 위키백과 표기 {eps_wiki}편(수동 정정 {stats["manual_corrections"]["count"]}편 포함) → 없으면 AI 답변 원문 {eps_ai}편 → 둘 다 없으면 미확인 {eps_none}편. 확인된 분량 {stats["runtime_known"]}편은 기본값으로 쓰고, 나머지는 60분 가정입니다. 쉬는 시간·시작 시각은 사용자가 정합니다. · <a href="{prefix}#method">방법론</a> · <a href="{prefix}#list">전체 {stats["dramas_total"]}편</a></p>
+  <p>검증: 정적 검사 94/94 · Playwright 180/180 (1440×900·390×844·360×740) · <a href="https://github.com/128june/hanbam/actions/workflows/weekly-refresh.yml" rel="noopener" target="_blank">주간 자동 갱신 워크플로</a> (매주 월요일 06:00 KST) · 마지막 갱신 {BUILD_DATE}</p>
   <p>한 밤 (HANBAM) — 밤새 정주행 시계 · 128june.github.io/hanbam</p>
   <p class="snapshot-note">{SNAPSHOT_NOTE}</p>
 </footer>'''
@@ -665,6 +666,10 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
                        f"{known_poss}편은 확인된 분량으로 계산했습니다.")
     else:
         assumed_txt = f"그 {wiki_poss}편은 전부 회차별 분량 합계로 확인했습니다."
+    _qmap = {q["slug"]: q for q in stats["questions"]}
+    thr = _qmap["tv-kdramas-best-general-3"]
+    rom = _qmap["tv-kdramas-best-general-2"]
+    aw = stats["ai_vs_wiki"]
     qs_json = json.dumps([{"slug": x["slug"], "chip": x["chip"], "label": x["label"]} for x in stats["questions"]], ensure_ascii=False)
     default_src_badge = source_badge_html(default, as_link=True, extra_cls="result-badge").replace('class="', 'id="result-source" class="', 1)
 
@@ -685,7 +690,9 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
         {dial_svg(hour_deg, minute_deg)}
         <div class="hero-col">
           <h1 class="hero-lede" id="hero-title">밤새 정주행, 밤 안에 끝날까?</h1>
-          <p class="hero-fact">위키백과에서 회차를 확인한 {stats["wiki_overnight_calculable"]}편 중 밤새 끝나는 건 <strong>{wiki_poss}편({stats["wiki_overnight_rate_pct"]}%)</strong>뿐입니다. {assumed_txt}</p>
+          <p class="hero-fact">AI가 추천한 {stats["dramas_total"]}편 중, 위키백과에서 회차를 확인한 {stats["wiki_overnight_calculable"]}편에서 밤새 끝나는 건 <strong>{wiki_poss}편({stats["wiki_overnight_rate_pct"]}%)</strong>뿐입니다. {assumed_txt}</p>
+          <p class="hero-audit">AI 추천 감사 — 스릴러 {thr["overnight_possible_wiki"]}/{thr["calculable_wiki"]}편({thr["overnight_rate_wiki_pct"]:.1f}%)은 끝나지만 로코 {rom["overnight_possible_wiki"]}/{rom["calculable_wiki"]}편은 한 편도 안 끝납니다. AI 회차 수는 {aw["comparable"]}편 중 {aw["mismatch"]}편이 위키와 달랐습니다.</p>
+          <p class="hero-meta">측정 주 {WEEK} · 마지막 갱신 {BUILD_DATE} · 매주 월요일 자동 갱신 · 출처: GenRank.com</p>
           <p class="ep-line"><strong id="ep-now">1화</strong> / <span id="ep-total">{default["episodes"]}화</span> · <span id="ep-status">정주행 전</span></p>
           <div class="ep-strip" id="ep-strip" aria-hidden="true" style="grid-template-columns: repeat({default["episodes"]}, minmax(0, 1fr))">{ticks}</div>
         </div>
@@ -709,6 +716,7 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
         <p class="result-main" id="result-main">{esc(res["main"])}</p>
         <p class="result-sub" id="result-sub">{esc(res["sub"])}</p>
         <p class="result-note" id="result-note" hidden></p>
+        <p class="now-line" id="now-line" aria-live="off"></p>
         <div class="verdict-row">
           <p class="verdict {res["kind"]}" id="verdict">{esc(res["verdict"])}</p>
           {default_src_badge}
@@ -751,7 +759,7 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
   <section class="panel" id="criteria" aria-labelledby="criteria-title">
     <p class="sec-eyebrow">내 기준</p>
     <h2 class="sec-title" id="criteria-title">취침·기상 기준을 바꿔 보세요</h2>
-    <p class="hint">기상 기준은 07:00으로 고정했어요. 시작 시각·쉬는 시간을 바꾸거나, 1화 길이를 확인된 분량에서 직접 고른 값으로 바꾸면 끝나는 시각과 목록의 ‘밤샘 가능’이 바로 다시 계산됩니다.</p>
+    <p class="hint">시작 시각·기상 시각·쉬는 시간을 바꾸거나, 1화 길이를 확인된 분량에서 직접 고른 값으로 바꾸면 끝나는 시각과 목록의 ‘밤샘 가능’이 바로 다시 계산됩니다. 고른 기준은 이 브라우저에 저장돼 다음에 열 때도 그대로 적용됩니다(내 밤 프로필).</p>
     <div class="crit-grid">
       <div>
         <label class="field-label" for="start-range"><span>시작 시각</span> <output id="start-out" for="start-range">23:00</output></label>
@@ -766,6 +774,14 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
           <label><input type="radio" name="ep-min" value="50"><span>50분</span></label>
           <label><input type="radio" name="ep-min" value="60" checked><span>60분</span></label>
           <label><input type="radio" name="ep-min" value="70"><span>70분</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>기상 시각</legend>
+        <div class="seg">
+          <label><input type="radio" name="wake-min" value="360"><span>06:00</span></label>
+          <label><input type="radio" name="wake-min" value="420" checked><span>07:00</span></label>
+          <label><input type="radio" name="wake-min" value="480"><span>08:00</span></label>
         </div>
       </fieldset>
       <fieldset>
@@ -1454,7 +1470,7 @@ def build_submission_copy(stats: dict, questions: list[dict], dramas: list[dict]
 · 장르별 밤샘률: {per_genre}
 · AI vs 위키 회차: 비교 가능 {aw['comparable']}편 중 일치 {aw['match']} · 불일치 {aw['mismatch']}편({mism})
 
-기능 — [밤새 ▶] 시계 바늘·1화→N화·하늘 밤→일출→낮 전환(더 글로리 16부작 → 오후 3:00) · 확인된 분량을 기본값으로 쓰고 45/50/60/70분으로 덮어쓰기 · 장르 칩 8개로 목록·빠른 선택 필터 · 출처 배지(위키 표기·정정 / AI 원문만 / 미확인) · 판정 옆 GenRank 원문 근거→·질문 원문 · 장르별 밤샘률 표·AI vs 위키 교차검증 · 내 목록 localStorage · 결과 카드 PNG 1080×1080 · .ics.
+기능 — [밤새 ▶] 시계 바늘·1화→N화·하늘 밤→일출→낮 전환(더 글로리 16부작 → 오후 3:00) · 확인된 분량을 기본값으로 쓰고 45/50/60/70분으로 덮어쓰기 · 장르 칩 8개로 목록·빠른 선택 필터 · 출처 배지(위키 표기·정정 / AI 원문만 / 미확인) · 판정 옆 GenRank 원문 보기↗·질문 원문 · 장르별 밤샘률 표·AI vs 위키 교차검증 · 내 목록 localStorage · 결과 카드 PNG 1080×1080 · .ics.
 주간 자동 갱신 — .github/workflows/weekly-refresh.yml(월 06:00 KST cron+workflow_dispatch): check→fetch→build_data→build_site→check_static→변경 시 커밋·푸시.
 안내 — 정적 스냅샷이라 즉시 표시되고, 빈 결과·localStorage 차단·Canvas 실패 대체 UI가 있습니다.
 모바일 실측 — 1440×900·390×844·360×740, 가로 넘침 0px, 터치 ≥44px, 대비 ≥4.5:1. SSR {1 + len(questions) + len(dramas) + 1} HTML·og-image·공유 카드 모두 출처: GenRank.com.
