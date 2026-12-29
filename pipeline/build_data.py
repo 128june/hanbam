@@ -9,8 +9,9 @@ data/sources/{slug}.json (GenRank API v2 한국어 인덱스 8개 질문의 캐�
 원칙
   - 외부 요청 없음.
   - AI 회차 수는 각 모델 response_text 에 실제로 적힌 것만 읽는다(지어내지 않음).
-  - 위키백과 실측은 data/wiki_audit.json (pipeline/fetch_wikipedia.py 가 생성)에서만 병합한다.
+  - 위키백과 표기는 data/wiki_audit.json (pipeline/fetch_wikipedia.py 가 생성)에서 병합한다.
     없으면 위키 필드는 null(미확인)로 둔다.
+  - 판정을 바꾸는 소수 오류만 data/manual_corrections.json의 출처 있는 회차별 분량으로 정정한다.
 """
 from __future__ import annotations
 
@@ -26,6 +27,7 @@ OUT_DRAMAS = ROOT / "data" / "dramas.json"
 OUT_STATS = ROOT / "data" / "stats.json"
 OUT_EXCLUDED = ROOT / "data" / "excluded_entities.json"
 WIKI_AUDIT = ROOT / "data" / "wiki_audit.json"
+MANUAL_CORRECTIONS = ROOT / "data" / "manual_corrections.json"
 
 SITE_URL = "https://128june.github.io/hanbam"
 GENRANK_ENTITY_BASE = "https://www.genrank.com/ko-kr/e/"
@@ -678,7 +680,32 @@ def load_wiki_audit() -> dict | None:
     return data
 
 
-def apply_wiki(dramas: list[dict], audit: dict | None) -> None:
+def load_manual_corrections() -> dict:
+    if not MANUAL_CORRECTIONS.is_file():
+        return {"meta": {}, "items": {}}
+    data = json.loads(MANUAL_CORRECTIONS.read_text(encoding="utf-8"))
+    items = data.get("items")
+    if not isinstance(items, dict):
+        raise ValueError("manual_corrections.json 에 items 객체 없음")
+    for slug, correction in items.items():
+        runtimes = correction.get("episode_runtimes_min")
+        episodes = correction.get("episodes")
+        total = correction.get("runtime_total_min")
+        if not isinstance(episodes, int) or episodes <= 0:
+            raise ValueError(f"수동 정정 {slug}: episodes가 양의 정수가 아님")
+        if not isinstance(runtimes, list) or len(runtimes) != episodes or not all(
+                isinstance(x, int) and x > 0 for x in runtimes):
+            raise ValueError(f"수동 정정 {slug}: 회차별 분량 목록이 회차 수와 맞지 않음")
+        if total != sum(runtimes):
+            raise ValueError(f"수동 정정 {slug}: 총 분량 {total} != 회차별 합계 {sum(runtimes)}")
+        if not correction.get("source_label") or not correction.get("source_url") or not correction.get("reason"):
+            raise ValueError(f"수동 정정 {slug}: 출처·사유 누락")
+    return data
+
+
+def apply_wiki(dramas: list[dict], audit: dict | None, corrections: dict | None = None) -> None:
+    correction_items = (corrections or {}).get("items", {})
+    correction_checked_at = (corrections or {}).get("meta", {}).get("checked_at")
     items = (audit or {}).get("items", {})
     for d in dramas:
         w = items.get(d["slug"])
@@ -686,6 +713,12 @@ def apply_wiki(dramas: list[dict], audit: dict | None) -> None:
         d["episodes_wiki"] = None
         d["runtime_min"] = None
         d["runtime_raw"] = None
+        d["runtime_total_min"] = None
+        d["runtime_episode_mins"] = None
+        d["runtime_source"] = None
+        d["runtime_source_label"] = None
+        d["runtime_source_url"] = None
+        d["manual_correction"] = None
         d["wiki_status"] = "unmatched"
         d["wiki_url"] = None
         d["wiki_title"] = None
@@ -727,15 +760,40 @@ def apply_wiki(dramas: list[dict], audit: dict | None) -> None:
                 "note": w.get("wiki_note"),
                 "checked_at": (audit or {}).get("meta", {}).get("fetched_at"),
             }
+            if d["runtime_min"] is not None:
+                d["runtime_source"] = "wiki"
+                d["runtime_source_label"] = "한국어 위키백과 표기"
+                d["runtime_source_url"] = d["wiki_url"]
 
-        # 유효 회차 수: 위키 실측 우선, 없으면 AI 원문
-        if d["episodes_wiki"] is not None:
+        # 수동 정정: 위키 감사 원문은 보존하고, 계산에 쓰는 유효값만 마지막에 덮는다.
+        correction = correction_items.get(d["slug"])
+        if correction:
+            d["manual_correction"] = {
+                **correction,
+                "checked_at": correction_checked_at,
+                "original_episodes_wiki": d["episodes_wiki"],
+                "original_runtime_min": d["runtime_min"],
+            }
+            d["runtime_episode_mins"] = list(correction["episode_runtimes_min"])
+            d["runtime_total_min"] = correction["runtime_total_min"]
+            d["runtime_min"] = round(correction["runtime_total_min"] / correction["episodes"])
+            d["runtime_source"] = "manual_correction"
+            d["runtime_source_label"] = correction["source_label"]
+            d["runtime_source_url"] = correction["source_url"]
+
+        # 유효 회차 수: 수동 정정 → 위키 표기 → AI 원문
+        if correction:
+            d["episodes_source"] = "manual_correction"
+            d["episodes"] = correction["episodes"]
+        elif d["episodes_wiki"] is not None:
             d["episodes_source"] = "wiki"
+            d["episodes"] = d["episodes_wiki"]
         elif d["episodes_ai"] is not None:
             d["episodes_source"] = "ai"
+            d["episodes"] = d["episodes_ai"]
         else:
             d["episodes_source"] = None
-        d["episodes"] = d["episodes_wiki"] if d["episodes_wiki"] is not None else d["episodes_ai"]
+            d["episodes"] = None
 
         # 배지
         if d["episodes_wiki"] is not None and d.get("runtime_min") is not None:
@@ -758,17 +816,28 @@ def apply_wiki(dramas: list[dict], audit: dict | None) -> None:
             "ai_only": "위키 문서 미매칭",
             "unverified": "회차 정보 없음",
         }[d["badge"]]
-        parts_note = [x for x in [d.get("wiki_note"),
+        if correction:
+            d["badge_label"] = "위키 표기·정정"
+            d["badge_detail"] = f"회차별 합계 {correction['runtime_total_min']}분 정정"
+        correction_note = None
+        if correction:
+            correction_note = (
+                f"수동 정정: {correction['episodes']}부작 회차별 분량 합계 "
+                f"{correction['runtime_total_min']}분({correction['source_label']})"
+            )
+        parts_note = [x for x in [d.get("wiki_note"), correction_note,
                                   (d.get("episodes_ai_note") if d["episodes_source"] == "ai" else None)] if x]
         d["episodes_note"] = " · ".join(parts_note) if parts_note else None
 
-        # 기본 계산 (23:00 시작 · 위키 런타임 있으면 실측, 없으면 60분 · 쉬는 시간 0)
+        # 기본 계산 (23:00 시작 · 확인된 분량 있으면 그 값, 없으면 60분 · 쉬는 시간 0)
         d["epmin_default"] = d["runtime_min"] if d.get("runtime_min") else DEFAULT_EP
         if d["episodes"] is not None:
-            total = d["episodes"] * d["epmin_default"]
+            total = d["runtime_total_min"] if d.get("runtime_total_min") is not None else d["episodes"] * d["epmin_default"]
+            d["total_min_default"] = total
             d["end_abs_default"] = DEFAULT_START + total
             d["overnight_default"] = d["end_abs_default"] <= WAKE
         else:
+            d["total_min_default"] = None
             d["end_abs_default"] = None
             d["overnight_default"] = None
 
@@ -799,7 +868,7 @@ def sort_dramas(dramas: list[dict]) -> None:
             group, total = 2, 0
         else:
             group = 0 if d["overnight_default"] else 1
-            total = d["episodes"] * d["epmin_default"]
+            total = d["total_min_default"]
         return (
             group,
             total,
@@ -812,7 +881,7 @@ def sort_dramas(dramas: list[dict]) -> None:
 
 
 def compute_stats(sources: dict, dramas: list[dict], excluded: list[dict], questions: list[dict],
-                  wiki_audit: dict | None) -> dict:
+                  wiki_audit: dict | None, corrections: dict | None = None) -> dict:
     models = sources[PRIMARY_Q]["models"]
     week = sources[PRIMARY_Q]["week_start"]
     # 질문별 통계
@@ -843,6 +912,7 @@ def compute_stats(sources: dict, dramas: list[dict], excluded: list[dict], quest
             "wiki_verified": len([d for d in qd if d["wiki_status"] == "verified"]),
             "wiki_partial": len([d for d in qd if d["wiki_status"] == "partial"]),
             "wiki_unmatched": len([d for d in qd if d["wiki_status"] == "unmatched"]),
+            "manual_corrections": len([d for d in qd if d.get("manual_correction")]),
             "calculable_wiki": len(q_calc),
             "overnight_possible_wiki": len(q_possible),
             "overnight_impossible_wiki": len(q_calc) - len(q_possible),
@@ -855,10 +925,19 @@ def compute_stats(sources: dict, dramas: list[dict], excluded: list[dict], quest
     wiki_partial = [d for d in dramas if d["wiki_status"] == "partial"]
     wiki_unmatched = [d for d in dramas if d["wiki_status"] == "unmatched"]
     eps_verified = [d for d in dramas if d["episodes_wiki"] is not None]
+    corrected = [d for d in dramas if d.get("manual_correction")]
+
+    def original_wiki_runtime(d):
+        correction = d.get("manual_correction")
+        return correction["original_runtime_min"] if correction else d.get("runtime_min")
+
+    rt_wiki = [d for d in dramas if original_wiki_runtime(d) is not None]
     rt_verified = [d for d in dramas if d.get("runtime_min") is not None]
-    both = [d for d in dramas if d["episodes_wiki"] is not None and d.get("runtime_min") is not None]
-    eps_only = [d for d in dramas if d["episodes_wiki"] is not None and d.get("runtime_min") is None]
-    rt_only = [d for d in dramas if d["episodes_wiki"] is None and d.get("runtime_min") is not None]
+    both = [d for d in dramas if d["episodes_wiki"] is not None and original_wiki_runtime(d) is not None]
+    eps_only = [d for d in dramas if d["episodes_wiki"] is not None and original_wiki_runtime(d) is None]
+    rt_only = [d for d in dramas if d["episodes_wiki"] is None and original_wiki_runtime(d) is not None]
+    both_effective = [d for d in dramas if d["episodes_wiki"] is not None and d.get("runtime_min") is not None]
+    eps_only_effective = [d for d in dramas if d["episodes_wiki"] is not None and d.get("runtime_min") is None]
 
     comparable = [d for d in dramas if d["ai_vs_wiki"] and d["ai_vs_wiki"]["status"] in ("match", "mismatch")]
     mismatches = [d for d in dramas if d["ai_vs_wiki"] and d["ai_vs_wiki"]["status"] == "mismatch"]
@@ -915,7 +994,7 @@ def compute_stats(sources: dict, dramas: list[dict], excluded: list[dict], quest
     badge_hist = {"wiki": 0, "wiki_partial": 0, "ai_only": 0, "unverified": 0}
     for d in dramas:
         badge_hist[d["badge"]] += 1
-    src_hist = {"wiki": 0, "ai": 0, None: 0}
+    src_hist = {"wiki": 0, "manual_correction": 0, "ai": 0, None: 0}
     for d in dramas:
         src_hist[d["episodes_source"]] += 1
 
@@ -948,17 +1027,33 @@ def compute_stats(sources: dict, dramas: list[dict], excluded: list[dict], quest
             "partial": len(wiki_partial),
             "unmatched": len(wiki_unmatched),
             "episodes_verified": len(eps_verified),
-            "runtime_verified": len(rt_verified),
+            "runtime_verified": len(rt_wiki),
             "episodes_and_runtime": len(both),
             "episodes_only": len(eps_only),
             "runtime_only": len(rt_only),
+            "manual_corrections": len(corrected),
+            "episodes_and_runtime_effective": len(both_effective),
+            "episodes_only_effective": len(eps_only_effective),
+            "runtime_known_effective": len(rt_verified),
+        },
+        "manual_corrections": {
+            "count": len(corrected),
+            "checked_at": (corrections or {}).get("meta", {}).get("checked_at"),
+            "file": "data/manual_corrections.json",
+            "items": [{"slug": d["slug"], "name": d["name"],
+                       "episodes": d["episodes"],
+                       "runtime_total_min": d["runtime_total_min"],
+                       "source_label": d["runtime_source_label"],
+                       "source_url": d["runtime_source_url"]} for d in corrected],
         },
         "episodes_known_wiki": len(eps_verified),
         "episodes_known_ai_only": src_hist["ai"],
         "episodes_unknown": src_hist[None],
         "runtime_known": len(rt_verified),
         "badge_histogram": badge_hist,
-        "episodes_source_histogram": {"wiki": src_hist["wiki"], "ai": src_hist["ai"], "none": src_hist[None]},
+        "episodes_source_histogram": {"wiki": src_hist["wiki"],
+                                      "manual_correction": src_hist["manual_correction"],
+                                      "ai": src_hist["ai"], "none": src_hist[None]},
         "overnight_calculable_default": len(overnight_calc),
         "overnight_possible_default": len(overnight_poss),
         "overnight_impossible_default": len(overnight_imposs),
@@ -998,9 +1093,10 @@ def main() -> int:
     sources = load_sources()
     dramas, excluded, questions = build_catalog(sources)
     audit = load_wiki_audit()
-    apply_wiki(dramas, audit)
+    corrections = load_manual_corrections()
+    apply_wiki(dramas, audit, corrections)
     sort_dramas(dramas)
-    stats = compute_stats(sources, dramas, excluded, questions, audit)
+    stats = compute_stats(sources, dramas, excluded, questions, audit, corrections)
 
     OUT_DRAMAS.write_text(json.dumps({"questions": questions, "dramas": dramas}, ensure_ascii=False, indent=1), encoding="utf-8")
     OUT_STATS.write_text(json.dumps(stats, ensure_ascii=False, indent=1), encoding="utf-8")
