@@ -196,9 +196,10 @@ python3 pipeline/fetch_wikipedia.py --check
 
 ## 검증 결과 요약
 
-- `tests/verify_site.py`: **178/178 PASS** — 1440 / 390 / 360 가로 넘침 0, 콘솔 에러 0, 실패 요청 0, `[밤새 ▶]` 시뮬레이션(하늘 단계 `night → predawn → dawn → sunrise → day`, 16화 종료, 낮 15:00), 위키 표기 런타임 기본 적용(판사 이한영 90분·D.P. 48분·오징어 게임 54분), 토글/라디오 덮어쓰기, 장르 칩 필터·빠른 선택·드롭다운 연동, 탭 25/187/50/262, OTT 25편·합집합, 검색·빈 결과, localStorage 저장·진도·새로고침 유지, localStorage 차단 안내, 결과 카드 PNG 1080×1080, `.ics`(16시간·출처·원 질문·위키 표기·75옥텟), 주요 텍스트 대비 ≥ 4.5:1, 터치 영역 ≥ 44px, 하단 내비 4종(밤샘가능 25·전체 262), 상세(더 글로리·판사 이한영·소년심판·더 원더풀스·퍼펙트 크라운)·질문 8개 중 대표·404.
-- `tests/check_static.py`: **86/86 PASS** — 모든 HTML 272개에 `출처: GenRank.com`, 내부 링크 0 깨짐, JSON-LD 0 실패, sitemap 271 URL 로컬 존재, 비밀값 0건, 위키 감사 262편 정합성, 수치 고정 검사, README·submission-copy.
+- `tests/verify_site.py`: **180/180 PASS** — 1440 / 390 / 360 가로 넘침 0, 콘솔 에러 0, 실패 요청 0, `[밤새 ▶]` 시뮬레이션(하늘 단계 `night → predawn → dawn → sunrise → day`, 16화 종료, 낮 15:00), 위키 표기 런타임 기본 적용(판사 이한영 90분·D.P. 48분·오징어 게임 54분), 토글/라디오 덮어쓰기, 장르 칩 필터·빠른 선택·드롭다운 연동, 탭 25/187/50/262, OTT 25편·합집합, 검색·빈 결과, localStorage 저장·진도·새로고침 유지, localStorage 차단 안내, 결과 카드 PNG 1080×1080, `.ics`(16시간·출처·원 질문·위키 표기·75옥텟), 주요 텍스트 대비 ≥ 4.5:1, 터치 영역 ≥ 44px, 하단 내비 4종(밤샘가능 25·전체 262), 상세(더 글로리·판사 이한영·소년심판·더 원더풀스·퍼펙트 크라운)·질문 8개 중 대표·404.
+- `tests/check_static.py`: **94/94 PASS** — 모든 HTML 272개에 `출처: GenRank.com`, 내부 링크 0 깨짐, JSON-LD 0 실패, sitemap 271 URL 로컬 존재, 비밀값 0건, 위키 감사 262편 정합성, 수치 고정 검사, README·submission-copy.
 - `tests/test_fetch_genrank.py`: **20/20 PASS** — `--dry-run` 무호출, 키 없음 exit 2, `--check` 8개 검증, 8개 일괄 수집(mock), 429/401 처리, 잘못된 슬러그.
+- `tests/test_fetch_wikipedia.py`: **4/4 PASS** — 분량 파서(1회당 표기·범위 중간값·시간 환산) 단위 테스트.
 
 ## 배포
 

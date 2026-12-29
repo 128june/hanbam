@@ -165,10 +165,23 @@ def main() -> int:
     unknown_slugs = [d["slug"] for d in dramas if d["episodes"] is None]
 
     def pick(genre, n=5):
+        # build_site.py pick_quick / site/app.js pickQuick 과 같은 규칙:
+        # 인기순 정렬에서 밤샘 가능작 최소 2개를 먼저 확보한 뒤 인기순으로 채운다.
         pool = [d for d in dramas if (genre == "all" or genre in d["questions"]) and d["episodes"] is not None]
         pool.sort(key=lambda d: (-d["models_count"], -d["ai_mention_count"], d["episodes"],
                                  -(d["mentions_4w_total"] or 0), d["name"]))
-        return pool[:n]
+        rank = {d["slug"]: i for i, d in enumerate(pool)}
+        picks = []
+        for d in pool:
+            if d.get("overnight_default") and len(picks) < 2:
+                picks.append(d)
+        for d in pool:
+            if len(picks) >= n:
+                break
+            if d not in picks:
+                picks.append(d)
+        picks.sort(key=lambda d: rank[d["slug"]])
+        return picks[:n]
 
     httpd = serve()
     base = f"http://127.0.0.1:{httpd.server_address[1]}/hanbam"
@@ -473,12 +486,12 @@ def main() -> int:
         check("검색 지우기 → 262편·빈 안내 숨김", visible_cards(page) == n_dramas and not page.locator("#list-empty").is_visible())
 
         # --- 내 목록(localStorage) + 진도 ---
-        page.locator('.save-btn[data-save="더-글로리"]').click()
-        page.locator('.save-btn[data-save="마스크걸"]').click()
+        page.locator('.card .save-btn[data-save="더-글로리"]').click()
+        page.locator('.card .save-btn[data-save="마스크걸"]').click()
         page.wait_for_timeout(120)
         check("저장 2편 → 내 목록 2", text_of(page, "#saved-count") == "2" and page.locator(".saved-item").count() == 2)
-        check("저장 버튼 aria-pressed/라벨", page.locator('.save-btn[data-save="더-글로리"]').get_attribute("aria-pressed") == "true"
-              and text_of(page, '.save-btn[data-save="더-글로리"]') == "담김")
+        check("저장 버튼 aria-pressed/라벨", page.locator('.card .save-btn[data-save="더-글로리"]').get_attribute("aria-pressed") == "true"
+              and text_of(page, '.card .save-btn[data-save="더-글로리"]') == "담김")
         for _ in range(3):
             page.locator('.saved-item[data-slug="더-글로리"] [data-act="plus"]').click()
             page.wait_for_timeout(30)
@@ -707,8 +720,8 @@ def main() -> int:
 
         # 내 목록 화면: 담기 + 진도
         for s_ in ["더-글로리", "마스크걸", "킹덤"]:
-            mp.locator(f'.save-btn[data-save="{s_}"]').scroll_into_view_if_needed()
-            mp.locator(f'.save-btn[data-save="{s_}"]').click()
+            mp.locator(f'.card .save-btn[data-save="{s_}"]').scroll_into_view_if_needed()
+            mp.locator(f'.card .save-btn[data-save="{s_}"]').click()
         mp.wait_for_timeout(100)
         mp.locator('.saved-item[data-slug="더-글로리"]').scroll_into_view_if_needed()
         for _ in range(4):
@@ -780,8 +793,8 @@ def main() -> int:
         bp.goto(base + "/index.html", wait_until="networkidle")
         bp.wait_for_timeout(250)
         check("localStorage 차단: 안내 배너 표시", bp.locator("#storage-warning").is_visible())
-        bp.locator('.save-btn[data-save="더-글로리"]').scroll_into_view_if_needed()
-        bp.locator('.save-btn[data-save="더-글로리"]').click()
+        bp.locator('.card .save-btn[data-save="더-글로리"]').scroll_into_view_if_needed()
+        bp.locator('.card .save-btn[data-save="더-글로리"]').click()
         bp.wait_for_timeout(100)
         check("localStorage 차단: 화면 내 목록은 동작(메모리)", bp.locator(".saved-item").count() == 1)
         check("localStorage 차단: 콘솔 에러 0", len(berr) == 0, berr[:3])
