@@ -17,6 +17,7 @@ import datetime as _dt
 import html
 import json
 import math
+import os
 import shutil
 import sys
 import urllib.parse
@@ -1044,8 +1045,19 @@ def build_og_image(stats: dict):
 
     # 시계 다이얼
     cx, cy, R = 950, 360, 168
-    serif = "/usr/share/fonts/pickle-hwp/NotoSerifCJKkr-Regular.ttf"
-    sans = "/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Regular.ttf"
+    # 서버·CI(GitHub Actions ubuntu-latest + fonts-noto-cjk)·로컬 어디서든 같은 한글 폰트를 찾는다.
+    serif = next((p for p in [
+        "/usr/share/fonts/pickle-hwp/NotoSerifCJKkr-Regular.ttf",
+        "/usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc",
+        "/usr/share/fonts/truetype/noto/NotoSerifCJK-Regular.ttc",
+    ] if os.path.isfile(p)), None)
+    sans = next((p for p in [
+        "/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Regular.ttf",
+        "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
+    ] if os.path.isfile(p)), None)
+    if not serif or not sans:
+        raise SystemExit("한글 폰트를 찾지 못했습니다 — fonts-noto-cjk 를 설치해 주세요")
 
     def font(path, size):
         return ImageFont.truetype(path, size)

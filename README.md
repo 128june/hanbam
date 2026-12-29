@@ -95,7 +95,7 @@ python3 tests/verify_site.py          # Playwright 검증 135개 (1440×900 / 39
 
 `.github/workflows/weekly-refresh.yml`이 **매주 월요일 06:00 KST**(`cron: '0 21 * * 0'`, 일요일 21:00 UTC)에 돌고, `workflow_dispatch`로 수동 실행도 됩니다.
 
-1. `actions/checkout@v4` → `actions/setup-python@v5` (Python 3.12) → Pillow 설치
+1. `actions/checkout@v4` → `actions/setup-python@v5` (Python 3.12) → Pillow · 한글 폰트(`fonts-noto-cjk`) 설치
 2. `python3 pipeline/fetch_genrank.py --check` — 캐시 스냅샷 구조 검증(네트워크 없음)
 3. `GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}` 환경변수로 `python3 pipeline/fetch_genrank.py` — **시크릿이 없으면 `exit 0`으로 건너뛰어 워크플로가 실패하지 않습니다**
 4. `python3 pipeline/build_data.py` → `python3 build_site.py` → `python3 tests/check_static.py` → 단위 테스트
