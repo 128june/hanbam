@@ -101,9 +101,22 @@ def main() -> int:
 
     # ---------- 홈 ----------
     home = (DOCS / "index.html").read_text(encoding="utf-8")
-    check("홈 핵심 문장(v2) — 262편·위키 회차 확인 210편·밤샘 26편(12.4%)",
-          f"한국 드라마 <strong>{n_dramas}편</strong>" in home and "<strong>210편</strong> 중" in home
-          and "<strong>26편(12.4%)</strong>" in home)
+    check("홈 핵심 문장 — 데이터 수치와 일치",
+          f"한국 드라마 <strong>{n_dramas}편</strong>" in home
+          and f"<strong>{stats['wiki_overnight_calculable']}편</strong> 중" in home
+          and f"<strong>{stats['wiki_overnight_possible']}편({stats['wiki_overnight_rate_pct']}%)</strong>" in home)
+    check("홈 히어로에 핵심 발견 + 60분 가정 명시",
+          'class="hero-fact"' in home
+          and f"{stats['wiki_overnight_possible']}편({stats['wiki_overnight_rate_pct']}%)" in home.split('class="hero-fact"')[1].split("</p>")[0]
+          and "60분" in home.split('class="hero-fact"')[1].split("</p>")[0])
+    check("홈 목록 탭 숫자 차이 설명(AI 원문만 포함)",
+          f"밤샘 가능 {stats['overnight_possible_default']}편 = 위키백과 표기 회차 기준 {stats['wiki_overnight_possible']}편"
+          f" + AI 원문만으로 계산한 {stats['overnight_possible_ai_only']}편" in home)
+    check("홈 플랫폼·채널 라벨 정직화(실제 시청 가능 여부 아님)",
+          "AI 답변에 언급된 플랫폼·채널" in home and "실제 시청 가능 여부가 아니라" in home
+          and "내 구독 OTT만 켜기" not in home)
+    check("홈 장르 행 내부 링크는 'AI 답변 원문'",
+          home.count("AI 답변 원문 →") == n_q)
     check("홈 측정 주 2026-12-27 표기", "측정 주 2026-12-27" in home)
     check("홈 GenRank 원 질문 링크", Q_URL in home)
     check(f"홈 드라마 카드 {n_dramas}개", home.count('<article class="card') == n_dramas, home.count('<article class="card'))
@@ -112,27 +125,50 @@ def main() -> int:
     n_wiki_badge = home.count('src-badge wiki')
     n_ai_badge = home.count('src-badge ai')
     n_none_badge = home.count('src-badge none')
-    check("홈 위키 실측 배지 210개(+결과 배지 1)", n_wiki_badge == 211, n_wiki_badge)
-    check("홈 AI 원문만 배지 2개", n_ai_badge == 2, n_ai_badge)
-    check("홈 미확인 배지 50개", n_none_badge == 50, n_none_badge)
-    check("홈 위키 실측 배지가 정확한 ko.wikipedia 문서로 링크", 'href="https://ko.wikipedia.org/wiki/' in home and home.count('ko.wikipedia.org/wiki/') >= 210)
+    check("홈 위키 표기 배지 수 = 위키 회차 확인 + 결과 배지 1",
+          n_wiki_badge == stats["episodes_known_wiki"] + 1, n_wiki_badge)
+    check("홈 AI 원문만 배지 수 = 통계와 일치", n_ai_badge == stats["episodes_known_ai_only"], n_ai_badge)
+    check("홈 미확인 배지 수 = 통계와 일치", n_none_badge == stats["episodes_unknown"], n_none_badge)
+    check("홈 위키 표기 배지가 정확한 ko.wikipedia 문서로 링크", 'href="https://ko.wikipedia.org/wiki/' in home and home.count('ko.wikipedia.org/wiki/') >= stats["episodes_known_wiki"])
     check("홈 장르 칩 9개(전체+8질문)", home.count('class="chip genre-chip"') == 9, home.count('class="chip genre-chip"'))
     for chip in ["정주행", "로코", "스릴러", "사극", "방영중", "힐링", "역대", "글로벌"]:
         check(f"홈 장르 칩 '{chip}' 존재", f">{chip} <span class=\"n\">" in home)
-    check("홈 장르별 실측 밤샘률 8행", home.count('class="genre-row"') == 8, home.count('class="genre-row"'))
-    check("홈 장르표에 정주행 14편·24.6%", "밤샘 가능 14편" in home and "24.6%" in home)
-    check("홈 AI vs 위키 불일치 2건 나란히", home.count('<article class="mismatch">') == 2 and "소년심판" in home and "참교육" in home and "6부작" in home and "10부작" in home)
-    check("홈 교차검증 요약 31편 일치·2편 불일치·킹덤 시즌 차이", "31편 일치" in home and "2편 불일치" in home and "킹덤" in home)
+    check("홈 장르별 밤샘률 행 수 = 질문 수", home.count('class="genre-row"') == n_q, home.count('class="genre-row"'))
+    q1 = qstats[SLUG]
+    check("홈 장르표 첫 질문 수치가 통계와 일치",
+          f"밤샘 가능 {q1['overnight_possible_wiki']}편" in home and f"{q1['overnight_rate_wiki_pct']:.1f}%" in home)
+    check("홈 AI vs 위키 불일치 카드 수 = 통계와 일치",
+          home.count('<article class="mismatch">') == stats["ai_vs_wiki"]["mismatch"]
+          and all(m["name"] in home for m in stats["ai_vs_wiki"]["mismatches"]))
+    check("홈 교차검증 요약이 통계와 일치",
+          f"{stats['ai_vs_wiki']['match']}편 일치" in home
+          and f"{stats['ai_vs_wiki']['mismatch']}편 불일치" in home)
     check("홈 하단 내비 4항목", all(x in home for x in ['data-nav="clock"', 'data-nav="possible"', 'data-nav="all"', 'data-nav="saved"']))
     check("홈 noscript 안내 존재", "<noscript>" in home and "자바스크립트 없이 보는 요약" in home)
     check("홈 og:image 1200×630 지정", 'og:image:width" content="1200"' in home and 'og:image:height" content="630"' in home)
     check("홈 공유 카드 출처 문구(app.js)", ATTR in (DOCS / "assets" / "app.js").read_text(encoding="utf-8"))
     check("홈 app.js·style.css 상대 경로", 'href="assets/style.css"' in home and 'src="assets/app.js"' in home)
     check("홈 빠른 선택 5개", home.count('class="chip quick-chip"') == 5, home.count('class="chip quick-chip"'))
-    check("홈 OTT 칩 11개(0편 제외)", home.count('class="chip ott ott-chip"') == 11, home.count('class="chip ott ott-chip"'))
-    check("홈 밤샘가능 28·전체 262 기본 라벨", '밤샘가능 <span id="nav-possible-count">28</span>' in home and '<span>전체 <span>262</span></span>' in home)
+    by_slug = {d["slug"]: d for d in dramas}
+    quick_slugs = re.findall(r'class="chip quick-chip" data-slug="([^"]+)"', home)
+    check("홈 빠른 선택에 밤샘 가능작 최소 2개",
+          len([x for x in quick_slugs if by_slug.get(x, {}).get("overnight_default")]) >= 2, quick_slugs)
+    card_slugs = re.findall(r'<article class="card[^"]*" data-slug="([^"]+)"', home)
+    def _group(d):
+        return 2 if d["episodes"] is None else (0 if d["overnight_default"] else 1)
+    def _total(d):
+        return d["episodes"] * d["epmin_default"] if d["episodes"] is not None else 0
+    card_keys = [(_group(by_slug[x]), _total(by_slug[x])) for x in card_slugs]
+    check("홈 목록 기본 순서 = 밤샘 가능 먼저 + 총시간 짧은 순, 미확인 뒤로",
+          card_keys == sorted(card_keys) and len(card_slugs) == n_dramas, card_keys[:5])
+    check("홈 플랫폼·채널 칩 수 = 언급 있는 항목 수(0편 제외)",
+          home.count('class="chip ott ott-chip"') == len(stats["ott_counts"]),
+          home.count('class="chip ott ott-chip"'))
+    check("홈 밤샘가능·전체 기본 라벨이 통계와 일치",
+          f'밤샘가능 <span id="nav-possible-count">{stats["overnight_possible_default"]}</span>' in home
+          and f'<span>전체 <span>{n_dramas}</span></span>' in home)
     check("홈 초기 결과 문구(더 글로리 16부작·60분 가정)", "다음 날 오후 3:00에 끝납니다" in home and "밤샘 실패 — 기상 07:00을 8시간 넘겨요" in home and "1화 60분 (분량 미확인·가정)" in home)
-    check("홈 위키 실측 분량 토글 존재", 'id="runtime-toggle"' in home and 'id="runtime-toggle-val"' in home)
+    check("홈 위키 표기 분량 토글 존재", 'id="runtime-toggle"' in home and 'id="runtime-toggle-val"' in home)
     check("홈 결과 배지 옆 GenRank 원문 근거·질문 원문 + 결과 출처 배지",
           'id="result-entity-link"' in home and 'id="result-question-link"' in home and 'id="result-source"' in home)
     snap_text = "정적 스냅샷 기반이라 느린 응답·API 실패 화면 없이 즉시 표시됩니다 · 오류 시 재현: pipeline/fetch_genrank.py"
@@ -153,7 +189,7 @@ def main() -> int:
         if Q_URL not in s and all(qq + "/" not in s for qq in d["questions"]): detail_missing.append(d["slug"] + ":q")
         if '\"@type\": \"TVSeries\"' not in s and '\"@type\":\"TVSeries\"' not in s: detail_missing.append(d["slug"] + ":ld")
         if d["episodes_wiki"] is not None:
-            if "한국어 위키백과 실측" not in s or "ko.wikipedia.org/wiki/" not in s: wiki_missing.append(d["slug"] + ":wiki")
+            if "한국어 위키백과 표기" not in s or "ko.wikipedia.org/wiki/" not in s: wiki_missing.append(d["slug"] + ":wiki")
             if d.get("wiki_url", "").replace(" ", "_") not in s and "ko.wikipedia.org/wiki/" not in s: wiki_missing.append(d["slug"] + ":wikilink")
         elif d["badge"] == "ai_only":
             if "AI 원문만" not in s: wiki_missing.append(d["slug"] + ":ai_only")
@@ -162,7 +198,7 @@ def main() -> int:
         if "verdict-row" not in s or 'class="gr-link"' not in s:
             detail_missing.append(d["slug"] + ":gr")
     check(f"드라마 상세 {n_dramas}페이지 완비(엔티티·출처·측정주·JSON-LD·GenRank 링크)", not detail_missing, detail_missing[:8])
-    check("드라마 상세 위키 실측 섹션·출처 배지 완비", not wiki_missing, wiki_missing[:8])
+    check("드라마 상세 위키 표기 섹션·출처 배지 완비", not wiki_missing, wiki_missing[:8])
 
     # ---------- 질문 페이지 8 ----------
     q_missing = []
@@ -183,7 +219,7 @@ def main() -> int:
 
     # ---------- 404 ----------
     p404 = (DOCS / "404.html").read_text(encoding="utf-8")
-    check("404 페이지 출처·홈 링크", ATTR in p404 and "/hanbam/" in p404 and "262편" in p404)
+    check("404 페이지 출처·홈 링크", ATTR in p404 and "/hanbam/" in p404 and f"{n_dramas}편" in p404)
 
     # ---------- sitemap / robots ----------
     sm = (DOCS / "sitemap.xml").read_text(encoding="utf-8")
@@ -212,33 +248,49 @@ def main() -> int:
     except Exception as e:  # noqa: BLE001
         check("og-image.png 읽기", False, str(e))
 
-    # ---------- 수치 ----------
-    check("통계: 질문 8 · 드라마 262 · 제외 엔티티 29", stats["questions_count"] == 8 and stats["dramas_total"] == 262 and stats["excluded_total"] == 29)
-    check("통계: 위키 verified 136 · partial 77 · unmatched 49",
-          stats["wiki"]["verified"] == 136 and stats["wiki"]["partial"] == 77 and stats["wiki"]["unmatched"] == 49)
-    check("통계: 위키 회차+분량 136 · 회차만 74 · 분량만 1",
-          stats["wiki"]["episodes_and_runtime"] == 136 and stats["wiki"]["episodes_only"] == 74 and stats["wiki"]["runtime_only"] == 1)
-    check("통계: 회차 확인 위키 210 · AI 원문만 2 · 미확인 50",
-          stats["episodes_known_wiki"] == 210 and stats["episodes_known_ai_only"] == 2 and stats["episodes_unknown"] == 50)
-    check("통계: 위키 회차 기준 밤샘 가능 26/210 (12.4%)",
-          stats["wiki_overnight_possible"] == 26 and stats["wiki_overnight_calculable"] == 210 and stats["wiki_overnight_rate_pct"] == 12.4)
-    check("통계: 기본 밤샘 가능 28 / 불가 184", stats["overnight_possible_default"] == 28 and stats["overnight_impossible_default"] == 184)
-    check("통계: AI vs 위키 비교 33 · 일치 31 · 불일치 2 · 시즌차이 1",
-          stats["ai_vs_wiki"]["comparable"] == 33 and stats["ai_vs_wiki"]["match"] == 31
-          and stats["ai_vs_wiki"]["mismatch"] == 2 and stats["ai_vs_wiki"]["season_note"] == 1)
-    mm = sorted(f'{m["name"]} {m["ai_episodes"]}>{m["wiki_episodes"]}' for m in stats["ai_vs_wiki"]["mismatches"])
-    check("불일치 2건 = 참교육 7>10 · 소년심판 6>10", mm == ["소년심판 6>10", "참교육 7>10"], mm)
-    rates = {x["chip"]: x["overnight_rate_wiki_pct"] for x in stats["questions"]}
-    check("장르별 실측 밤샘률", rates == {"정주행": 24.6, "로코": 0.0, "스릴러": 32.6, "사극": 5.1, "방영중": 17.1, "힐링": 2.3, "역대": 0.0, "글로벌": 10.7}, rates)
-    check("통계: 제외 사유별 합 29", sum(stats["excluded_by_reason"].values()) == 29, stats["excluded_by_reason"])
+    # ---------- 수치 (데이터에서 읽는 동적 정합성 검사) ----------
+    w = stats["wiki"]
+    check("통계: 질문 수·드라마+제외=고유 엔티티",
+          stats["questions_count"] == n_q
+          and stats["dramas_total"] == n_dramas
+          and stats["dramas_total"] + stats["excluded_total"] == stats["unique_entities_before_exclusion"])
+    check("통계: 위키 verified+partial+unmatched = 드라마 수",
+          w["verified"] + w["partial"] + w["unmatched"] == n_dramas, w)
+    check("통계: 회차+분량 + 회차만 = 위키 회차 확인 / 분량 표기 = 회차+분량 + 분량만",
+          w["episodes_and_runtime"] + w["episodes_only"] == stats["episodes_known_wiki"]
+          and w["episodes_and_runtime"] + w["runtime_only"] == stats["runtime_known"], w)
+    check("통계: 회차 확인 위키 + AI 원문만 + 미확인 = 드라마 수",
+          stats["episodes_known_wiki"] + stats["episodes_known_ai_only"] + stats["episodes_unknown"] == n_dramas)
+    check("통계: 위키 기준 밤샘 가능+불가 = 분모, 비율 재계산 일치",
+          stats["wiki_overnight_possible"] + stats["wiki_overnight_impossible"] == stats["wiki_overnight_calculable"]
+          and stats["wiki_overnight_rate_pct"] == round(
+              stats["wiki_overnight_possible"] / stats["wiki_overnight_calculable"] * 100, 1))
+    check("통계: 밤샘 가능 분량 확인/가정 분해 합 = 위키 기준 가능 수",
+          stats["wiki_overnight_possible_runtime_known"]
+          + stats["wiki_overnight_possible_runtime_assumed"] == stats["wiki_overnight_possible"])
+    check("통계: 기본 밤샘 가능 = 위키 기준 + AI 원문만, 가능+불가 = 계산 가능",
+          stats["overnight_possible_default"]
+          == stats["wiki_overnight_possible"] + stats["overnight_possible_ai_only"]
+          and stats["overnight_possible_default"] + stats["overnight_impossible_default"]
+          == stats["overnight_calculable_default"])
+    check("통계: AI vs 위키 일치+불일치 = 비교 가능",
+          stats["ai_vs_wiki"]["match"] + stats["ai_vs_wiki"]["mismatch"] == stats["ai_vs_wiki"]["comparable"])
+    check("장르별 밤샘률 재계산 일치",
+          all(x["overnight_rate_wiki_pct"] == round(
+              x["overnight_possible_wiki"] / x["calculable_wiki"] * 100, 1)
+              for x in stats["questions"] if x["calculable_wiki"]),
+          {x["chip"]: x["overnight_rate_wiki_pct"] for x in stats["questions"]})
+    check("통계: 제외 사유별 합 = 제외 총수",
+          sum(stats["excluded_by_reason"].values()) == stats["excluded_total"], stats["excluded_by_reason"])
 
     # ---------- 위키 감사 ----------
     items = audit["items"]
-    check("wiki_audit: 262편 전부 기록", len(items) == 262, len(items))
+    check("wiki_audit: 드라마 전부 기록", len(items) == n_dramas, len(items))
     st = {}
     for it in items.values():
         st[it["status"]] = st.get(it["status"], 0) + 1
-    check("wiki_audit: status 합 = verified 136 / partial 77 / unmatched 49", st == {"verified": 136, "partial": 77, "unmatched": 49}, st)
+    check("wiki_audit: status 합이 통계와 일치",
+          st == {"verified": w["verified"], "partial": w["partial"], "unmatched": w["unmatched"]}, st)
     bad_wiki = []
     for k, it in items.items():
         if it["status"] == "unmatched":
@@ -279,7 +331,9 @@ def main() -> int:
     check("wiki_audit: 더 글로리 16부작·파트 원문", items["더-글로리"]["episodes"] == 16 and "총 16부작" in (items["더-글로리"]["episodes_raw"] or ""))
 
     # ---------- 제외 엔티티 ----------
-    check("excluded_entities.json 29개·사유별 합", excluded["total"] == 29 and sum(excluded["by_reason"].values()) == 29)
+    check("excluded_entities.json 총수·사유별 합이 통계와 일치",
+          excluded["total"] == stats["excluded_total"]
+          and sum(excluded["by_reason"].values()) == stats["excluded_total"])
     ex_slugs = {e["slug"] for e in excluded["items"]}
     check("제외 목록에 OTT·채널·인물·예능 포함", all(s_ in ex_slugs for s_ in ["넷플릭스", "tvn", "kbs2", "이효리", "효리네-민박", "bloody-game", "수목금", "응답하라-시리즈"]))
 

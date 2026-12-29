@@ -747,8 +747,8 @@ def apply_wiki(dramas: list[dict], audit: dict | None) -> None:
         else:
             d["badge"] = "unverified"
         d["badge_label"] = {
-            "wiki": "위키 실측",
-            "wiki_partial": "위키 실측",
+            "wiki": "위키 표기",
+            "wiki_partial": "위키 표기",
             "ai_only": "AI 원문만",
             "unverified": "미확인",
         }[d["badge"]]
@@ -790,13 +790,19 @@ def apply_wiki(dramas: list[dict], audit: dict | None) -> None:
 
 
 def sort_dramas(dramas: list[dict]) -> None:
-    order = {
-        "wiki": 0, "wiki_partial": 1, "ai_only": 2, "unverified": 3,
-    }
+    """목록 기본 순서: 밤샘 가능 먼저 + 총시간 짧은 순, 불가 다음, 미확인은 뒤로.
+
+    site/app.js 의 reorderCards 와 같은 키를 쓴다(기준을 바꾸면 JS가 다시 정렬).
+    """
     def key(d):
+        if d["episodes"] is None:
+            group, total = 2, 0
+        else:
+            group = 0 if d["overnight_default"] else 1
+            total = d["episodes"] * d["epmin_default"]
         return (
-            order[d["badge"]],
-            d["episodes"] if d["episodes"] is not None else 999,
+            group,
+            total,
             -(d["models_count"] or 0),
             -(d["ai_mention_count"] or 0),
             -(d["mentions_4w_total"] or 0),
@@ -962,6 +968,9 @@ def compute_stats(sources: dict, dramas: list[dict], excluded: list[dict], quest
         "wiki_overnight_possible": len(wiki_poss),
         "wiki_overnight_impossible": len(wiki_calc) - len(wiki_poss),
         "wiki_overnight_rate_pct": round(len(wiki_poss) / len(wiki_calc) * 100, 1) if wiki_calc else None,
+        "wiki_overnight_possible_runtime_known": len([d for d in wiki_poss if d.get("runtime_min") is not None]),
+        "wiki_overnight_possible_runtime_assumed": len([d for d in wiki_poss if d.get("runtime_min") is None]),
+        "overnight_possible_ai_only": len([d for d in overnight_poss if d["episodes_wiki"] is None]),
         "ai_vs_wiki": {
             "comparable": len(comparable),
             "match": len(matches),

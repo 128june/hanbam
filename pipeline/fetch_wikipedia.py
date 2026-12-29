@@ -3,6 +3,7 @@
 
   python3 pipeline/fetch_wikipedia.py            # 위키백과 조회(캐시 .cache/wiki/) → data/wiki_audit.json
   python3 pipeline/fetch_wikipedia.py --check    # 네트워크 없이 기존 audit 검증
+  python3 pipeline/fetch_wikipedia.py --reparse-runtime  # 네트워크 없이 audit 원문(runtime_raw) 재파싱
   python3 pipeline/fetch_wikipedia.py --dry-run  # 요청 계획만 출력 (네트워크 없음)
 
 원칙
@@ -372,7 +373,13 @@ def parse_episodes(raw_clean: str) -> dict:
 
 
 def parse_runtime(raw_clean: str) -> dict:
-    """정리된 방송 분량 문자열 → {runtime_min, lo, hi, note}"""
+    """정리된 방송 분량 문자열 → {runtime_min, lo, hi, note}
+
+    표기 규칙(형식과 무관하게 일관 적용):
+      - ‘70분 (1회당 35분)’처럼 회당 값이 명시되면 그 값을 쓴다.
+      - ‘44~72분’·‘80분 ~ 113분’·‘1시간 10분~1시간 50분’ 같은 범위는 중간값.
+      - ‘2시간 40분 (2회 분량)’은 회당으로 환산.
+    """
     out = {"runtime_min": None, "lo": None, "hi": None, "note": None}
     if not raw_clean:
         return out
@@ -391,21 +398,48 @@ def parse_runtime(raw_clean: str) -> dict:
                 return int(round(val / n))
         return val
 
+    # 회당 값이 명시된 경우: ‘70분 (1회당 35분)’, ‘1시간 10분(1회당 35분)’
+    m = re.search(r"1\s*회당\s*(?:(\d+)\s*시간\s*)?(\d+)\s*분", s)
+    if m:
+        v = (int(m.group(1)) * 60 if m.group(1) else 0) + int(m.group(2))
+        out.update(runtime_min=v, lo=v, hi=v,
+                   note=f"분량 원문 ‘{raw_clean[:60]}’ — 회당 {v}분 표기를 사용")
+        return out
+    m = re.search(r"1\s*회당\s*(\d+)\s*시간(?!\s*\d)", s)
+    if m:
+        v = int(m.group(1)) * 60
+        out.update(runtime_min=v, lo=v, hi=v,
+                   note=f"분량 원문 ‘{raw_clean[:60]}’ — 회당 {v}분 표기를 사용")
+        return out
+
+    # 범위: 문자열 앞부분의 첫 표기가 범위일 때만 중간값으로 읽는다.
+    # (뒤쪽 설명 문장 속 범위를 본 분량으로 오인하지 않기 위함)
+    head = re.sub(r"^\s*(?:약|회당)\s*", "", s)
+    range_patterns = [
+        # 1시간 10분~1시간 50분 / 1시간~2시간
+        (r"^(\d+)\s*시간(?:\s*(\d+)\s*분)?\s*[~\-–—]\s*(\d+)\s*시간(?:\s*(\d+)\s*분)?",
+         lambda m: (int(m.group(1)) * 60 + int(m.group(2) or 0),
+                    int(m.group(3)) * 60 + int(m.group(4) or 0))),
+        # 44~72분 / 80분 ~ 113분 / 60분~90분
+        (r"^(\d+)\s*(?:분)?\s*[~\-–—]\s*(\d+)\s*분",
+         lambda m: (int(m.group(1)), int(m.group(2)))),
+    ]
+    for pat, conv in range_patterns:
+        m = re.search(pat, head)
+        if m:
+            lo, hi = conv(m)
+            if lo > hi:
+                lo, hi = hi, lo
+            mid = int(round((lo + hi) / 2))
+            out.update(runtime_min=mid, lo=lo, hi=hi,
+                       note=f"분량 원문 ‘{raw_clean[:60]}’ — {lo}~{hi}분 범위라 중간값 {mid}분으로 계산")
+            return out
+
     # 1시간 10분
     m = re.search(r"(\d+)\s*시간\s*(\d+)\s*분", s)
     if m:
         v = per_episode(int(m.group(1)) * 60 + int(m.group(2)))
         out.update(runtime_min=v, lo=v, hi=v)
-        return out
-    # 60~70분
-    m = re.search(r"(\d+)\s*[~\-–—]\s*(\d+)\s*분", s)
-    if m:
-        lo, hi = int(m.group(1)), int(m.group(2))
-        if lo > hi:
-            lo, hi = hi, lo
-        mid = int(round((lo + hi) / 2))
-        out.update(runtime_min=mid, lo=lo, hi=hi,
-                   note=f"분량 원문 ‘{raw_clean[:60]}’ — {lo}~{hi}분 범위라 중간값 {mid}분으로 계산")
         return out
     # 1시간
     m = re.search(r"(\d+)\s*시간", s)
@@ -713,6 +747,8 @@ def validate_audit(data: dict) -> list[str]:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="한국어 위키백과 드라마 실측 (HANBAM v2)")
     ap.add_argument("--check", action="store_true", help="기존 data/wiki_audit.json 검증 (네트워크 없음)")
+    ap.add_argument("--reparse-runtime", action="store_true",
+                    help="네트워크 없이 기존 audit의 runtime_raw 원문을 현재 파서로 다시 읽어 runtime 값 갱신")
     ap.add_argument("--dry-run", action="store_true", help="요청 계획만 출력")
     ap.add_argument("--no-cache", action="store_true", help="캐시 무시하고 다시 조회")
     args = ap.parse_args(argv)
@@ -730,6 +766,43 @@ def main(argv=None) -> int:
         for it in data["items"].values():
             st[it["status"]] = st.get(it["status"], 0) + 1
         print(f"OK — items={len(data['items'])} status={st}")
+        return 0
+
+    if args.reparse_runtime:
+        if not AUDIT.is_file():
+            print("FAIL — wiki_audit.json 없음")
+            return 1
+        data = json.loads(AUDIT.read_text(encoding="utf-8"))
+        changed = []
+        for slug, it in data["items"].items():
+            raw = it.get("runtime_raw")
+            if not raw:
+                continue
+            rt = parse_runtime(raw)
+            if rt["runtime_min"] is None:
+                continue
+            if (it.get("runtime_min"), it.get("runtime_lo"), it.get("runtime_hi")) != \
+                    (rt["runtime_min"], rt["lo"], rt["hi"]):
+                changed.append((it.get("name") or slug, raw, it.get("runtime_min"), rt["runtime_min"]))
+            it["runtime_min"], it["runtime_lo"], it["runtime_hi"] = rt["runtime_min"], rt["lo"], rt["hi"]
+            # wiki_note 안의 옛 분량 설명만 새 파서 설명으로 교체(다른 메모는 보존)
+            notes = [x for x in (it.get("wiki_note") or "").split(" · ")
+                     if x and not x.startswith("분량 원문")]
+            if rt["note"]:
+                notes.append(rt["note"])
+            it["wiki_note"] = " · ".join(notes) if notes else None
+            if it.get("status") != "unmatched":
+                it["status"] = "verified" if (it.get("episodes") is not None) else "partial"
+        data.setdefault("meta", {})["runtime_parser"] = (
+            "회당 명시값 우선 · 범위 중간값 — runtime_raw 원문에서 재파싱(네트워크 없음)")
+        errs = validate_audit(data)
+        if errs:
+            print("검증 실패:", errs[:5], file=sys.stderr)
+            return 1
+        AUDIT.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+        for name, raw, before, after in changed:
+            print(f"  {name}: ‘{raw}’ {before}분 → {after}분")
+        print(f"재파싱 완료 — 변경 {len(changed)}편 · 원문(runtime_raw) 보존 · 네트워크 호출 0")
         return 0
 
     doc = json.loads(DRAMAS.read_text(encoding="utf-8"))
