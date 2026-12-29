@@ -1,4 +1,14 @@
 {
+ "meta": {
+  "api_version": "v2",
+  "language": "ko",
+  "scope": "national",
+  "region_id": null,
+  "methodology_version": "7.3",
+  "week_start": "2026-12-27",
+  "measured_at": "2026-12-26T16:23:29.235+00:00",
+  "generated_at": "2026-12-29T15:59:48.537Z"
+ },
  "question": {
   "id": "f06ca0cb-a556-4c5e-ba3a-6d9ec86060ff",
   "slug": "tv-kdramas-best-general-6",

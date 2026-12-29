@@ -1,4 +1,14 @@
 {
+ "meta": {
+  "api_version": "v2",
+  "language": "ko",
+  "scope": "national",
+  "region_id": null,
+  "methodology_version": "7.3",
+  "week_start": "2026-12-27",
+  "measured_at": "2026-12-26T15:15:42.006+00:00",
+  "generated_at": "2026-12-29T15:59:49.127Z"
+ },
  "question": {
   "id": "118a8f61-64c4-4b54-a771-69768b633865",
   "slug": "korean-dramas-all-time-ko",
