@@ -1125,7 +1125,7 @@ def build_submission_copy(stats: dict, dramas: list[dict]):
 안내 문구 — '정적 스냅샷 기반이라 느린 응답·API 실패 화면 없이 즉시 표시됩니다 · 오류 시 재현: pipeline/fetch_genrank.py' + 빈 결과·localStorage 차단·Canvas 실패 대체 UI.
 모바일 실측 — 1440×900·390×844·360×740, 가로 넘침 0px, 헤더 57/53/53px, 터치 ≥44px, 대비 ≥4.5:1(최저 9.22:1), CSS 변수 19개, KPI 상자 4개 격자 없음. SSR 77 HTML, 모든 HTML·og-image·공유 카드에 출처: GenRank.com.
 
-링크 — 라이브 https://128june.github.io/hanbam/ · 질문 원문 https://128june.github.io/hanbam/q/tv-kdramas-best-general/ · 데이터 https://www.genrank.com/ko-kr/q/tv-kdramas-best-general · API GET https://www.genrank.com/api/v2/questions/tv-kdramas-best-general/results?language=ko · 커밋 https://github.com/128june/hanbam/commit/f4b32f19471dec028aeacc259214f717c6705689
+링크 — 라이브 https://128june.github.io/hanbam/ · 질문 원문 https://128june.github.io/hanbam/q/tv-kdramas-best-general/ · 데이터 https://www.genrank.com/ko-kr/q/tv-kdramas-best-general · API GET https://www.genrank.com/api/v2/questions/tv-kdramas-best-general/results?language=ko · 커밋 {commit_url}
 
 한계 — 회차 수는 74편 중 18편만 확인(56편 미언급, 계산 제외) · 74편에 이전 주 40편 포함 · OTT는 원문 언급만(실제 편성과 다를 수 있음) · 1화 길이·쉬는 시간·시작 시각은 사용자 가정 · 내 목록은 브라우저 localStorage에만 저장.
 
