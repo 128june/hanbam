@@ -6,7 +6,7 @@ AI가 "밤새 정주행할 한국 드라마 추천해 줘"에 답한 드라마 *
 - 질문·AI 6곳 답변 원문: <https://128june.github.io/hanbam/q/tv-kdramas-best-general/>
 - 데이터 원문: [GenRank.com — 밤새 정주행할 한국 드라마 추천해 줘](https://www.genrank.com/ko-kr/q/tv-kdramas-best-general)
 - 측정 주 **2026-12-27** (2026-12-06~2026-12-27 4주 집계) · 방법론 7.3 · 응답 수집 2026-12-27 01:20–01:22 KST
-- 60초 시연 영상: <https://youtu.be/VIDEO_ID_PLACEHOLDER>
+- 60초 시연 영상 (YouTube 공개): <https://youtu.be/ezadyV99Hro>
 - **출처: GenRank.com**
 
 ## 빠른 실행 방법 (Quick Start)
