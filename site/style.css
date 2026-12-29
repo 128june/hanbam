@@ -493,3 +493,97 @@ a.pill:hover { border-color: var(--amber); color: #fff; }
 @media (max-width: 820px) {
   .gr-link { min-height: 44px; padding: 0 8px; font-size: 12.5px; }
 }
+
+/* ---------- v2: 위키백과 실측 · 장르 칩 · 교차검증 ---------- */
+.src-badge {
+  display: inline-flex; align-items: center; min-height: 26px; padding: 2px 8px;
+  border-radius: 999px; font-size: 11.5px; font-weight: 800; white-space: nowrap; text-decoration: none;
+}
+.src-badge.wiki { background: #102a4a; color: #9fd0ff; border: 1px solid #2f5c94; }
+a.src-badge.wiki:hover { border-color: #9cc4ff; color: #fff; text-decoration: underline; }
+.src-badge.ai { background: #2a2440; color: #d9c8ff; border: 1px solid #57488a; }
+.src-badge.none { background: #1a2445; color: #c5d0ec; border: 1px solid var(--line); }
+.card .src-badge { font-size: 11px; }
+@media (max-width: 820px) { a.src-badge { min-height: 44px; } }
+
+.genre-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 2px; }
+.chip.genre-chip { min-height: 44px; }
+.chip.genre-chip[aria-pressed="true"], .chip.genre-chip.is-current { background: var(--amber); color: var(--ink); border-color: transparent; font-weight: 800; }
+.g-chip {
+  display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+  background: #152247; border: 1px solid #32477d; font-size: 11.5px; font-weight: 800; color: #dfe7fb; white-space: nowrap;
+}
+.g-chip.small { font-size: 11px; padding: 1px 7px; }
+.card-genres { display: flex; flex-wrap: wrap; gap: 4px; }
+
+.runtime-toggle {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; width: 100%;
+  margin-bottom: 6px; padding: 6px 12px; border-radius: 12px;
+  background: #0c1630; border: 1px solid var(--line); color: #dfe7fb; font-size: 13px; font-weight: 700; text-align: left;
+}
+.runtime-toggle[aria-pressed="true"] { background: #102a4a; border-color: #2f5c94; color: #cfe6ff; }
+.runtime-toggle[aria-pressed="true"] span { color: #9fd0ff; font-family: var(--mono); font-size: 12.5px; }
+.runtime-toggle:disabled { opacity: 0.62; cursor: not-allowed; }
+.seg.is-disabled { opacity: 0.48; }
+.seg input:disabled + span { cursor: not-allowed; }
+
+/* 장르별 실측 밤샘률 표 (KPI 상자 격자 없이 텍스트 표) */
+.genre-table { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.genre-row {
+  display: grid; grid-template-columns: auto 1fr; grid-template-areas: "chip rate" "name name" "bar bar" "link link";
+  gap: 4px 10px; align-items: center; padding: 10px 12px; border-radius: 12px;
+  background: #0d1730; border: 1px solid var(--line-soft);
+}
+.genre-row .g-chip { grid-area: chip; }
+.genre-row .g-name { grid-area: name; font-size: 13.5px; font-weight: 700; color: #e8edfc; min-width: 0; }
+.genre-row .g-name em { display: block; font-style: normal; font-weight: 400; font-size: 11.5px; color: var(--muted); }
+.genre-row .g-bar { grid-area: bar; height: 6px; border-radius: 999px; background: #18274c; overflow: hidden; }
+.genre-row .g-bar span { display: block; height: 100%; background: var(--mint); border-radius: 999px; }
+.genre-row .g-rate { grid-area: rate; font-size: 12.5px; color: var(--muted); white-space: nowrap; text-align: right; }
+.genre-row .g-rate strong { color: #a8f5d3; }
+.genre-row .g-link { grid-area: link; justify-self: start; min-height: 44px; display: inline-flex; align-items: center; font-size: 12px; font-weight: 700; color: var(--amber-soft); text-decoration: none; }
+@media (min-width: 821px) {
+  .genre-row { grid-template-columns: auto 1.4fr 1.2fr auto auto; grid-template-areas: "chip name bar rate link"; gap: 10px; }
+  .genre-row .g-name em { display: inline; margin-left: 4px; }
+  .genre-row .g-link { min-height: 30px; justify-self: end; }
+}
+
+/* AI vs 위키백과 교차검증 */
+.mismatch-list { display: grid; gap: 10px; margin-top: 12px; }
+.mismatch { padding: 12px 13px; border-radius: 12px; background: #0d1730; border: 1px solid #6a3e4a; }
+.mismatch h3 { margin: 0 0 8px; font-size: 17px; }
+.mismatch h3 a { color: var(--text); text-decoration: none; }
+.mismatch h3 a:hover { color: var(--amber-soft); text-decoration: underline; }
+.mm-cols { display: grid; gap: 8px; }
+@media (min-width: 700px) { .mm-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.mm-side { padding: 10px 12px; border-radius: 10px; background: #0a1228; border: 1px solid var(--line-soft); min-width: 0; }
+.mm-side.mm-ai { border-color: #6a3e4a; }
+.mm-side.mm-wiki { border-color: #2f5c94; }
+.mm-label { display: inline-block; font-size: 11.5px; font-weight: 800; letter-spacing: 0.04em; color: var(--amber-soft); }
+.mm-num { margin: 2px 0 4px; font-size: 14px; color: var(--muted); }
+.mm-num strong { font-family: var(--serif); font-size: 24px; color: #fff; }
+.mm-raw { margin: 2px 0 4px; font-size: 12.5px; color: #dfe7fb; overflow-wrap: anywhere; }
+.mm-link { font-size: 12.5px; font-weight: 700; color: var(--amber-soft); }
+.season-notes { margin: 10px 0 0; padding-left: 18px; font-size: 13px; color: var(--muted); }
+.season-notes strong { color: #e8edfc; }
+.match-details { margin-top: 10px; }
+.match-details summary { min-height: 44px; display: inline-flex; align-items: center; cursor: pointer; font-size: 13px; font-weight: 700; color: var(--amber-soft); }
+.pill.pin { background: #102a4a; border-color: #2f5c94; }
+
+/* 드라마 상세 — 위키백과 실측 */
+.wiki-dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 6px 0 0; }
+.wiki-dl dt { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.wiki-dl dd { margin: 0; font-size: 12.5px; color: #e8edfc; overflow-wrap: anywhere; }
+.wiki-dl dd strong { color: #fff; }
+.avw { margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; font-size: 12.5px; font-weight: 700; }
+.avw-match { background: #0f3a2c; color: #a8f5d3; border: 1px solid #2b7a5e; }
+.avw-mismatch { background: #3a1d26; color: #ffc1b6; border: 1px solid #7a3c48; }
+.avw-season { background: #2a2440; color: #d9c8ff; border: 1px solid #57488a; }
+.rej-list { margin: 4px 0 0; padding-left: 16px; font-size: 12px; color: var(--muted); }
+.infobox-raw { margin-top: 8px; }
+.infobox-raw summary { min-height: 44px; display: inline-flex; align-items: center; cursor: pointer; font-size: 12.5px; font-weight: 700; color: var(--amber-soft); }
+.infobox-raw pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 4px 0 0; padding: 10px; border-radius: 10px; background: #080e20; border: 1px solid var(--line-soft); font: 11.5px/1.5 var(--mono); color: #cfd9f3; max-height: 280px; overflow: auto; }
+.q-pills .pill { white-space: normal; min-height: 30px; }
+.pill-reason { font-weight: 400; font-size: 11px; color: var(--muted); }
+.other-q { margin-top: 8px; }
+.other-q .chip { text-decoration: none; }

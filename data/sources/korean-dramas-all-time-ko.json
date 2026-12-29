@@ -1,0 +1,2611 @@
+{
+ "question": {
+  "id": "118a8f61-64c4-4b54-a771-69768b633865",
+  "slug": "korean-dramas-all-time-ko",
+  "text": "역대 최고의 한국 드라마는?",
+  "status": "active",
+  "replaced_by": null,
+  "region_id": null,
+  "intent": null,
+  "topic": null,
+  "categories": [
+   "content-tv-kdramas"
+  ]
+ },
+ "week_start": "2026-12-27",
+ "methodology_version": "7.3",
+ "models": [
+  {
+   "model_id": "anthropic/claude-haiku-5.5",
+   "name": "Claude Haiku 5.5",
+   "provider": "Anthropic",
+   "weight": 0.19,
+   "web_search": true,
+   "collection": "api"
+  },
+  {
+   "model_id": "google/gemini-3.5-flash-lite",
+   "name": "Gemini 3.5 Flash-Lite",
+   "provider": "Google",
+   "weight": 0.16,
+   "web_search": true,
+   "collection": "api"
+  },
+  {
+   "model_id": "openai/gpt-6-luna",
+   "name": "GPT-6 Luna",
+   "provider": "OpenAI",
+   "weight": 0.25,
+   "web_search": true,
+   "collection": "api"
+  },
+  {
+   "model_id": "serpapi/google-ai-overview",
+   "name": "Google AI Overviews",
+   "provider": "Google",
+   "weight": 0.09,
+   "web_search": true,
+   "collection": "api"
+  },
+  {
+   "model_id": "serpapi/naver-ai-mode",
+   "name": "Naver AI Tab",
+   "provider": "Naver",
+   "weight": 0.08,
+   "web_search": true,
+   "collection": "api"
+  },
+  {
+   "model_id": "serpapi/naver-ai-overview",
+   "name": "Naver AI Briefing",
+   "provider": "Naver",
+   "weight": 0.23,
+   "web_search": true,
+   "collection": "api"
+  }
+ ],
+ "responses": [
+  {
+   "model_id": "anthropic/claude-haiku-5.5",
+   "measured_at": "2026-12-26T15:15:04.357+00:00",
+   "week_start": "2026-12-27",
+   "route": "direct",
+   "search_location": null,
+   "response_text": "\"최고\"의 기준이 시청률인지, 작품성인지, 사회적 영향인지에 따라 답이 달라집니다. 시청률 기준으로 보면 다음과 같습니다.\n\n**시청률 기준 상위권 (닐슨코리아 집계 최고 시청률)**\n- **첫사랑** (KBS2, 1997): 65.8%로 지상파 역대 1위입니다. KBS2 주말극 첫사랑으로, 최고 65.8%를 기록했습니다.\n- **모래시계** (SBS, 1995): 64.5%\n- **허준** (MBC, 2000): 63.7%\n- **태조 왕건** (KBS, 2001): 60.2%\n- **여명의 눈동자** (MBC, 1992): 58.4%\n- **대장금** (MBC, 2004): 57.8%\n- **파리의 연인** (SBS, 2004): 57.6%\n\n케이블과 종편 드라마 중에서는 **부부의 세계**(JTBC, 2020)가 28.37%로 가장 높습니다. 다만 1990년대 지상파 드라마와 케이블 드라마는 시청 환경이 달라서 단순 비교는 어렵습니다.\n\n**작품성과 화제성을 고려한 추천 (제 의견)**\n- **모래시계**: 1990년대 한국 사회에 큰 영향을 준 작품입니다.\n- **대장금**: 해외에서도 크게 흥행한 사극으로, 한국 드라마의 세계화를 이끈 대표작입니다.\n- **도깨비** (tvN, 2016): 판타지 로맨스의 완성도가 높고 OST도 많이 사랑받았습니다.\n- **미스터 션샤인** (tvN, 2018): 연출과 영상미 면에서 평가가 좋았습니다.\n- **이상한 변호사 우영우** (ENA, 2022): 장애인 인식 등 사회적 메시지와 화제성을 함께 얻었습니다.\n- **응답하라 1988** (tvN, 2015): 시청률은 케이블 기준 높았고, 가족과 공동체를 그린 이야기로 호평받았습니다.\n\n개인적으로는 **모래시계**와 **대장금**을 가장 먼저 꼽고 싶습니다. 두 작품 모두 시청률, 사회적 영향, 작품성을 고루 갖췄기 때문입니다. 최근작 중에서는 **재벌집 막내아들**이나 **눈물의 여왕**처럼 화제성이 컸던 작품도 있습니다.\n\n어떤 장르를 좋아하시는지 알려주시면 그에 맞춰 더 구체적으로 추천해 드릴 수 있습니다.",
+   "entities": [
+    {
+     "id": "99c03a08-edcd-430f-9bbc-82565c0ecf2e",
+     "slug": "첫사랑",
+     "name": "첫사랑",
+     "rank": 1,
+     "role": "answer"
+    },
+    {
+     "id": "5aa2d946-1732-4560-b326-de819c62a0ae",
+     "slug": "모래시계",
+     "name": "모래시계",
+     "rank": 2,
+     "role": "answer"
+    },
+    {
+     "id": "effe6a5a-9359-474e-b870-eb8909c3fc95",
+     "slug": "허준",
+     "name": "허준",
+     "rank": 3,
+     "role": "answer"
+    },
+    {
+     "id": "1cef09eb-e831-451c-bb43-b5f2b0f01eb7",
+     "slug": "태조-왕건",
+     "name": "태조 왕건",
+     "rank": 4,
+     "role": "answer"
+    },
+    {
+     "id": "1af1b38f-4cf2-4f54-b4b3-a21d5f90d47e",
+     "slug": "여명의-눈동자",
+     "name": "여명의 눈동자",
+     "rank": 5,
+     "role": "answer"
+    },
+    {
+     "id": "ff756c37-f50b-4b8a-b4e5-480818f3d60a",
+     "slug": "대장금",
+     "name": "대장금",
+     "rank": 6,
+     "role": "answer"
+    },
+    {
+     "id": "3c69c968-0fac-44ad-83dc-d9a4fbab9926",
+     "slug": "파리의-연인",
+     "name": "파리의 연인",
+     "rank": 7,
+     "role": "answer"
+    },
+    {
+     "id": "4b2a05fb-3ec3-49eb-bcb1-87bd3a50b7e9",
+     "slug": "the-world-of-the-married",
+     "name": "The World of the Married",
+     "rank": 8,
+     "role": "answer"
+    },
+    {
+     "id": "cd127e3f-6341-45c1-95c0-d3835523655a",
+     "slug": "도깨비",
+     "name": "도깨비",
+     "rank": 9,
+     "role": "answer"
+    },
+    {
+     "id": "a99309a0-c2df-4502-82c6-785834ca68d7",
+     "slug": "미스터-션샤인",
+     "name": "미스터 션샤인",
+     "rank": 10,
+     "role": "answer"
+    },
+    {
+     "id": "48ea4b08-0300-4af9-ae38-f176b4515b84",
+     "slug": "이상한-변호사-우영우",
+     "name": "이상한 변호사 우영우",
+     "rank": 11,
+     "role": "answer"
+    },
+    {
+     "id": "d62c3ac8-2e42-4943-b319-f6716e9738de",
+     "slug": "응답하라-1988",
+     "name": "응답하라 1988",
+     "rank": 12,
+     "role": "answer"
+    },
+    {
+     "id": "c88384a8-dec5-4511-ada7-f5844e5430e7",
+     "slug": "재벌집-막내아들",
+     "name": "재벌집 막내아들",
+     "rank": 13,
+     "role": "answer"
+    },
+    {
+     "id": "ca54128d-636c-4a02-8341-687e3cfa1732",
+     "slug": "queen-of-tears-2",
+     "name": "Queen of Tears",
+     "rank": 14,
+     "role": "answer"
+    }
+   ],
+   "citations": [
+    {
+     "url": "https://www.sano.co.kr/2026-%EB%93%9C%EB%9D%BC%EB%A7%88-%EC%8B%9C%EC%B2%AD%EB%A5%A0-%EC%88%9C%EC%9C%84-%EC%97%AD%EB%8C%80-%EC%B5%9C%EA%B3%A0%EB%B6%80%ED%84%B0-%EC%B5%9C%EA%B7%BC-%ED%9D%A5%ED%96%89%EC%9E%91%EA%B9%8C%EC%A7%80",
+     "domain": "sano.co.kr",
+     "title": "2026 드라마 시청률 순위 역대 최고부터 최근 흥행작까지 한눈에 총정리",
+     "type": "other"
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "model_id": "google/gemini-3.5-flash-lite",
+   "measured_at": "2026-12-26T15:15:01.916+00:00",
+   "week_start": "2026-12-27",
+   "route": "openrouter",
+   "search_location": null,
+   "response_text": "‘역대 최고의 한국 드라마’는 시청률, 대중성, 작품성, 그리고 글로벌 파급력 등 평가 기준에 따라 의견이 매우 다양합니다. 국내외 평론가들과 시청자들 사이에서 **‘역대 최고’ 혹은 ‘인생 드라마’로 가장 자주 꼽히는 대표적인 명작들**을 장르별로 소개해 드립니다.\n\n---\n\n### 1. 웰메이드 감동·인생 드라마\n* **나의 아저씨 (2018, tvN)**\n  * **특징:** 삶의 무게를 견디는 이들의 상처와 치유를 섬세하게 그려낸 작품. 탄탄한 대사와 깊이 있는 연출로 국내외 수많은 팬들에게 '인생 드라마'로 꼽히며, 글로벌 평점 사이트(IMDb 등)에서도 한국 드라마 중 최상위권의 평점을 기록하고 있습니다.\n* **응답하라 1988 (2015, tvN)**\n  * **특징:** 1988년 서울 쌍문동을 배경으로 골목길 이웃들과 가족의 따뜻한 정을 그려낸 명작. 시대를 관통하는 향수와 공감대로 방영 당시 폭발적인 신드롬을 일으켰습니다.\n\n### 2. 장르물 및 추적극의 역사\n* **비밀의 숲 (시즌 1, 2017, tvN)**\n  * **특징:** 감정을 느끼지 못하는 검사(조승우)와 정의로운 형사(배두나)가 검경 은폐된 사건의 진실을 파헤치는 추적극. 치밀한 대본, 허를 찌르는 전개, 배우들의 명연기가 어우러져 한국 장르물의 수준을 한 단계 끌어올렸다는 평을 받습니다.\n* **시그널 (2016, tvN)**\n  * **특징:** 과거로부터 걸려온 간절한 무전으로 현재와 과거의 형사가 함께 미제 사건을 해결하는 판타지 수사극. 긴장감 넘치는 연출과 몰입도 높은 스토리로 공감과 스릴을 모두 잡았습니다.\n\n### 3. 글로벌 신드롬을 일으킨 작품\n* **오징어 게임 (2021, Netflix)**\n  * **특징:** 456억 원의 상금이 걸린 의문의 서바이벌에 참가한 사람들이 최후의 승자가 되기 위해 목숨을 건 게임에 도전하는 이야기를 그린 작품. 넷플릭스 역대 최다 시청 기록을 갈아치우며 전 세계에 K-콘텐츠의 매운맛을 각인시킨 역사적인 작품입니다.\n\n### 4. 대중성과 화제성을 모두 잡은 판타지·로맨스\n* **쓸쓸하고 찬란하神 - 도깨비 (2016, tvN)**\n  * **특징:** 불멸의 삶을 끝내기 위해 인간 신부가 필요한 도깨비와 기억을 잃은 저승사자의 기묘한 동거를 그린 판타지 로맨스. 김은숙 작가의 감각적인 대사와 아름다운 영상미로 엄청난 신드롬을 낳았습니다.\n\n### 5. 시대의 기록 (최고 시청률 명작)\n* **모래시계 (1995, SBS)**\n  * **특징:** 한국 현대사의 격동기 속에서 다져진 세 주인공의 엇갈린 운명을 그린 시대극. 방영 당시 \"귀가시계\"라 불릴 정도로 전국적으로 엄청난 사회적 파장을 일으켰으며, 한국 드라마 역사상 가장 상징적인 작품 중 하나입니다.\n\n---\n\n**요약하자면:**\n* 깊은 울림과 **작품성**을 원하신다면 **《나의 아저씨》**\n* 탄탄한 **스토리와 긴장감**을 원하신다면 **《비밀의 숲》** 또는 **《시그널》**\n* 전 세계를 뒤흔든 **글로벌 히트작**을 원하신다면 **《오징어 게임》**을 추천합니다. 시청자 개인의 취향에 따라 최고의 명작은 달라질 수 있습니다.",
+   "entities": [
+    {
+     "id": "6fe7b529-dc2b-449f-9cf0-e905b3549a90",
+     "slug": "나의-아저씨",
+     "name": "나의 아저씨",
+     "rank": 1,
+     "role": "answer"
+    },
+    {
+     "id": "d62c3ac8-2e42-4943-b319-f6716e9738de",
+     "slug": "응답하라-1988",
+     "name": "응답하라 1988",
+     "rank": 2,
+     "role": "answer"
+    },
+    {
+     "id": "419ae573-fd7b-4712-9583-359ebb501d4d",
+     "slug": "비밀의-숲",
+     "name": "비밀의 숲",
+     "rank": 3,
+     "role": "answer"
+    },
+    {
+     "id": "21bc696d-200d-4394-97c7-a994e297e688",
+     "slug": "시그널",
+     "name": "시그널",
+     "rank": 4,
+     "role": "answer"
+    },
+    {
+     "id": "77996c2c-f6ab-4281-837f-679d937bcaa7",
+     "slug": "오징어-게임",
+     "name": "오징어 게임",
+     "rank": 5,
+     "role": "answer"
+    },
+    {
+     "id": "cd127e3f-6341-45c1-95c0-d3835523655a",
+     "slug": "도깨비",
+     "name": "도깨비",
+     "rank": 6,
+     "role": "answer"
+    },
+    {
+     "id": "5aa2d946-1732-4560-b326-de819c62a0ae",
+     "slug": "모래시계",
+     "name": "모래시계",
+     "rank": 7,
+     "role": "answer"
+    }
+   ],
+   "citations": [
+    {
+     "url": "https://www.82cook.com/entiz/read.php?bn=15&num=3642242",
+     "domain": "82cook.com",
+     "title": "82cook.com",
+     "type": "community"
+    },
+    {
+     "url": "https://kinolights.com/collection/6923",
+     "domain": "kinolights.com",
+     "title": "kinolights.com",
+     "type": "directory"
+    },
+    {
+     "url": "https://www.higherlowerkorea.com/games/kdrama-peak-ratings/ranking",
+     "domain": "higherlowerkorea.com",
+     "title": "higherlowerkorea.com",
+     "type": "other"
+    },
+    {
+     "url": "https://www.youtube.com/watch?v=fxTaaR5e43A",
+     "domain": "youtube.com",
+     "title": "youtube.com",
+     "type": "social"
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "model_id": "openai/gpt-6-luna",
+   "measured_at": "2026-12-26T15:15:03.29+00:00",
+   "week_start": "2026-12-27",
+   "route": "direct",
+   "search_location": null,
+   "response_text": "하나만 꼽으라면 **〈모래시계〉(1995)**요. 한국 사회의 격동기를 강렬하게 그려냈고, 2009년 드라마 PD·작가 20명이 뽑은 ‘1980년대 이후 최고의 한국 드라마’에서도 1위였어요. ([chosun.com](https://www.chosun.com/site/data/html_dir/2009/02/10/2009021001718.html?utm_source=openai))\n\n다만 **대중적 사랑과 한류 영향력**까지 기준에 넣으면 〈대장금〉도 강력한 후보예요. 결국 “역사적 대표작”은 〈모래시계〉, “세대를 넘어 사랑받은 작품”은 〈응답하라 1988〉처럼 기준마다 답이 달라질 수 있죠. ([weekly.donga.com](https://weekly.donga.com/coverstory/article/all/11/88836/1?utm_source=openai))",
+   "entities": [
+    {
+     "id": "5aa2d946-1732-4560-b326-de819c62a0ae",
+     "slug": "모래시계",
+     "name": "모래시계",
+     "rank": 1,
+     "role": "answer"
+    },
+    {
+     "id": "ff756c37-f50b-4b8a-b4e5-480818f3d60a",
+     "slug": "대장금",
+     "name": "대장금",
+     "rank": 2,
+     "role": "answer"
+    },
+    {
+     "id": "d62c3ac8-2e42-4943-b319-f6716e9738de",
+     "slug": "응답하라-1988",
+     "name": "응답하라 1988",
+     "rank": 3,
+     "role": "answer"
+    }
+   ],
+   "citations": [
+    {
+     "url": "https://www.chosun.com/site/data/html_dir/2009/02/10/2009021001718.html",
+     "domain": "chosun.com",
+     "title": "이 시대 최고의 드라마는? '모래시계' 압도적 1위",
+     "type": "media"
+    },
+    {
+     "url": "https://weekly.donga.com/coverstory/article/all/11/88836/1",
+     "domain": "weekly.donga.com",
+     "title": "‘모래시계’‘겨울연가’ 코끝 찡했었네!｜주간동아",
+     "type": "media"
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "model_id": "serpapi/google-ai-overview",
+   "measured_at": "2026-12-26T15:15:42.006+00:00",
+   "week_start": "2026-12-27",
+   "route": "direct",
+   "search_location": null,
+   "response_text": "역대 최고의 한국 드라마는 '시청률', '작품성·화제성', '글로벌 파급력' 중 어디에 기준을 두느냐에 따라 달라지며, 지상파 최고 시청률 기준으로는 첫사랑 (최고 65.8%), 작품성과 입소문 기준으로는 나의 아저씨나 모래시계 등이 자주 꼽힙니다.\n\n## 기준별로 꼽히는 대표작\n\n- 국민적 시청률(지상파 기준): 첫사랑(65.8%), 사랑이 뭐길래(64.9%), 허준(64.8%), 모래시계(64.5%), 대장금(57.8%·전 세계적 한류 확산) 등이 역대급 기록을 남겼습니다.\n\n- 작품성·마니아 호평: 나의 아저씨, 시그널, 비밀의 숲, 응답하라 1988, 슬기로운 감빵생활처럼 서사와 연기 합으로 회자되는 작품들입니다.\n\n- 글로벌 흥행·OTT 화제성: 오징어 게임, 눈물의 여왕, 더 글로리, 사랑의 불시착 등은 방영 채널의 한계를 넘어선 파급력을 보여줬습니다.\n\n더 자세한 기록과 순위 비교는 한국 드라마/각종 기록ㆍ순위 - 나무위키에서 확인할 수 있습니다.\n\n원하시는 선호 장르(사극, 스릴러, 휴먼, 로맨스 등)나 시청 플랫폼을 알려주시면 취향에 맞는 정주행 리스트를 추려드릴게요.",
+   "entities": [
+    {
+     "id": "99c03a08-edcd-430f-9bbc-82565c0ecf2e",
+     "slug": "첫사랑",
+     "name": "첫사랑",
+     "rank": 1,
+     "role": "answer"
+    },
+    {
+     "id": "8d8ca5d6-32a5-4c50-b78e-11ccc8ec97c6",
+     "slug": "사랑이-뭐길래",
+     "name": "사랑이 뭐길래",
+     "rank": 2,
+     "role": "answer"
+    },
+    {
+     "id": "effe6a5a-9359-474e-b870-eb8909c3fc95",
+     "slug": "허준",
+     "name": "허준",
+     "rank": 3,
+     "role": "answer"
+    },
+    {
+     "id": "5aa2d946-1732-4560-b326-de819c62a0ae",
+     "slug": "모래시계",
+     "name": "모래시계",
+     "rank": 4,
+     "role": "answer"
+    },
+    {
+     "id": "ff756c37-f50b-4b8a-b4e5-480818f3d60a",
+     "slug": "대장금",
+     "name": "대장금",
+     "rank": 5,
+     "role": "answer"
+    },
+    {
+     "id": "6fe7b529-dc2b-449f-9cf0-e905b3549a90",
+     "slug": "나의-아저씨",
+     "name": "나의 아저씨",
+     "rank": 6,
+     "role": "answer"
+    },
+    {
+     "id": "21bc696d-200d-4394-97c7-a994e297e688",
+     "slug": "시그널",
+     "name": "시그널",
+     "rank": 7,
+     "role": "answer"
+    },
+    {
+     "id": "419ae573-fd7b-4712-9583-359ebb501d4d",
+     "slug": "비밀의-숲",
+     "name": "비밀의 숲",
+     "rank": 8,
+     "role": "answer"
+    },
+    {
+     "id": "d62c3ac8-2e42-4943-b319-f6716e9738de",
+     "slug": "응답하라-1988",
+     "name": "응답하라 1988",
+     "rank": 9,
+     "role": "answer"
+    },
+    {
+     "id": "e9c3cb56-f8d9-4599-a7af-803f3fdd6cda",
+     "slug": "슬기로운-감빵생활",
+     "name": "슬기로운 감빵생활",
+     "rank": 10,
+     "role": "answer"
+    },
+    {
+     "id": "77996c2c-f6ab-4281-837f-679d937bcaa7",
+     "slug": "오징어-게임",
+     "name": "오징어 게임",
+     "rank": 11,
+     "role": "answer"
+    },
+    {
+     "id": "ca54128d-636c-4a02-8341-687e3cfa1732",
+     "slug": "queen-of-tears-2",
+     "name": "Queen of Tears",
+     "rank": 12,
+     "role": "answer"
+    },
+    {
+     "id": "c579e0e5-3eed-4c16-a2a2-e7b18696f9cd",
+     "slug": "더-글로리",
+     "name": "더 글로리",
+     "rank": 13,
+     "role": "answer"
+    },
+    {
+     "id": "2c707c56-dc67-4369-a871-75b78f87db9f",
+     "slug": "사랑의-불시착",
+     "name": "사랑의 불시착",
+     "rank": 14,
+     "role": "answer"
+    }
+   ],
+   "citations": [
+    {
+     "url": "https://m.blog.naver.com/limsang92/220368550947",
+     "domain": "m.blog.naver.com",
+     "title": "2020년 최고의 역대 한국 드라마 추천 순위 158 (2020-12-25 업데이트)",
+     "type": "portal"
+    },
+    {
+     "url": "https://namu.wiki/w/%ED%95%9C%EA%B5%AD%20%EB%93%9C%EB%9D%BC%EB%A7%88/%EA%B0%81%EC%A2%85%20%EA%B8%B0%EB%A1%9D%E3%86%8D%EC%88%9C%EC%9C%84",
+     "domain": "namu.wiki",
+     "title": "한국 드라마/각종 기록ㆍ순위",
+     "type": "reference"
+    },
+    {
+     "url": "https://www.reddit.com/r/dramasect/comments/1t02u4z/drop_your_top_10_korean_dramas_of_all_time/?tl=ko",
+     "domain": "reddit.com",
+     "title": "역대 최고의 한국 드라마 톱 10을 알려줘 : r/dramasect",
+     "type": "community"
+    },
+    {
+     "url": "https://think.wrstory.com/drama-ratings/",
+     "domain": "think.wrstory.com",
+     "title": "한국 드라마 시청률 연대기 1992–2026 — 한 해, 그 드라마 - 멘탈모델 트레이너",
+     "type": "other"
+    },
+    {
+     "url": "http://kdfo.org/%EC%98%AC%EB%8C%93%EB%93%9C%EB%9D%BC%EB%A7%88/%EB%B2%A0%EC%8A%A4%ED%8A%B8-%EC%8B%9C%EC%B2%AD%EB%A5%A0/",
+     "domain": "kdfo.org",
+     "title": "베스트 시청률",
+     "type": "other"
+    },
+    {
+     "url": "https://www.ytn.co.kr/_ln/0106_202005140630012916",
+     "domain": "ytn.co.kr",
+     "title": "타임지 선정 '넷플릭스 최고의 한국 드라마' 10편은?",
+     "type": "media"
+    },
+    {
+     "url": "https://inoks.tistory.com/802",
+     "domain": "inoks.tistory.com",
+     "title": "넷플릭스 한국 드라마 역대 순위 top60 (오리지널, 병행 포함)",
+     "type": "portal"
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "model_id": "serpapi/naver-ai-mode",
+   "measured_at": "2026-12-26T15:15:15.926+00:00",
+   "week_start": "2026-12-27",
+   "route": "direct",
+   "search_location": null,
+   "response_text": "역대 최고의 한국 드라마는 **기준에 따라 달라요.** 시청률 기준으로는 **‘첫사랑’**이 1위이고, 시대극을 좋아한다면 **‘모래시계’**, 성장 서사를 좋아한다면 **‘허준’**을 추천합니다. [1, 2]\n\n### 시청률 기준 역대 한국 드라마 TOP 10\n\n| 순위 | 드라마 | 방송사 | 최고 시청률 |\n|---|---|---|---:|\n| 1 | 첫사랑 | KBS2 | 65.8% |\n| 2 | 사랑이 뭐길래 | MBC | 64.9% |\n| 3 | 모래시계 | SBS | 64.5% |\n| 4 | 허준 | MBC | 63.7% |\n| 5 | 젊은이의 양지 | KBS2 | 62.7% |\n| 6 | 그대 그리고 나 | MBC | 62.4% |\n| 7 | 아들과 딸 | MBC | 61.1% |\n| 8 | 태조 왕건 | KBS1 | 60.2% |\n| 9 | 여명의 눈동자 | MBC | 58.4% |\n| 10 | 대장금 | MBC | 57.8% |\n\n [3, 4]\n\n이 순위는 **1990년 이후 채널별·요일별 최고 시청률**을 기준으로 한 목록입니다. 같은 작품이라도 집계 기준에 따라 순위가 달라질 수 있어요. [3]\n\n### 문화적 영향력과 평점이 높은 현대 명작\n\n#### 오징어 게임\n\n**시즌 1**은 생존 게임을 통해 인간성을 시험하는 이야기로, 넷플릭스에서 전 세계적인 화제를 모았습니다. **시즌 3**는 2025년 6월 27일 전편이 공개됐고, 공개 첫 주에 전 세계 3억 7천만 시간 이상 시청됐습니다. [5]\n\n#### 눈물의 여왕\n\n최종회 시청률은 **24.9%**로, 당시 tvN 드라마 역대 최고 기록을 세웠습니다. 일본 콘텐츠 리뷰 사이트 필마크스에서는 **5점 만점에 4.3점**을 기록했어요. [6, 7]\n\n#### 응답하라 1988\n\n쌍문동 골목에서 살아가는 가족과 이웃, 친구들의 이야기를 담아 **전 세대가 공감할 수 있는 작품**으로 꼽혀요. 최종회는 유료가구 기준 19.6%를 기록해 당시 케이블TV 역대 최고 시청률을 세웠습니다. [8]\n\n드라마를 고르실 때는 선호하는 장르나 시청 기준을 정하면 더 만족스러운 작품을 찾을 수 있어요.\n어떤 장르의 드라마를 찾으시나요?\n\n[1] [“요즘엔 꿈도 못꾼다...\" 시청률 65.8%? 역대 한국드라마 best5](https://blog.naver.com/redworldcup/224490033950)\n[2] [역대 한국드라마 시청률 순위 TOP 10 총정리! 역대 한국 드라마 인기 순위·명작·추천까지 한눈에](https://blog.naver.com/ssokpickfamily/224526448361)\n[3] [한국 드라마/각종 기록ㆍ순위](https://namu.wiki/w/%ED%95%9C%EA%B5%AD%20%EB%93%9C%EB%9D%BC%EB%A7%88/%EA%B0%81%EC%A2%85%20%EA%B8%B0%EB%A1%9D%E3%86%8D%EC%88%9C%EC%9C%84)\n[4] [K드라마 역대 시청률 TOP10, 1위는 무려 65.8%? 다시는 못 깰 레전드 드라마](https://blog.naver.com/ddugi97/224498815441)\n[5] [차라리 영화였으면 좋았을걸 \" 오징어게임3\"](https://blog.naver.com/shinjimin719/224499654874)\n[6] [눈물의 여왕 - 나무위키](https://namu.wiki/w/%EB%88%88%EB%AC%BC%EC%9D%98%20%EC%97%AC%EC%99%95)\n[7] [한류의 여왕 된 <눈물의 여왕>, 일본서 ‘5차 한류’ 견인 중](https://cjnews.cj.net/%ED%95%9C%EB%A5%98%EC%9D%98-%EC%97%AC%EC%99%95-%EB%90%9C-%EB%88%88%EB%AC%BC%EC%9D%98-%EC%97%AC%EC%99%95-%EC%9D%BC%EB%B3%B8%EC%84%9C-5%EC%B0%A8-%ED%95%9C%EB%A5%98-%EA%B2%AC/)\n[8] [톱배우 2명 동시 출격… 첫방도 전에 난리 난 ‘초호화’ 캐스팅 한국 드라마](https://www.wikitree.co.kr/articles/1183969)\n\nAI 답변으로 정확하지 않은 정보가 포함될 수 있어요.",
+   "entities": [
+    {
+     "id": "99c03a08-edcd-430f-9bbc-82565c0ecf2e",
+     "slug": "첫사랑",
+     "name": "첫사랑",
+     "rank": 1,
+     "role": "answer"
+    },
+    {
+     "id": "8d8ca5d6-32a5-4c50-b78e-11ccc8ec97c6",
+     "slug": "사랑이-뭐길래",
+     "name": "사랑이 뭐길래",
+     "rank": 2,
+     "role": "answer"
+    },
+    {
+     "id": "5aa2d946-1732-4560-b326-de819c62a0ae",
+     "slug": "모래시계",
+     "name": "모래시계",
+     "rank": 3,
+     "role": "answer"
+    },
+    {
+     "id": "effe6a5a-9359-474e-b870-eb8909c3fc95",
+     "slug": "허준",
+     "name": "허준",
+     "rank": 4,
+     "role": "answer"
+    },
+    {
+     "id": "40e6d92b-8c26-42f8-9b57-3646db17f930",
+     "slug": "젊은이의-양지",
+     "name": "젊은이의 양지",
+     "rank": 5,
+     "role": "answer"
+    },
+    {
+     "id": "1bcd661d-bd85-493a-a973-152ff3af15de",
+     "slug": "그대-그리고-나",
+     "name": "그대 그리고 나",
+     "rank": 6,
+     "role": "answer"
+    },
+    {
+     "id": "aaac04f8-264e-4dba-9c8c-d1b69487fee0",
+     "slug": "아들과-딸",
+     "name": "아들과 딸",
+     "rank": 7,
+     "role": "answer"
+    },
+    {
+     "id": "1cef09eb-e831-451c-bb43-b5f2b0f01eb7",
+     "slug": "태조-왕건",
+     "name": "태조 왕건",
+     "rank": 8,
+     "role": "answer"
+    },
+    {
+     "id": "1af1b38f-4cf2-4f54-b4b3-a21d5f90d47e",
+     "slug": "여명의-눈동자",
+     "name": "여명의 눈동자",
+     "rank": 9,
+     "role": "answer"
+    },
+    {
+     "id": "ff756c37-f50b-4b8a-b4e5-480818f3d60a",
+     "slug": "대장금",
+     "name": "대장금",
+     "rank": 10,
+     "role": "answer"
+    },
+    {
+     "id": "77996c2c-f6ab-4281-837f-679d937bcaa7",
+     "slug": "오징어-게임",
+     "name": "오징어 게임",
+     "rank": 11,
+     "role": "answer"
+    },
+    {
+     "id": "ca54128d-636c-4a02-8341-687e3cfa1732",
+     "slug": "queen-of-tears-2",
+     "name": "Queen of Tears",
+     "rank": 12,
+     "role": "answer"
+    },
+    {
+     "id": "d62c3ac8-2e42-4943-b319-f6716e9738de",
+     "slug": "응답하라-1988",
+     "name": "응답하라 1988",
+     "rank": 13,
+     "role": "answer"
+    }
+   ],
+   "citations": [
+    {
+     "url": "https://blog.naver.com/redworldcup/224490033950",
+     "domain": "blog.naver.com",
+     "title": "“요즘엔 꿈도 못꾼다...\" 시청률 65.8%? 역대 한국드라마 best5",
+     "type": "portal"
+    },
+    {
+     "url": "https://blog.naver.com/ssokpickfamily/224526448361",
+     "domain": "blog.naver.com",
+     "title": "역대 한국드라마 시청률 순위 TOP 10 총정리! 역대 한국 드라마 인기 순위·명작·추천까지 한눈에",
+     "type": "portal"
+    },
+    {
+     "url": "https://namu.wiki/w/%ED%95%9C%EA%B5%AD%20%EB%93%9C%EB%9D%BC%EB%A7%88/%EA%B0%81%EC%A2%85%20%EA%B8%B0%EB%A1%9D%E3%86%8D%EC%88%9C%EC%9C%84",
+     "domain": "namu.wiki",
+     "title": "한국 드라마/각종 기록ㆍ순위",
+     "type": "reference"
+    },
+    {
+     "url": "https://blog.naver.com/ddugi97/224498815441",
+     "domain": "blog.naver.com",
+     "title": "K드라마 역대 시청률 TOP10, 1위는 무려 65.8%? 다시는 못 깰 레전드 드라마",
+     "type": "portal"
+    },
+    {
+     "url": "https://blog.naver.com/shinjimin719/224499654874",
+     "domain": "blog.naver.com",
+     "title": "차라리 영화였으면 좋았을걸 \" 오징어게임3\"",
+     "type": "portal"
+    },
+    {
+     "url": "https://namu.wiki/w/%EB%88%88%EB%AC%BC%EC%9D%98%20%EC%97%AC%EC%99%95",
+     "domain": "namu.wiki",
+     "title": "눈물의 여왕 - 나무위키",
+     "type": "reference"
+    },
+    {
+     "url": "https://cjnews.cj.net/%ED%95%9C%EB%A5%98%EC%9D%98-%EC%97%AC%EC%99%95-%EB%90%9C-%EB%88%88%EB%AC%BC%EC%9D%98-%EC%97%AC%EC%99%95-%EC%9D%BC%EB%B3%B8%EC%84%9C-5%EC%B0%A8-%ED%95%9C%EB%A5%98-%EA%B2%AC/",
+     "domain": "cjnews.cj.net",
+     "title": "한류의 여왕 된 <눈물의 여왕>, 일본서 ‘5차 한류’ 견인 중",
+     "type": "other"
+    },
+    {
+     "url": "https://www.wikitree.co.kr/articles/1183969",
+     "domain": "wikitree.co.kr",
+     "title": "톱배우 2명 동시 출격… 첫방도 전에 난리 난 ‘초호화’ 캐스팅 한국 드라마",
+     "type": "other"
+    }
+   ],
+   "status": "ok"
+  },
+  {
+   "model_id": "serpapi/naver-ai-overview",
+   "measured_at": "2026-12-26T15:15:03.135+00:00",
+   "week_start": "2026-12-27",
+   "route": "direct",
+   "search_location": null,
+   "response_text": "역대 최고의 한국 드라마를 선정하는 기준에 따라 다양한 작품들이 언급되고 있으며, 시청률 기록을 기준으로 할 경우 1990년대 작품들이 최상위권을 차지하고 있습니다.\n\n### 역대 한국 드라마 시청률 TOP 5[1] [4]\n| 순위 | 드라마 제목 | 최고 시청률 | 방송 시기 |\n|---|---|---|---|\n| 1위 | 첫사랑 | 65.8% | 1996년 \\~ 1997년 |\n| 2위 | 사랑이 뭐길래 | 64.9% | 1991년 \\~ 1992년 |\n| 3위 | 모래시계 | 64.5% | 1995년 |\n| 4위 | 허준 | 63.7% | 1999년 \\~ 2000년 |\n| 5위 | 젊은이의 양지 | 62.7% | 1995년 |\n\n### 시청률 기록 관련 참고 사항\n*   역대 최고 시청률 기록은 KBS2의 '첫사랑'이 65.8%로 알려져 있습니다.[1] [4]\n*   최근 드라마의 시청률은 과거와 비교하기 어렵다는 의견이 있으며, 시청 환경의 변화가 주요 원인으로 언급됩니다.[4] [10]\n*   타임지 선정 2026년 최고의 한국 드라마는 제작비보다 이야기의 힘을 지킨 작품들을 기준으로 선정되었습니다.[3]",
+   "entities": [
+    {
+     "id": "99c03a08-edcd-430f-9bbc-82565c0ecf2e",
+     "slug": "첫사랑",
+     "name": "첫사랑",
+     "rank": 1,
+     "role": "answer"
+    },
+    {
+     "id": "8d8ca5d6-32a5-4c50-b78e-11ccc8ec97c6",
+     "slug": "사랑이-뭐길래",
+     "name": "사랑이 뭐길래",
+     "rank": 2,
+     "role": "answer"
+    },
+    {
+     "id": "5aa2d946-1732-4560-b326-de819c62a0ae",
+     "slug": "모래시계",
+     "name": "모래시계",
+     "rank": 3,
+     "role": "answer"
+    },
+    {
+     "id": "effe6a5a-9359-474e-b870-eb8909c3fc95",
+     "slug": "허준",
+     "name": "허준",
+     "rank": 4,
+     "role": "answer"
+    },
+    {
+     "id": "40e6d92b-8c26-42f8-9b57-3646db17f930",
+     "slug": "젊은이의-양지",
+     "name": "젊은이의 양지",
+     "rank": 5,
+     "role": "answer"
+    }
+   ],
+   "citations": [
+    {
+     "url": "https://blog.naver.com/redworldcup/224490033950",
+     "domain": "blog.naver.com",
+     "title": "“요즘엔 꿈도 못꾼다...\" 시청률 65.8%? 역대 한국드라마 best5",
+     "type": "portal"
+    },
+    {
+     "url": "https://blog.naver.com/looky1210/224529301140",
+     "domain": "blog.naver.com",
+     "title": "타임지 선정 2026 최고의 한국 드라마 10편, 1위부터 10위까지 한 번에 정리",
+     "type": "portal"
+    },
+    {
+     "url": "https://blog.naver.com/ddugi97/224498815441",
+     "domain": "blog.naver.com",
+     "title": "K드라마 역대 시청률 TOP10, 1위는 무려 65.8%? 다시는 못 깰 레전드 드라마",
+     "type": "portal"
+    },
+    {
+     "url": "https://blog.naver.com/shalomoo/224491859807",
+     "domain": "blog.naver.com",
+     "title": "60%를 넘겨도 1위가 아니었다.. 역대 드라마 최고 시청률 순위",
+     "type": "portal"
+    }
+   ],
+   "status": "ok"
+  }
+ ],
+ "cells_4w": {
+  "from_week": "2026-12-06",
+  "to_week": "2026-12-27",
+  "cells": [
+   {
+    "entity_id": "0e9f02e6-9bd8-4414-80ea-de8db5344065",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "10b026c0-d01d-422f-8b3d-494e7d721a88",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 1,
+    "mean_rank": 6,
+    "cited": null
+   },
+   {
+    "entity_id": "1af1b38f-4cf2-4f54-b4b3-a21d5f90d47e",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 2,
+    "mean_rank": 5,
+    "cited": null
+   },
+   {
+    "entity_id": "1bcd661d-bd85-493a-a973-152ff3af15de",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "1cef09eb-e831-451c-bb43-b5f2b0f01eb7",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 3,
+    "mean_rank": 4,
+    "cited": null
+   },
+   {
+    "entity_id": "21bc696d-200d-4394-97c7-a994e297e688",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 1,
+    "mean_rank": 9,
+    "cited": null
+   },
+   {
+    "entity_id": "2abb4675-d3c3-41be-aa56-47f5c361c87e",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 1,
+    "mean_rank": 10,
+    "cited": null
+   },
+   {
+    "entity_id": "2c707c56-dc67-4369-a871-75b78f87db9f",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 2,
+    "mean_rank": 10.5,
+    "cited": null
+   },
+   {
+    "entity_id": "3c69c968-0fac-44ad-83dc-d9a4fbab9926",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 1,
+    "mean_rank": 7,
+    "cited": null
+   },
+   {
+    "entity_id": "40e6d92b-8c26-42f8-9b57-3646db17f930",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "419ae573-fd7b-4712-9583-359ebb501d4d",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "48ea4b08-0300-4af9-ae38-f176b4515b84",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 2,
+    "mean_rank": 11,
+    "cited": null
+   },
+   {
+    "entity_id": "4b2a05fb-3ec3-49eb-bcb1-87bd3a50b7e9",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 1,
+    "mean_rank": 8,
+    "cited": null
+   },
+   {
+    "entity_id": "5aa2d946-1732-4560-b326-de819c62a0ae",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 4,
+    "mean_rank": 2,
+    "cited": null
+   },
+   {
+    "entity_id": "661490ad-89b2-4371-a3e6-2ce9c7adce7f",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "6fe7b529-dc2b-449f-9cf0-e905b3549a90",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 3,
+    "mean_rank": 9.67,
+    "cited": null
+   },
+   {
+    "entity_id": "763ad16d-e630-4077-b1ff-39a4dd01d7b8",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 1,
+    "mean_rank": 10,
+    "cited": null
+   },
+   {
+    "entity_id": "77996c2c-f6ab-4281-837f-679d937bcaa7",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 2,
+    "mean_rank": 11,
+    "cited": null
+   },
+   {
+    "entity_id": "79a4da52-0dfc-478c-98f8-5cae8772d235",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 1,
+    "mean_rank": 10,
+    "cited": null
+   },
+   {
+    "entity_id": "85392a5a-92ed-44df-9ce8-618ac545f772",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 1,
+    "mean_rank": 12,
+    "cited": null
+   },
+   {
+    "entity_id": "8d8ca5d6-32a5-4c50-b78e-11ccc8ec97c6",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 1,
+    "mean_rank": 7,
+    "cited": null
+   },
+   {
+    "entity_id": "954d97e5-3ebf-4b5a-8b16-2e3616784b73",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "99c03a08-edcd-430f-9bbc-82565c0ecf2e",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 4,
+    "mean_rank": 1,
+    "cited": null
+   },
+   {
+    "entity_id": "a99309a0-c2df-4502-82c6-785834ca68d7",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 2,
+    "mean_rank": 10.5,
+    "cited": null
+   },
+   {
+    "entity_id": "aaac04f8-264e-4dba-9c8c-d1b69487fee0",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "b77c416c-e039-4477-b9ea-d2eae72525d0",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 1,
+    "mean_rank": 5,
+    "cited": null
+   },
+   {
+    "entity_id": "c579e0e5-3eed-4c16-a2a2-e7b18696f9cd",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "c7240dc6-1ad9-44a3-bb60-f7909941a412",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 1,
+    "mean_rank": 14,
+    "cited": null
+   },
+   {
+    "entity_id": "c88384a8-dec5-4511-ada7-f5844e5430e7",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 1,
+    "mean_rank": 13,
+    "cited": null
+   },
+   {
+    "entity_id": "ca54128d-636c-4a02-8341-687e3cfa1732",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 1,
+    "mean_rank": 14,
+    "cited": null
+   },
+   {
+    "entity_id": "cd127e3f-6341-45c1-95c0-d3835523655a",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 2,
+    "mean_rank": 11,
+    "cited": null
+   },
+   {
+    "entity_id": "d62c3ac8-2e42-4943-b319-f6716e9738de",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 4,
+    "mean_rank": 8.75,
+    "cited": null
+   },
+   {
+    "entity_id": "e9c3cb56-f8d9-4599-a7af-803f3fdd6cda",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "effe6a5a-9359-474e-b870-eb8909c3fc95",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 4,
+    "mean_rank": 3,
+    "cited": null
+   },
+   {
+    "entity_id": "f310aa0b-3554-410c-8a00-f9c05d5537fc",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 1,
+    "mean_rank": 5,
+    "cited": null
+   },
+   {
+    "entity_id": "ff756c37-f50b-4b8a-b4e5-480818f3d60a",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 4,
+    "mean_rank": 5.5,
+    "cited": null
+   },
+   {
+    "entity_id": "0e9f02e6-9bd8-4414-80ea-de8db5344065",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "10b026c0-d01d-422f-8b3d-494e7d721a88",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "1af1b38f-4cf2-4f54-b4b3-a21d5f90d47e",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "1bcd661d-bd85-493a-a973-152ff3af15de",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "1cef09eb-e831-451c-bb43-b5f2b0f01eb7",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "21bc696d-200d-4394-97c7-a994e297e688",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 4,
+    "mean_rank": 4.25,
+    "cited": null
+   },
+   {
+    "entity_id": "2abb4675-d3c3-41be-aa56-47f5c361c87e",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "2c707c56-dc67-4369-a871-75b78f87db9f",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 1,
+    "mean_rank": 5,
+    "cited": null
+   },
+   {
+    "entity_id": "3c69c968-0fac-44ad-83dc-d9a4fbab9926",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "40e6d92b-8c26-42f8-9b57-3646db17f930",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "419ae573-fd7b-4712-9583-359ebb501d4d",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 4,
+    "mean_rank": 3.25,
+    "cited": null
+   },
+   {
+    "entity_id": "48ea4b08-0300-4af9-ae38-f176b4515b84",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "4b2a05fb-3ec3-49eb-bcb1-87bd3a50b7e9",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "5aa2d946-1732-4560-b326-de819c62a0ae",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 3,
+    "mean_rank": 3.33,
+    "cited": null
+   },
+   {
+    "entity_id": "661490ad-89b2-4371-a3e6-2ce9c7adce7f",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "6fe7b529-dc2b-449f-9cf0-e905b3549a90",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 3,
+    "mean_rank": 3,
+    "cited": null
+   },
+   {
+    "entity_id": "763ad16d-e630-4077-b1ff-39a4dd01d7b8",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 1,
+    "mean_rank": 6,
+    "cited": null
+   },
+   {
+    "entity_id": "77996c2c-f6ab-4281-837f-679d937bcaa7",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 4,
+    "mean_rank": 5,
+    "cited": null
+   },
+   {
+    "entity_id": "79a4da52-0dfc-478c-98f8-5cae8772d235",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "85392a5a-92ed-44df-9ce8-618ac545f772",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "8d8ca5d6-32a5-4c50-b78e-11ccc8ec97c6",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "954d97e5-3ebf-4b5a-8b16-2e3616784b73",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "99c03a08-edcd-430f-9bbc-82565c0ecf2e",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 1,
+    "mean_rank": 1,
+    "cited": null
+   },
+   {
+    "entity_id": "a99309a0-c2df-4502-82c6-785834ca68d7",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 1,
+    "mean_rank": 6,
+    "cited": null
+   },
+   {
+    "entity_id": "aaac04f8-264e-4dba-9c8c-d1b69487fee0",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "b77c416c-e039-4477-b9ea-d2eae72525d0",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "c579e0e5-3eed-4c16-a2a2-e7b18696f9cd",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "c7240dc6-1ad9-44a3-bb60-f7909941a412",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "c88384a8-dec5-4511-ada7-f5844e5430e7",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "ca54128d-636c-4a02-8341-687e3cfa1732",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "cd127e3f-6341-45c1-95c0-d3835523655a",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 1,
+    "mean_rank": 6,
+    "cited": null
+   },
+   {
+    "entity_id": "d62c3ac8-2e42-4943-b319-f6716e9738de",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 3,
+    "mean_rank": 5,
+    "cited": null
+   },
+   {
+    "entity_id": "e9c3cb56-f8d9-4599-a7af-803f3fdd6cda",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "effe6a5a-9359-474e-b870-eb8909c3fc95",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "f310aa0b-3554-410c-8a00-f9c05d5537fc",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "ff756c37-f50b-4b8a-b4e5-480818f3d60a",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 2,
+    "mean_rank": 2.5,
+    "cited": null
+   },
+   {
+    "entity_id": "0e9f02e6-9bd8-4414-80ea-de8db5344065",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "10b026c0-d01d-422f-8b3d-494e7d721a88",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "1af1b38f-4cf2-4f54-b4b3-a21d5f90d47e",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "1bcd661d-bd85-493a-a973-152ff3af15de",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "1cef09eb-e831-451c-bb43-b5f2b0f01eb7",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "21bc696d-200d-4394-97c7-a994e297e688",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "2abb4675-d3c3-41be-aa56-47f5c361c87e",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "2c707c56-dc67-4369-a871-75b78f87db9f",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "3c69c968-0fac-44ad-83dc-d9a4fbab9926",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "40e6d92b-8c26-42f8-9b57-3646db17f930",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "419ae573-fd7b-4712-9583-359ebb501d4d",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "48ea4b08-0300-4af9-ae38-f176b4515b84",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "4b2a05fb-3ec3-49eb-bcb1-87bd3a50b7e9",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "5aa2d946-1732-4560-b326-de819c62a0ae",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 4,
+    "mean_rank": 1.75,
+    "cited": null
+   },
+   {
+    "entity_id": "661490ad-89b2-4371-a3e6-2ce9c7adce7f",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "6fe7b529-dc2b-449f-9cf0-e905b3549a90",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 2,
+    "mean_rank": 1,
+    "cited": null
+   },
+   {
+    "entity_id": "763ad16d-e630-4077-b1ff-39a4dd01d7b8",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "77996c2c-f6ab-4281-837f-679d937bcaa7",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "79a4da52-0dfc-478c-98f8-5cae8772d235",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "85392a5a-92ed-44df-9ce8-618ac545f772",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "8d8ca5d6-32a5-4c50-b78e-11ccc8ec97c6",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "954d97e5-3ebf-4b5a-8b16-2e3616784b73",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "99c03a08-edcd-430f-9bbc-82565c0ecf2e",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "a99309a0-c2df-4502-82c6-785834ca68d7",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "aaac04f8-264e-4dba-9c8c-d1b69487fee0",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "b77c416c-e039-4477-b9ea-d2eae72525d0",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "c579e0e5-3eed-4c16-a2a2-e7b18696f9cd",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "c7240dc6-1ad9-44a3-bb60-f7909941a412",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "c88384a8-dec5-4511-ada7-f5844e5430e7",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "ca54128d-636c-4a02-8341-687e3cfa1732",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "cd127e3f-6341-45c1-95c0-d3835523655a",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "d62c3ac8-2e42-4943-b319-f6716e9738de",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 2,
+    "mean_rank": 2.5,
+    "cited": null
+   },
+   {
+    "entity_id": "e9c3cb56-f8d9-4599-a7af-803f3fdd6cda",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "effe6a5a-9359-474e-b870-eb8909c3fc95",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "f310aa0b-3554-410c-8a00-f9c05d5537fc",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "ff756c37-f50b-4b8a-b4e5-480818f3d60a",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 4,
+    "mean_rank": 2.75,
+    "cited": null
+   },
+   {
+    "entity_id": "0e9f02e6-9bd8-4414-80ea-de8db5344065",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "10b026c0-d01d-422f-8b3d-494e7d721a88",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "1af1b38f-4cf2-4f54-b4b3-a21d5f90d47e",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "1bcd661d-bd85-493a-a973-152ff3af15de",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "1cef09eb-e831-451c-bb43-b5f2b0f01eb7",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "21bc696d-200d-4394-97c7-a994e297e688",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 1,
+    "mean_rank": 7,
+    "cited": null
+   },
+   {
+    "entity_id": "2abb4675-d3c3-41be-aa56-47f5c361c87e",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "2c707c56-dc67-4369-a871-75b78f87db9f",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 3,
+    "mean_rank": 12,
+    "cited": null
+   },
+   {
+    "entity_id": "3c69c968-0fac-44ad-83dc-d9a4fbab9926",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "40e6d92b-8c26-42f8-9b57-3646db17f930",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "419ae573-fd7b-4712-9583-359ebb501d4d",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 2,
+    "mean_rank": 7.5,
+    "cited": null
+   },
+   {
+    "entity_id": "48ea4b08-0300-4af9-ae38-f176b4515b84",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 1,
+    "mean_rank": 13,
+    "cited": null
+   },
+   {
+    "entity_id": "4b2a05fb-3ec3-49eb-bcb1-87bd3a50b7e9",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "5aa2d946-1732-4560-b326-de819c62a0ae",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 4,
+    "mean_rank": 3.5,
+    "cited": null
+   },
+   {
+    "entity_id": "661490ad-89b2-4371-a3e6-2ce9c7adce7f",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 1,
+    "mean_rank": 10,
+    "cited": null
+   },
+   {
+    "entity_id": "6fe7b529-dc2b-449f-9cf0-e905b3549a90",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 3,
+    "mean_rank": 6,
+    "cited": null
+   },
+   {
+    "entity_id": "763ad16d-e630-4077-b1ff-39a4dd01d7b8",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "77996c2c-f6ab-4281-837f-679d937bcaa7",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 2,
+    "mean_rank": 11,
+    "cited": null
+   },
+   {
+    "entity_id": "79a4da52-0dfc-478c-98f8-5cae8772d235",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "85392a5a-92ed-44df-9ce8-618ac545f772",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "8d8ca5d6-32a5-4c50-b78e-11ccc8ec97c6",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 4,
+    "mean_rank": 2.75,
+    "cited": null
+   },
+   {
+    "entity_id": "954d97e5-3ebf-4b5a-8b16-2e3616784b73",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 1,
+    "mean_rank": 5,
+    "cited": null
+   },
+   {
+    "entity_id": "99c03a08-edcd-430f-9bbc-82565c0ecf2e",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 4,
+    "mean_rank": 1,
+    "cited": null
+   },
+   {
+    "entity_id": "a99309a0-c2df-4502-82c6-785834ca68d7",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 3,
+    "mean_rank": 6,
+    "cited": null
+   },
+   {
+    "entity_id": "aaac04f8-264e-4dba-9c8c-d1b69487fee0",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "b77c416c-e039-4477-b9ea-d2eae72525d0",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "c579e0e5-3eed-4c16-a2a2-e7b18696f9cd",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 1,
+    "mean_rank": 13,
+    "cited": null
+   },
+   {
+    "entity_id": "c7240dc6-1ad9-44a3-bb60-f7909941a412",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "c88384a8-dec5-4511-ada7-f5844e5430e7",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "ca54128d-636c-4a02-8341-687e3cfa1732",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 3,
+    "mean_rank": 10.33,
+    "cited": null
+   },
+   {
+    "entity_id": "cd127e3f-6341-45c1-95c0-d3835523655a",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 1,
+    "mean_rank": 7,
+    "cited": null
+   },
+   {
+    "entity_id": "d62c3ac8-2e42-4943-b319-f6716e9738de",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 3,
+    "mean_rank": 7,
+    "cited": null
+   },
+   {
+    "entity_id": "e9c3cb56-f8d9-4599-a7af-803f3fdd6cda",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 1,
+    "mean_rank": 10,
+    "cited": null
+   },
+   {
+    "entity_id": "effe6a5a-9359-474e-b870-eb8909c3fc95",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 2,
+    "mean_rank": 3,
+    "cited": null
+   },
+   {
+    "entity_id": "f310aa0b-3554-410c-8a00-f9c05d5537fc",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "ff756c37-f50b-4b8a-b4e5-480818f3d60a",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 3,
+    "mean_rank": 4.33,
+    "cited": null
+   },
+   {
+    "entity_id": "0e9f02e6-9bd8-4414-80ea-de8db5344065",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 1,
+    "mean_rank": 9,
+    "cited": null
+   },
+   {
+    "entity_id": "10b026c0-d01d-422f-8b3d-494e7d721a88",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "1af1b38f-4cf2-4f54-b4b3-a21d5f90d47e",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 1,
+    "mean_rank": 9,
+    "cited": null
+   },
+   {
+    "entity_id": "1bcd661d-bd85-493a-a973-152ff3af15de",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 1,
+    "mean_rank": 6,
+    "cited": null
+   },
+   {
+    "entity_id": "1cef09eb-e831-451c-bb43-b5f2b0f01eb7",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 1,
+    "mean_rank": 8,
+    "cited": null
+   },
+   {
+    "entity_id": "21bc696d-200d-4394-97c7-a994e297e688",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "2abb4675-d3c3-41be-aa56-47f5c361c87e",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "2c707c56-dc67-4369-a871-75b78f87db9f",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 1,
+    "mean_rank": 5,
+    "cited": null
+   },
+   {
+    "entity_id": "3c69c968-0fac-44ad-83dc-d9a4fbab9926",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "40e6d92b-8c26-42f8-9b57-3646db17f930",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 3,
+    "mean_rank": 5.33,
+    "cited": null
+   },
+   {
+    "entity_id": "419ae573-fd7b-4712-9583-359ebb501d4d",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "48ea4b08-0300-4af9-ae38-f176b4515b84",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 1,
+    "mean_rank": 10,
+    "cited": null
+   },
+   {
+    "entity_id": "4b2a05fb-3ec3-49eb-bcb1-87bd3a50b7e9",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 1,
+    "mean_rank": 4,
+    "cited": null
+   },
+   {
+    "entity_id": "5aa2d946-1732-4560-b326-de819c62a0ae",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 3,
+    "mean_rank": 3.67,
+    "cited": null
+   },
+   {
+    "entity_id": "661490ad-89b2-4371-a3e6-2ce9c7adce7f",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "6fe7b529-dc2b-449f-9cf0-e905b3549a90",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "763ad16d-e630-4077-b1ff-39a4dd01d7b8",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "77996c2c-f6ab-4281-837f-679d937bcaa7",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 4,
+    "mean_rank": 5.5,
+    "cited": null
+   },
+   {
+    "entity_id": "79a4da52-0dfc-478c-98f8-5cae8772d235",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "85392a5a-92ed-44df-9ce8-618ac545f772",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "8d8ca5d6-32a5-4c50-b78e-11ccc8ec97c6",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 3,
+    "mean_rank": 2.33,
+    "cited": null
+   },
+   {
+    "entity_id": "954d97e5-3ebf-4b5a-8b16-2e3616784b73",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "99c03a08-edcd-430f-9bbc-82565c0ecf2e",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 4,
+    "mean_rank": 1,
+    "cited": null
+   },
+   {
+    "entity_id": "a99309a0-c2df-4502-82c6-785834ca68d7",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "aaac04f8-264e-4dba-9c8c-d1b69487fee0",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 1,
+    "mean_rank": 7,
+    "cited": null
+   },
+   {
+    "entity_id": "b77c416c-e039-4477-b9ea-d2eae72525d0",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "c579e0e5-3eed-4c16-a2a2-e7b18696f9cd",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 1,
+    "mean_rank": 7,
+    "cited": null
+   },
+   {
+    "entity_id": "c7240dc6-1ad9-44a3-bb60-f7909941a412",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "c88384a8-dec5-4511-ada7-f5844e5430e7",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "ca54128d-636c-4a02-8341-687e3cfa1732",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 2,
+    "mean_rank": 10,
+    "cited": null
+   },
+   {
+    "entity_id": "cd127e3f-6341-45c1-95c0-d3835523655a",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "d62c3ac8-2e42-4943-b319-f6716e9738de",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 1,
+    "mean_rank": 13,
+    "cited": null
+   },
+   {
+    "entity_id": "e9c3cb56-f8d9-4599-a7af-803f3fdd6cda",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "effe6a5a-9359-474e-b870-eb8909c3fc95",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 3,
+    "mean_rank": 4,
+    "cited": null
+   },
+   {
+    "entity_id": "f310aa0b-3554-410c-8a00-f9c05d5537fc",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 1,
+    "mean_rank": 2,
+    "cited": null
+   },
+   {
+    "entity_id": "ff756c37-f50b-4b8a-b4e5-480818f3d60a",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 1,
+    "mean_rank": 10,
+    "cited": null
+   },
+   {
+    "entity_id": "0e9f02e6-9bd8-4414-80ea-de8db5344065",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "10b026c0-d01d-422f-8b3d-494e7d721a88",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "1af1b38f-4cf2-4f54-b4b3-a21d5f90d47e",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "1bcd661d-bd85-493a-a973-152ff3af15de",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "1cef09eb-e831-451c-bb43-b5f2b0f01eb7",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 1,
+    "mean_rank": 6,
+    "cited": null
+   },
+   {
+    "entity_id": "21bc696d-200d-4394-97c7-a994e297e688",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "2abb4675-d3c3-41be-aa56-47f5c361c87e",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "2c707c56-dc67-4369-a871-75b78f87db9f",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "3c69c968-0fac-44ad-83dc-d9a4fbab9926",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "40e6d92b-8c26-42f8-9b57-3646db17f930",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 4,
+    "mean_rank": 5,
+    "cited": null
+   },
+   {
+    "entity_id": "419ae573-fd7b-4712-9583-359ebb501d4d",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "48ea4b08-0300-4af9-ae38-f176b4515b84",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "4b2a05fb-3ec3-49eb-bcb1-87bd3a50b7e9",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "5aa2d946-1732-4560-b326-de819c62a0ae",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 4,
+    "mean_rank": 3,
+    "cited": null
+   },
+   {
+    "entity_id": "661490ad-89b2-4371-a3e6-2ce9c7adce7f",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "6fe7b529-dc2b-449f-9cf0-e905b3549a90",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "763ad16d-e630-4077-b1ff-39a4dd01d7b8",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "77996c2c-f6ab-4281-837f-679d937bcaa7",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "79a4da52-0dfc-478c-98f8-5cae8772d235",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "85392a5a-92ed-44df-9ce8-618ac545f772",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "8d8ca5d6-32a5-4c50-b78e-11ccc8ec97c6",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 4,
+    "mean_rank": 2,
+    "cited": null
+   },
+   {
+    "entity_id": "954d97e5-3ebf-4b5a-8b16-2e3616784b73",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "99c03a08-edcd-430f-9bbc-82565c0ecf2e",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 4,
+    "mean_rank": 1,
+    "cited": null
+   },
+   {
+    "entity_id": "a99309a0-c2df-4502-82c6-785834ca68d7",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "aaac04f8-264e-4dba-9c8c-d1b69487fee0",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "b77c416c-e039-4477-b9ea-d2eae72525d0",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "c579e0e5-3eed-4c16-a2a2-e7b18696f9cd",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "c7240dc6-1ad9-44a3-bb60-f7909941a412",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "c88384a8-dec5-4511-ada7-f5844e5430e7",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "ca54128d-636c-4a02-8341-687e3cfa1732",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "cd127e3f-6341-45c1-95c0-d3835523655a",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "d62c3ac8-2e42-4943-b319-f6716e9738de",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "e9c3cb56-f8d9-4599-a7af-803f3fdd6cda",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "effe6a5a-9359-474e-b870-eb8909c3fc95",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 4,
+    "mean_rank": 4,
+    "cited": null
+   },
+   {
+    "entity_id": "f310aa0b-3554-410c-8a00-f9c05d5537fc",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "ff756c37-f50b-4b8a-b4e5-480818f3d60a",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 1,
+    "mean_rank": 7,
+    "cited": null
+   }
+  ]
+ },
+ "entities": [
+  {
+   "id": "1af1b38f-4cf2-4f54-b4b3-a21d5f90d47e",
+   "slug": "여명의-눈동자",
+   "name": "여명의 눈동자"
+  },
+  {
+   "id": "1bcd661d-bd85-493a-a973-152ff3af15de",
+   "slug": "그대-그리고-나",
+   "name": "그대 그리고 나"
+  },
+  {
+   "id": "1cef09eb-e831-451c-bb43-b5f2b0f01eb7",
+   "slug": "태조-왕건",
+   "name": "태조 왕건"
+  },
+  {
+   "id": "21bc696d-200d-4394-97c7-a994e297e688",
+   "slug": "시그널",
+   "name": "시그널"
+  },
+  {
+   "id": "2c707c56-dc67-4369-a871-75b78f87db9f",
+   "slug": "사랑의-불시착",
+   "name": "사랑의 불시착"
+  },
+  {
+   "id": "3c69c968-0fac-44ad-83dc-d9a4fbab9926",
+   "slug": "파리의-연인",
+   "name": "파리의 연인"
+  },
+  {
+   "id": "40e6d92b-8c26-42f8-9b57-3646db17f930",
+   "slug": "젊은이의-양지",
+   "name": "젊은이의 양지"
+  },
+  {
+   "id": "419ae573-fd7b-4712-9583-359ebb501d4d",
+   "slug": "비밀의-숲",
+   "name": "비밀의 숲"
+  },
+  {
+   "id": "48ea4b08-0300-4af9-ae38-f176b4515b84",
+   "slug": "이상한-변호사-우영우",
+   "name": "이상한 변호사 우영우"
+  },
+  {
+   "id": "4b2a05fb-3ec3-49eb-bcb1-87bd3a50b7e9",
+   "slug": "the-world-of-the-married",
+   "name": "The World of the Married"
+  },
+  {
+   "id": "5aa2d946-1732-4560-b326-de819c62a0ae",
+   "slug": "모래시계",
+   "name": "모래시계"
+  },
+  {
+   "id": "6fe7b529-dc2b-449f-9cf0-e905b3549a90",
+   "slug": "나의-아저씨",
+   "name": "나의 아저씨"
+  },
+  {
+   "id": "77996c2c-f6ab-4281-837f-679d937bcaa7",
+   "slug": "오징어-게임",
+   "name": "오징어 게임"
+  },
+  {
+   "id": "8d8ca5d6-32a5-4c50-b78e-11ccc8ec97c6",
+   "slug": "사랑이-뭐길래",
+   "name": "사랑이 뭐길래"
+  },
+  {
+   "id": "99c03a08-edcd-430f-9bbc-82565c0ecf2e",
+   "slug": "첫사랑",
+   "name": "첫사랑"
+  },
+  {
+   "id": "a99309a0-c2df-4502-82c6-785834ca68d7",
+   "slug": "미스터-션샤인",
+   "name": "미스터 션샤인"
+  },
+  {
+   "id": "aaac04f8-264e-4dba-9c8c-d1b69487fee0",
+   "slug": "아들과-딸",
+   "name": "아들과 딸"
+  },
+  {
+   "id": "c579e0e5-3eed-4c16-a2a2-e7b18696f9cd",
+   "slug": "더-글로리",
+   "name": "더 글로리"
+  },
+  {
+   "id": "c88384a8-dec5-4511-ada7-f5844e5430e7",
+   "slug": "재벌집-막내아들",
+   "name": "재벌집 막내아들"
+  },
+  {
+   "id": "ca54128d-636c-4a02-8341-687e3cfa1732",
+   "slug": "queen-of-tears-2",
+   "name": "Queen of Tears"
+  },
+  {
+   "id": "cd127e3f-6341-45c1-95c0-d3835523655a",
+   "slug": "도깨비",
+   "name": "도깨비"
+  },
+  {
+   "id": "d62c3ac8-2e42-4943-b319-f6716e9738de",
+   "slug": "응답하라-1988",
+   "name": "응답하라 1988"
+  },
+  {
+   "id": "e9c3cb56-f8d9-4599-a7af-803f3fdd6cda",
+   "slug": "슬기로운-감빵생활",
+   "name": "슬기로운 감빵생활"
+  },
+  {
+   "id": "effe6a5a-9359-474e-b870-eb8909c3fc95",
+   "slug": "허준",
+   "name": "허준"
+  },
+  {
+   "id": "ff756c37-f50b-4b8a-b4e5-480818f3d60a",
+   "slug": "대장금",
+   "name": "대장금"
+  },
+  {
+   "id": "0e9f02e6-9bd8-4414-80ea-de8db5344065",
+   "slug": "에이전트-김-리액티베이트",
+   "name": "에이전트 김 리액티베이트"
+  },
+  {
+   "id": "10b026c0-d01d-422f-8b3d-494e7d721a88",
+   "slug": "alchemy-of-souls-2",
+   "name": "Alchemy of Souls"
+  },
+  {
+   "id": "2abb4675-d3c3-41be-aa56-47f5c361c87e",
+   "slug": "미생",
+   "name": "미생"
+  },
+  {
+   "id": "661490ad-89b2-4371-a3e6-2ce9c7adce7f",
+   "slug": "육룡이-나르샤",
+   "name": "육룡이 나르샤"
+  },
+  {
+   "id": "763ad16d-e630-4077-b1ff-39a4dd01d7b8",
+   "slug": "나의-해방일지",
+   "name": "나의 해방일지"
+  },
+  {
+   "id": "79a4da52-0dfc-478c-98f8-5cae8772d235",
+   "slug": "무빙",
+   "name": "무빙"
+  },
+  {
+   "id": "85392a5a-92ed-44df-9ce8-618ac545f772",
+   "slug": "what-s-wrong-with-secretary-kim-south-korean-tv-series",
+   "name": "김비서가 왜 그럴까 (드라마)"
+  },
+  {
+   "id": "954d97e5-3ebf-4b5a-8b16-2e3616784b73",
+   "slug": "하얀거탑",
+   "name": "하얀거탑"
+  },
+  {
+   "id": "b77c416c-e039-4477-b9ea-d2eae72525d0",
+   "slug": "질투",
+   "name": "질투"
+  },
+  {
+   "id": "c7240dc6-1ad9-44a3-bb60-f7909941a412",
+   "slug": "태양의-후예",
+   "name": "태양의 후예"
+  },
+  {
+   "id": "f310aa0b-3554-410c-8a00-f9c05d5537fc",
+   "slug": "지금-이-순간을-살아요-when-life-gives-you-tangerines",
+   "name": "지금 이 순간을 살아요 (When Life Gives You Tangerines)"
+  }
+ ]
+}

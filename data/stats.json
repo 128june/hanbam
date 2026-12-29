@@ -1,30 +1,19 @@
 {
- "question": {
-  "id": "eed1862d-d0dd-4ff0-aa77-f1f23252b357",
-  "slug": "tv-kdramas-best-general",
-  "text": "밤새 정주행할 한국 드라마 추천해 줘",
-  "status": "active",
-  "replaced_by": null,
-  "region_id": null,
-  "intent": "best",
-  "topic": null,
-  "categories": [
-   "content-tv-kdramas"
-  ]
- },
- "question_url": "https://www.genrank.com/ko-kr/q/tv-kdramas-best-general",
  "week_start": "2026-12-27",
- "cells_4w_from": "2026-12-06",
- "cells_4w_to": "2026-12-27",
+ "window_from": "2026-12-06",
+ "window_to": "2026-12-27",
  "methodology_version": "7.3",
- "responses_measured_at_utc": {
-  "anthropic/claude-haiku-5.5": "2026-12-26T16:20:36.79+00:00",
-  "google/gemini-3.5-flash-lite": "2026-12-26T16:20:49.122+00:00",
-  "openai/gpt-6-luna": "2026-12-26T16:21:12.488+00:00",
-  "serpapi/google-ai-overview": "2026-12-26T16:21:13.999+00:00",
-  "serpapi/naver-ai-mode": "2026-12-26T16:22:03.916+00:00",
-  "serpapi/naver-ai-overview": "2026-12-26T16:20:33.719+00:00"
- },
+ "questions_count": 8,
+ "question_slugs": [
+  "tv-kdramas-best-general",
+  "tv-kdramas-best-general-2",
+  "tv-kdramas-best-general-3",
+  "tv-kdramas-best-general-4",
+  "tv-kdramas-best-general-5",
+  "tv-kdramas-best-general-6",
+  "korean-dramas-all-time-ko",
+  "k-dramas-popular-globally-ko"
+ ],
  "models": [
   {
    "model_id": "anthropic/claude-haiku-5.5",
@@ -57,45 +46,1085 @@
    "provider": "Naver"
   }
  ],
- "dramas_total": 74,
- "channels_total": 7,
- "episodes_known": 18,
- "episodes_unmentioned": 56,
- "overnight_possible_default": 8,
- "overnight_impossible_default": 10,
+ "measured_at_utc_by_q": {
+  "tv-kdramas-best-general": "2026-12-26T16:20:33.719+00:00",
+  "tv-kdramas-best-general-2": "2026-12-26T15:53:48.963+00:00",
+  "tv-kdramas-best-general-3": "2026-12-26T15:16:59.375+00:00",
+  "tv-kdramas-best-general-4": "2026-12-26T15:20:58.084+00:00",
+  "tv-kdramas-best-general-5": "2026-12-26T15:41:52.683+00:00",
+  "tv-kdramas-best-general-6": "2026-12-26T16:22:45.276+00:00",
+  "korean-dramas-all-time-ko": "2026-12-26T15:15:01.916+00:00",
+  "k-dramas-popular-globally-ko": "2026-12-26T16:15:32.522+00:00"
+ },
+ "entities_total": 455,
+ "unique_entities_before_exclusion": 291,
+ "excluded_total": 29,
+ "excluded_by_reason": {
+  "ott": 12,
+  "network": 7,
+  "person": 6,
+  "slot": 1,
+  "series": 1,
+  "variety": 2
+ },
+ "dramas_total": 262,
+ "questions": [
+  {
+   "slug": "tv-kdramas-best-general",
+   "chip": "정주행",
+   "label": "밤새 정주행",
+   "text": "밤새 정주행할 한국 드라마 추천해 줘",
+   "url": "https://www.genrank.com/ko-kr/q/tv-kdramas-best-general",
+   "page": "q/tv-kdramas-best-general/",
+   "entities_total": 81,
+   "dramas_total": 70,
+   "named_this_week": 34,
+   "models_stating_episode_counts": 3,
+   "episode_model_names": [
+    "Gemini 3.5 Flash-Lite",
+    "GPT-6 Luna",
+    "Google AI Overviews"
+   ],
+   "episodes_ai_known": 23,
+   "episodes_wiki_known": 57,
+   "episodes_ai_only": 1,
+   "unverified": 12,
+   "wiki_verified": 26,
+   "wiki_partial": 32,
+   "wiki_unmatched": 12,
+   "calculable_wiki": 57,
+   "overnight_possible_wiki": 14,
+   "overnight_impossible_wiki": 43,
+   "overnight_rate_wiki_pct": 24.6,
+   "overnight_possible_slugs": [
+    "맨-끝줄-소년",
+    "악연",
+    "마스크걸",
+    "a-killer-paradox-tv-series",
+    "동궁",
+    "마이-네임",
+    "기리고",
+    "더-에이트쇼",
+    "스캔들-netflix-historical-thriller-series",
+    "킬러들의-쇼핑몰",
+    "트렁크-드라마",
+    "이재-곧-죽습니다-content",
+    "약한영웅-class-1",
+    "사냥개들"
+   ]
+  },
+  {
+   "slug": "tv-kdramas-best-general-2",
+   "chip": "로코",
+   "label": "설레는 로코",
+   "text": "설레는 로코 드라마 추천해 줘",
+   "url": "https://www.genrank.com/ko-kr/q/tv-kdramas-best-general-2",
+   "page": "q/tv-kdramas-best-general-2/",
+   "entities_total": 58,
+   "dramas_total": 49,
+   "named_this_week": 22,
+   "models_stating_episode_counts": 0,
+   "episode_model_names": [],
+   "episodes_ai_known": 4,
+   "episodes_wiki_known": 38,
+   "episodes_ai_only": 0,
+   "unverified": 11,
+   "wiki_verified": 28,
+   "wiki_partial": 11,
+   "wiki_unmatched": 10,
+   "calculable_wiki": 38,
+   "overnight_possible_wiki": 0,
+   "overnight_impossible_wiki": 38,
+   "overnight_rate_wiki_pct": 0.0,
+   "overnight_possible_slugs": []
+  },
+  {
+   "slug": "tv-kdramas-best-general-3",
+   "chip": "스릴러",
+   "label": "몰입감 스릴러",
+   "text": "몰입감 있는 한국 스릴러 드라마 추천해 줘",
+   "url": "https://www.genrank.com/ko-kr/q/tv-kdramas-best-general-3",
+   "page": "q/tv-kdramas-best-general-3/",
+   "entities_total": 55,
+   "dramas_total": 47,
+   "named_this_week": 33,
+   "models_stating_episode_counts": 3,
+   "episode_model_names": [
+    "Claude Haiku 5.5",
+    "Google AI Overviews",
+    "Naver AI Briefing"
+   ],
+   "episodes_ai_known": 21,
+   "episodes_wiki_known": 46,
+   "episodes_ai_only": 1,
+   "unverified": 0,
+   "wiki_verified": 21,
+   "wiki_partial": 25,
+   "wiki_unmatched": 1,
+   "calculable_wiki": 46,
+   "overnight_possible_wiki": 15,
+   "overnight_impossible_wiki": 31,
+   "overnight_rate_wiki_pct": 32.6,
+   "overnight_possible_slugs": [
+    "맨-끝줄-소년",
+    "악연",
+    "수리남",
+    "마스크걸",
+    "트랩-드라마",
+    "a-killer-paradox-tv-series",
+    "마이-네임",
+    "기리고",
+    "더-에이트쇼",
+    "레이디-두아",
+    "킬러들의-쇼핑몰",
+    "블러디-플라워",
+    "아무도-없는-숲속에서",
+    "지금-불륜이-문제가-아닙니다",
+    "사냥개들-시즌-2"
+   ]
+  },
+  {
+   "slug": "tv-kdramas-best-general-4",
+   "chip": "사극",
+   "label": "재밌는 사극",
+   "text": "재밌는 사극 드라마 추천해 줘",
+   "url": "https://www.genrank.com/ko-kr/q/tv-kdramas-best-general-4",
+   "page": "q/tv-kdramas-best-general-4/",
+   "entities_total": 51,
+   "dramas_total": 46,
+   "named_this_week": 24,
+   "models_stating_episode_counts": 1,
+   "episode_model_names": [
+    "Naver AI Tab"
+   ],
+   "episodes_ai_known": 3,
+   "episodes_wiki_known": 39,
+   "episodes_ai_only": 0,
+   "unverified": 7,
+   "wiki_verified": 27,
+   "wiki_partial": 12,
+   "wiki_unmatched": 7,
+   "calculable_wiki": 39,
+   "overnight_possible_wiki": 2,
+   "overnight_impossible_wiki": 37,
+   "overnight_rate_wiki_pct": 5.1,
+   "overnight_possible_slugs": [
+    "동궁",
+    "스캔들-netflix-historical-thriller-series"
+   ]
+  },
+  {
+   "slug": "tv-kdramas-best-general-5",
+   "chip": "방영중",
+   "label": "요즘 방영 중",
+   "text": "요즘 방영 중인 드라마 중에 재밌는 거 뭐야?",
+   "url": "https://www.genrank.com/ko-kr/q/tv-kdramas-best-general-5",
+   "page": "q/tv-kdramas-best-general-5/",
+   "entities_total": 57,
+   "dramas_total": 44,
+   "named_this_week": 19,
+   "models_stating_episode_counts": 1,
+   "episode_model_names": [
+    "Claude Haiku 5.5"
+   ],
+   "episodes_ai_known": 4,
+   "episodes_wiki_known": 35,
+   "episodes_ai_only": 0,
+   "unverified": 9,
+   "wiki_verified": 22,
+   "wiki_partial": 14,
+   "wiki_unmatched": 8,
+   "calculable_wiki": 35,
+   "overnight_possible_wiki": 6,
+   "overnight_impossible_wiki": 29,
+   "overnight_rate_wiki_pct": 17.1,
+   "overnight_possible_slugs": [
+    "메이드-인-코리아-드라마",
+    "동궁",
+    "두-번째-시그널",
+    "레이디-두아",
+    "킬러들의-쇼핑몰-시즌2",
+    "푸른길"
+   ]
+  },
+  {
+   "slug": "tv-kdramas-best-general-6",
+   "chip": "힐링",
+   "label": "힐링",
+   "text": "힐링되는 드라마 추천해 줘",
+   "url": "https://www.genrank.com/ko-kr/q/tv-kdramas-best-general-6",
+   "page": "q/tv-kdramas-best-general-6/",
+   "entities_total": 68,
+   "dramas_total": 53,
+   "named_this_week": 32,
+   "models_stating_episode_counts": 1,
+   "episode_model_names": [
+    "Google AI Overviews"
+   ],
+   "episodes_ai_known": 5,
+   "episodes_wiki_known": 43,
+   "episodes_ai_only": 0,
+   "unverified": 10,
+   "wiki_verified": 33,
+   "wiki_partial": 11,
+   "wiki_unmatched": 9,
+   "calculable_wiki": 43,
+   "overnight_possible_wiki": 1,
+   "overnight_impossible_wiki": 42,
+   "overnight_rate_wiki_pct": 2.3,
+   "overnight_possible_slugs": [
+    "박하경-여행기"
+   ]
+  },
+  {
+   "slug": "korean-dramas-all-time-ko",
+   "chip": "역대",
+   "label": "역대 최고",
+   "text": "역대 최고의 한국 드라마는?",
+   "url": "https://www.genrank.com/ko-kr/q/korean-dramas-all-time-ko",
+   "page": "q/korean-dramas-all-time-ko/",
+   "entities_total": 36,
+   "dramas_total": 36,
+   "named_this_week": 25,
+   "models_stating_episode_counts": 0,
+   "episode_model_names": [],
+   "episodes_ai_known": 7,
+   "episodes_wiki_known": 35,
+   "episodes_ai_only": 0,
+   "unverified": 1,
+   "wiki_verified": 24,
+   "wiki_partial": 11,
+   "wiki_unmatched": 1,
+   "calculable_wiki": 35,
+   "overnight_possible_wiki": 0,
+   "overnight_impossible_wiki": 35,
+   "overnight_rate_wiki_pct": 0.0,
+   "overnight_possible_slugs": []
+  },
+  {
+   "slug": "k-dramas-popular-globally-ko",
+   "chip": "글로벌",
+   "label": "글로벌 인기",
+   "text": "글로벌하게 가장 인기 있는 K-드라마는?",
+   "url": "https://www.genrank.com/ko-kr/q/k-dramas-popular-globally-ko",
+   "page": "q/k-dramas-popular-globally-ko/",
+   "entities_total": 49,
+   "dramas_total": 34,
+   "named_this_week": 20,
+   "models_stating_episode_counts": 1,
+   "episode_model_names": [
+    "Claude Haiku 5.5"
+   ],
+   "episodes_ai_known": 8,
+   "episodes_wiki_known": 28,
+   "episodes_ai_only": 1,
+   "unverified": 5,
+   "wiki_verified": 16,
+   "wiki_partial": 12,
+   "wiki_unmatched": 6,
+   "calculable_wiki": 28,
+   "overnight_possible_wiki": 3,
+   "overnight_impossible_wiki": 25,
+   "overnight_rate_wiki_pct": 10.7,
+   "overnight_possible_slugs": [
+    "레이디-두아",
+    "지금-불륜이-문제가-아닙니다",
+    "푸른길"
+   ]
+  }
+ ],
+ "per_genre": [
+  {
+   "slug": "tv-kdramas-best-general",
+   "chip": "정주행",
+   "label": "밤새 정주행",
+   "text": "밤새 정주행할 한국 드라마 추천해 줘",
+   "url": "https://www.genrank.com/ko-kr/q/tv-kdramas-best-general",
+   "page": "q/tv-kdramas-best-general/",
+   "entities_total": 81,
+   "dramas_total": 70,
+   "named_this_week": 34,
+   "models_stating_episode_counts": 3,
+   "episode_model_names": [
+    "Gemini 3.5 Flash-Lite",
+    "GPT-6 Luna",
+    "Google AI Overviews"
+   ],
+   "episodes_ai_known": 23,
+   "episodes_wiki_known": 57,
+   "episodes_ai_only": 1,
+   "unverified": 12,
+   "wiki_verified": 26,
+   "wiki_partial": 32,
+   "wiki_unmatched": 12,
+   "calculable_wiki": 57,
+   "overnight_possible_wiki": 14,
+   "overnight_impossible_wiki": 43,
+   "overnight_rate_wiki_pct": 24.6,
+   "overnight_possible_slugs": [
+    "맨-끝줄-소년",
+    "악연",
+    "마스크걸",
+    "a-killer-paradox-tv-series",
+    "동궁",
+    "마이-네임",
+    "기리고",
+    "더-에이트쇼",
+    "스캔들-netflix-historical-thriller-series",
+    "킬러들의-쇼핑몰",
+    "트렁크-드라마",
+    "이재-곧-죽습니다-content",
+    "약한영웅-class-1",
+    "사냥개들"
+   ]
+  },
+  {
+   "slug": "tv-kdramas-best-general-2",
+   "chip": "로코",
+   "label": "설레는 로코",
+   "text": "설레는 로코 드라마 추천해 줘",
+   "url": "https://www.genrank.com/ko-kr/q/tv-kdramas-best-general-2",
+   "page": "q/tv-kdramas-best-general-2/",
+   "entities_total": 58,
+   "dramas_total": 49,
+   "named_this_week": 22,
+   "models_stating_episode_counts": 0,
+   "episode_model_names": [],
+   "episodes_ai_known": 4,
+   "episodes_wiki_known": 38,
+   "episodes_ai_only": 0,
+   "unverified": 11,
+   "wiki_verified": 28,
+   "wiki_partial": 11,
+   "wiki_unmatched": 10,
+   "calculable_wiki": 38,
+   "overnight_possible_wiki": 0,
+   "overnight_impossible_wiki": 38,
+   "overnight_rate_wiki_pct": 0.0,
+   "overnight_possible_slugs": []
+  },
+  {
+   "slug": "tv-kdramas-best-general-3",
+   "chip": "스릴러",
+   "label": "몰입감 스릴러",
+   "text": "몰입감 있는 한국 스릴러 드라마 추천해 줘",
+   "url": "https://www.genrank.com/ko-kr/q/tv-kdramas-best-general-3",
+   "page": "q/tv-kdramas-best-general-3/",
+   "entities_total": 55,
+   "dramas_total": 47,
+   "named_this_week": 33,
+   "models_stating_episode_counts": 3,
+   "episode_model_names": [
+    "Claude Haiku 5.5",
+    "Google AI Overviews",
+    "Naver AI Briefing"
+   ],
+   "episodes_ai_known": 21,
+   "episodes_wiki_known": 46,
+   "episodes_ai_only": 1,
+   "unverified": 0,
+   "wiki_verified": 21,
+   "wiki_partial": 25,
+   "wiki_unmatched": 1,
+   "calculable_wiki": 46,
+   "overnight_possible_wiki": 15,
+   "overnight_impossible_wiki": 31,
+   "overnight_rate_wiki_pct": 32.6,
+   "overnight_possible_slugs": [
+    "맨-끝줄-소년",
+    "악연",
+    "수리남",
+    "마스크걸",
+    "트랩-드라마",
+    "a-killer-paradox-tv-series",
+    "마이-네임",
+    "기리고",
+    "더-에이트쇼",
+    "레이디-두아",
+    "킬러들의-쇼핑몰",
+    "블러디-플라워",
+    "아무도-없는-숲속에서",
+    "지금-불륜이-문제가-아닙니다",
+    "사냥개들-시즌-2"
+   ]
+  },
+  {
+   "slug": "tv-kdramas-best-general-4",
+   "chip": "사극",
+   "label": "재밌는 사극",
+   "text": "재밌는 사극 드라마 추천해 줘",
+   "url": "https://www.genrank.com/ko-kr/q/tv-kdramas-best-general-4",
+   "page": "q/tv-kdramas-best-general-4/",
+   "entities_total": 51,
+   "dramas_total": 46,
+   "named_this_week": 24,
+   "models_stating_episode_counts": 1,
+   "episode_model_names": [
+    "Naver AI Tab"
+   ],
+   "episodes_ai_known": 3,
+   "episodes_wiki_known": 39,
+   "episodes_ai_only": 0,
+   "unverified": 7,
+   "wiki_verified": 27,
+   "wiki_partial": 12,
+   "wiki_unmatched": 7,
+   "calculable_wiki": 39,
+   "overnight_possible_wiki": 2,
+   "overnight_impossible_wiki": 37,
+   "overnight_rate_wiki_pct": 5.1,
+   "overnight_possible_slugs": [
+    "동궁",
+    "스캔들-netflix-historical-thriller-series"
+   ]
+  },
+  {
+   "slug": "tv-kdramas-best-general-5",
+   "chip": "방영중",
+   "label": "요즘 방영 중",
+   "text": "요즘 방영 중인 드라마 중에 재밌는 거 뭐야?",
+   "url": "https://www.genrank.com/ko-kr/q/tv-kdramas-best-general-5",
+   "page": "q/tv-kdramas-best-general-5/",
+   "entities_total": 57,
+   "dramas_total": 44,
+   "named_this_week": 19,
+   "models_stating_episode_counts": 1,
+   "episode_model_names": [
+    "Claude Haiku 5.5"
+   ],
+   "episodes_ai_known": 4,
+   "episodes_wiki_known": 35,
+   "episodes_ai_only": 0,
+   "unverified": 9,
+   "wiki_verified": 22,
+   "wiki_partial": 14,
+   "wiki_unmatched": 8,
+   "calculable_wiki": 35,
+   "overnight_possible_wiki": 6,
+   "overnight_impossible_wiki": 29,
+   "overnight_rate_wiki_pct": 17.1,
+   "overnight_possible_slugs": [
+    "메이드-인-코리아-드라마",
+    "동궁",
+    "두-번째-시그널",
+    "레이디-두아",
+    "킬러들의-쇼핑몰-시즌2",
+    "푸른길"
+   ]
+  },
+  {
+   "slug": "tv-kdramas-best-general-6",
+   "chip": "힐링",
+   "label": "힐링",
+   "text": "힐링되는 드라마 추천해 줘",
+   "url": "https://www.genrank.com/ko-kr/q/tv-kdramas-best-general-6",
+   "page": "q/tv-kdramas-best-general-6/",
+   "entities_total": 68,
+   "dramas_total": 53,
+   "named_this_week": 32,
+   "models_stating_episode_counts": 1,
+   "episode_model_names": [
+    "Google AI Overviews"
+   ],
+   "episodes_ai_known": 5,
+   "episodes_wiki_known": 43,
+   "episodes_ai_only": 0,
+   "unverified": 10,
+   "wiki_verified": 33,
+   "wiki_partial": 11,
+   "wiki_unmatched": 9,
+   "calculable_wiki": 43,
+   "overnight_possible_wiki": 1,
+   "overnight_impossible_wiki": 42,
+   "overnight_rate_wiki_pct": 2.3,
+   "overnight_possible_slugs": [
+    "박하경-여행기"
+   ]
+  },
+  {
+   "slug": "korean-dramas-all-time-ko",
+   "chip": "역대",
+   "label": "역대 최고",
+   "text": "역대 최고의 한국 드라마는?",
+   "url": "https://www.genrank.com/ko-kr/q/korean-dramas-all-time-ko",
+   "page": "q/korean-dramas-all-time-ko/",
+   "entities_total": 36,
+   "dramas_total": 36,
+   "named_this_week": 25,
+   "models_stating_episode_counts": 0,
+   "episode_model_names": [],
+   "episodes_ai_known": 7,
+   "episodes_wiki_known": 35,
+   "episodes_ai_only": 0,
+   "unverified": 1,
+   "wiki_verified": 24,
+   "wiki_partial": 11,
+   "wiki_unmatched": 1,
+   "calculable_wiki": 35,
+   "overnight_possible_wiki": 0,
+   "overnight_impossible_wiki": 35,
+   "overnight_rate_wiki_pct": 0.0,
+   "overnight_possible_slugs": []
+  },
+  {
+   "slug": "k-dramas-popular-globally-ko",
+   "chip": "글로벌",
+   "label": "글로벌 인기",
+   "text": "글로벌하게 가장 인기 있는 K-드라마는?",
+   "url": "https://www.genrank.com/ko-kr/q/k-dramas-popular-globally-ko",
+   "page": "q/k-dramas-popular-globally-ko/",
+   "entities_total": 49,
+   "dramas_total": 34,
+   "named_this_week": 20,
+   "models_stating_episode_counts": 1,
+   "episode_model_names": [
+    "Claude Haiku 5.5"
+   ],
+   "episodes_ai_known": 8,
+   "episodes_wiki_known": 28,
+   "episodes_ai_only": 1,
+   "unverified": 5,
+   "wiki_verified": 16,
+   "wiki_partial": 12,
+   "wiki_unmatched": 6,
+   "calculable_wiki": 28,
+   "overnight_possible_wiki": 3,
+   "overnight_impossible_wiki": 25,
+   "overnight_rate_wiki_pct": 10.7,
+   "overnight_possible_slugs": [
+    "레이디-두아",
+    "지금-불륜이-문제가-아닙니다",
+    "푸른길"
+   ]
+  }
+ ],
+ "primary_question": {
+  "slug": "tv-kdramas-best-general",
+  "chip": "정주행",
+  "label": "밤새 정주행",
+  "text": "밤새 정주행할 한국 드라마 추천해 줘",
+  "url": "https://www.genrank.com/ko-kr/q/tv-kdramas-best-general",
+  "page": "q/tv-kdramas-best-general/",
+  "entities_total": 81,
+  "dramas_total": 70,
+  "named_this_week": 34,
+  "models_stating_episode_counts": 3,
+  "episode_model_names": [
+   "Gemini 3.5 Flash-Lite",
+   "GPT-6 Luna",
+   "Google AI Overviews"
+  ],
+  "episodes_ai_known": 23,
+  "episodes_wiki_known": 57,
+  "episodes_ai_only": 1,
+  "unverified": 12,
+  "wiki_verified": 26,
+  "wiki_partial": 32,
+  "wiki_unmatched": 12,
+  "calculable_wiki": 57,
+  "overnight_possible_wiki": 14,
+  "overnight_impossible_wiki": 43,
+  "overnight_rate_wiki_pct": 24.6,
+  "overnight_possible_slugs": [
+   "맨-끝줄-소년",
+   "악연",
+   "마스크걸",
+   "a-killer-paradox-tv-series",
+   "동궁",
+   "마이-네임",
+   "기리고",
+   "더-에이트쇼",
+   "스캔들-netflix-historical-thriller-series",
+   "킬러들의-쇼핑몰",
+   "트렁크-드라마",
+   "이재-곧-죽습니다-content",
+   "약한영웅-class-1",
+   "사냥개들"
+  ]
+ },
+ "wiki": {
+  "source": "ko.wikipedia.org",
+  "audit_file": "data/wiki_audit.json",
+  "fetched_at": "2026-12-29T14:41:21Z",
+  "verified": 136,
+  "partial": 77,
+  "unmatched": 49,
+  "episodes_verified": 210,
+  "runtime_verified": 137,
+  "episodes_and_runtime": 136,
+  "episodes_only": 74,
+  "runtime_only": 1
+ },
+ "episodes_known_wiki": 210,
+ "episodes_known_ai_only": 2,
+ "episodes_unknown": 50,
+ "runtime_known": 137,
+ "badge_histogram": {
+  "wiki": 136,
+  "wiki_partial": 74,
+  "ai_only": 2,
+  "unverified": 50
+ },
+ "episodes_source_histogram": {
+  "wiki": 210,
+  "ai": 2,
+  "none": 50
+ },
+ "overnight_calculable_default": 212,
+ "overnight_possible_default": 28,
+ "overnight_impossible_default": 184,
  "overnight_possible_slugs": [
-  "킹덤",
+  "맨-끝줄-소년",
+  "악연",
+  "수리남",
+  "메이드-인-코리아-드라마",
   "마스크걸",
+  "트랩-드라마",
+  "a-killer-paradox-tv-series",
+  "동궁",
   "마이-네임",
   "기리고",
-  "더-원더풀스",
   "더-에이트쇼",
-  "a-killer-paradox-tv-series",
-  "이재-곧-죽습니다-content"
+  "스캔들-netflix-historical-thriller-series",
+  "두-번째-시그널",
+  "레이디-두아",
+  "킬러들의-쇼핑몰",
+  "블러디-플라워",
+  "아무도-없는-숲속에서",
+  "지금-불륜이-문제가-아닙니다",
+  "트렁크-드라마",
+  "이재-곧-죽습니다-content",
+  "킬러들의-쇼핑몰-시즌2",
+  "푸른길",
+  "약한영웅-class-1",
+  "박하경-여행기",
+  "사냥개들",
+  "사냥개들-시즌-2",
+  "내-딸이-사라졌다가",
+  "더-원더풀스"
  ],
  "overnight_impossible_slugs": [
+  "사마귀-살인자의-외출",
+  "인간수업",
+  "타인은-지옥이다-드라마",
+  "너의-그라운드",
+  "이토록-친밀한-배신자",
+  "여행을-대신해드립니다",
+  "알고있지만",
+  "도망치는-건-부끄럽지만-도움이-된다",
+  "사내맞선",
+  "기프트",
+  "닥터x-하얀-마피아의-시대",
+  "악의-마음을-읽는-자들",
+  "지금-우리-학교는",
+  "21세기-대군부인",
+  "아너-그녀들의-법정",
+  "슬기로운-의사생활",
+  "대한민국에서-건물주-되는-법",
+  "스프링-피버-tv-series",
+  "미지의-서울-드라마",
   "오싹한-연애",
+  "폭군의-셰프",
+  "결혼의-완성",
+  "취사병-전설이-되다",
+  "검은태양",
+  "모두가-자신의-무가치함과-싸우고-있다",
+  "아무것도-하고-싶지-않아",
+  "오늘도-매진했습니다",
+  "이번-생도-잘-부탁해-드라마",
+  "조선-정신과-의사-유세풍",
+  "찬란한-너의-계절에",
+  "허수아비",
+  "히어로는-아닙니다만",
+  "라이어-content",
+  "d-p",
+  "나인-투-식스",
+  "뜨거운-안녕-tvn-드라마",
+  "보스의-노골적-취향-mbn-드라마",
+  "크래시-2-분노의-도로",
+  "나빌레라",
+  "나의-유죄인간",
+  "닥터-섬보이",
+  "러브-클라우드",
+  "모래에도-꽃이-핀다",
+  "jtbc-신입사원-강회장",
+  "오늘부터-인간입니다만",
+  "완벽한-결혼의-정석-드라마",
+  "작은-아씨들-드라마",
+  "신의-구슬",
   "판사-이한영",
   "멋진-신세계-sbs-로맨틱-코미디-드라마",
+  "유부녀-킬러",
+  "인간x구미호",
+  "갯마을-차차차",
+  "비밀의-숲",
+  "괴물-2021년-드라마",
+  "나의-아저씨",
+  "queen-of-tears-2",
+  "flower-of-evil-2",
+  "선재-업고-튀어",
+  "이상한-변호사-우영우",
+  "그-해-우리는",
+  "나의-해방일지",
+  "은애하는-도적님아-드라마",
+  "100일의-거짓말-티빙-오리지널-시리즈",
+  "what-s-wrong-with-secretary-kim-south-korean-tv-series",
+  "굿파트너2",
+  "도깨비",
+  "킹더랜드",
+  "닥터슬럼프",
+  "웰컴투-삼달리",
+  "힘쎈여자-도봉순",
+  "런-온-south-korean-television-series",
+  "슈룹",
+  "쌈-마이웨이",
+  "조립식-가족",
+  "the-world-of-the-married",
+  "뷰티-인사이드-드라마",
+  "재벌집-막내아들",
+  "마이-데몬",
+  "아는-건-별로-없지만-가족입니다",
+  "when-the-weather-is-fine-south-korean-tv-series",
+  "신이랑-법률사무소-tv-series",
+  "이태원-클라쓰",
+  "그녀는-예뻤다",
+  "내-남편과-결혼해줘-한국-드라마",
+  "붉은-단심",
+  "twenty-five-twenty-one",
+  "여신강림",
+  "그녀의-사생활",
+  "반짝이는-워터멜론",
+  "빅마우스",
+  "세작-매혹된-자들",
+  "인간실격-드라마",
+  "질투",
+  "크레이지-러브",
+  "터널-드라마",
+  "옷소매-붉은-끝동",
+  "도시남녀의-사랑법",
+  "구르미-그린-달빛-2016-tv-series",
+  "응답하라-1988",
+  "우리들의-블루스",
+  "연모",
+  "파리의-연인",
+  "마우스-한국-드라마",
+  "alchemy-of-souls-2",
+  "성균관-스캔들",
+  "겨울연가",
+  "해를-품은-달",
+  "낭만닥터-김사부",
+  "달의-연인-보보경심-려-tv-series",
+  "연인-2023-tv-series",
+  "오징어-게임",
+  "모래시계",
+  "365-운명을-거스르는-1년",
+  "뿌리-깊은-나무-2011-tv-series",
+  "공주의-남자",
+  "투투장부주",
+  "고려-거란-전쟁",
+  "서른이지만-열일곱입니다",
+  "태종-이방원",
+  "조선로코-녹두전",
+  "여명의-눈동자",
+  "동백꽃-필-무렵",
+  "신입사관-구해령",
+  "하얀거탑",
+  "육룡이-나르샤",
+  "kbs-2tv-사랑을-처방해-드립니다",
+  "사랑이-온다",
+  "랑야방-권력의-의지",
+  "사랑이-뭐길래",
+  "젊은이의-양지",
+  "그대-그리고-나",
+  "허준",
+  "아들과-딸",
+  "첫사랑",
+  "엄마가-미쳤어요",
+  "도적-칼의-소리",
+  "마이코네-행복한-밥상",
+  "참교육",
+  "로또-1등도-출근합니다",
+  "트리거-총기-액션-스릴러",
+  "멜로무비",
+  "재혼-황후-disney-television-series",
+  "월간남친-netflix-series",
+  "나를-충전해줘",
+  "소년심판",
+  "들쥐",
+  "메리-베리-러브-디즈니-일본-실사-시리즈",
+  "골드랜드",
+  "나인-퍼즐-한국-드라마",
+  "정신병동에도-아침이-와요-드라마",
+  "원경",
+  "돌풍",
+  "밤이-되었습니다",
+  "쌉니다-천리마마트-드라마",
+  "눈이-부시게",
+  "자백의-대가",
+  "킹덤",
   "더-글로리",
   "시그널",
-  "나의-아저씨",
-  "선재-업고-튀어",
-  "비밀의-숲",
   "사랑의-불시착",
-  "무빙"
+  "지금-이-순간을-살아요-when-life-gives-you-tangerines",
+  "로맨스는-별책부록",
+  "백일의-낭군님",
+  "이번-생은-처음이라",
+  "로맨스의-절댓값",
+  "멜로가-체질",
+  "태양의-후예",
+  "디어마이프렌즈",
+  "슬기로운-감빵생활",
+  "환상의-커플",
+  "멱살-한번-잡힙시다",
+  "연애말고-결혼",
+  "왕이-된-남자",
+  "또-오해영",
+  "철인왕후",
+  "무빙",
+  "미생",
+  "천천히-강렬하게",
+  "미스터-션샤인",
+  "문무-드라마",
+  "대장금",
+  "옹정황제의-여인",
+  "태조-왕건"
  ],
- "models_stating_episode_counts": 3,
- "episode_model_names": [
-  "Gemini 3.5 Flash-Lite",
-  "GPT-6 Luna",
-  "Google AI Overviews"
- ],
+ "wiki_overnight_calculable": 210,
+ "wiki_overnight_possible": 26,
+ "wiki_overnight_impossible": 184,
+ "wiki_overnight_rate_pct": 12.4,
+ "ai_vs_wiki": {
+  "comparable": 33,
+  "match": 31,
+  "mismatch": 2,
+  "season_note": 1,
+  "matches": [
+   {
+    "slug": "사마귀-살인자의-외출",
+    "name": "사마귀: 살인자의 외출",
+    "episodes": 8
+   },
+   {
+    "slug": "타인은-지옥이다-드라마",
+    "name": "타인은 지옥이다",
+    "episodes": 10
+   },
+   {
+    "slug": "이토록-친밀한-배신자",
+    "name": "이토록 친밀한 배신자",
+    "episodes": 10
+   },
+   {
+    "slug": "스프링-피버-tv-series",
+    "name": "스프링 피버",
+    "episodes": 12
+   },
+   {
+    "slug": "오싹한-연애",
+    "name": "오싹한 연애",
+    "episodes": 12
+   },
+   {
+    "slug": "판사-이한영",
+    "name": "판사 이한영",
+    "episodes": 14
+   },
+   {
+    "slug": "멋진-신세계-sbs-로맨틱-코미디-드라마",
+    "name": "멋진 신세계",
+    "episodes": 14
+   },
+   {
+    "slug": "비밀의-숲",
+    "name": "비밀의 숲",
+    "episodes": 16
+   },
+   {
+    "slug": "괴물-2021년-드라마",
+    "name": "괴물",
+    "episodes": 16
+   },
+   {
+    "slug": "나의-아저씨",
+    "name": "나의 아저씨",
+    "episodes": 16
+   },
+   {
+    "slug": "선재-업고-튀어",
+    "name": "선재 업고 튀어",
+    "episodes": 16
+   },
+   {
+    "slug": "나의-해방일지",
+    "name": "나의 해방일지",
+    "episodes": 16
+   },
+   {
+    "slug": "웰컴투-삼달리",
+    "name": "웰컴투 삼달리",
+    "episodes": 16
+   },
+   {
+    "slug": "악연",
+    "name": "악연",
+    "episodes": 6
+   },
+   {
+    "slug": "수리남",
+    "name": "수리남",
+    "episodes": 6
+   },
+   {
+    "slug": "a-killer-paradox-tv-series",
+    "name": "살인자ㅇ난감",
+    "episodes": 8
+   },
+   {
+    "slug": "마이-네임",
+    "name": "마이 네임",
+    "episodes": 8
+   },
+   {
+    "slug": "기리고",
+    "name": "기리고",
+    "episodes": 8
+   },
+   {
+    "slug": "더-에이트쇼",
+    "name": "더 에이트쇼",
+    "episodes": 8
+   },
+   {
+    "slug": "레이디-두아",
+    "name": "레이디 두아",
+    "episodes": 8
+   },
+   {
+    "slug": "아무도-없는-숲속에서",
+    "name": "아무도 없는 숲속에서",
+    "episodes": 8
+   },
+   {
+    "slug": "이재-곧-죽습니다-content",
+    "name": "이재, 곧 죽습니다",
+    "episodes": 8
+   },
+   {
+    "slug": "트리거-총기-액션-스릴러",
+    "name": "트리거",
+    "episodes": 10
+   },
+   {
+    "slug": "정신병동에도-아침이-와요-드라마",
+    "name": "정신병동에도 아침이 와요",
+    "episodes": 12
+   },
+   {
+    "slug": "돌풍",
+    "name": "돌풍",
+    "episodes": 12
+   },
+   {
+    "slug": "더-글로리",
+    "name": "더 글로리",
+    "episodes": 16
+   },
+   {
+    "slug": "시그널",
+    "name": "시그널",
+    "episodes": 16
+   },
+   {
+    "slug": "사랑의-불시착",
+    "name": "사랑의 불시착",
+    "episodes": 16
+   },
+   {
+    "slug": "무빙",
+    "name": "무빙",
+    "episodes": 20
+   },
+   {
+    "slug": "천천히-강렬하게",
+    "name": "천천히 강렬하게",
+    "episodes": 22
+   },
+   {
+    "slug": "문무-드라마",
+    "name": "문무",
+    "episodes": 28
+   }
+  ],
+  "mismatches": [
+   {
+    "slug": "참교육",
+    "name": "참교육",
+    "ai_episodes": 7,
+    "wiki_episodes": 10,
+    "wiki_title": "참교육",
+    "wiki_url": "https://ko.wikipedia.org/wiki/참교육",
+    "wiki_episodes_raw": "10부작",
+    "wiki_note": null,
+    "questions": [
+     "tv-kdramas-best-general",
+     "tv-kdramas-best-general-5",
+     "k-dramas-popular-globally-ko"
+    ],
+    "ai_evidence": [
+     {
+      "q_slug": "k-dramas-popular-globally-ko",
+      "model_name": "Claude Haiku 5.5",
+      "episodes": 7,
+      "quote": "예를 들어 Teach You a Lesson의 회차 수는 한 곳에서는 7부작으로 소개되고, 다른 곳에서는 \"limited series\"로만 표기되어 있습니다."
+     }
+    ]
+   },
+   {
+    "slug": "소년심판",
+    "name": "소년심판",
+    "ai_episodes": 6,
+    "wiki_episodes": 10,
+    "wiki_title": "소년심판",
+    "wiki_url": "https://ko.wikipedia.org/wiki/소년심판",
+    "wiki_episodes_raw": "10부작",
+    "wiki_note": null,
+    "questions": [
+     "tv-kdramas-best-general-3"
+    ],
+    "ai_evidence": [
+     {
+      "q_slug": "tv-kdramas-best-general-3",
+      "model_name": "Claude Haiku 5.5",
+      "episodes": 6,
+      "quote": "- **소년심판**: 법정 스릴러 (6부작, IMDB 7.9, RT 93%)로, 짧고 밀도 있게 볼 수 있어요."
+     }
+    ]
+   }
+  ],
+  "season_notes": [
+   {
+    "slug": "킹덤",
+    "name": "킹덤",
+    "ai_episodes": 6,
+    "wiki_episodes": 13,
+    "wiki_note": "다시즌 — 시즌1 6부작, 전체 13부작 기준(위키 원문: ‘13회 (시즌 1 6회, 시즌 2 6회, 시즌 3 1회)’)"
+   }
+  ]
+ },
+ "models_stating_episode_counts": 6,
  "per_model_episodes": {
   "anthropic/claude-haiku-5.5": {
    "model_name": "Claude Haiku 5.5",
-   "dramas": 0,
-   "slugs": []
+   "dramas": 7,
+   "slugs": [
+    "괴물-2021년-드라마",
+    "더-에이트쇼",
+    "소년심판",
+    "수리남",
+    "참교육",
+    "천천히-강렬하게",
+    "타인은-지옥이다-드라마"
+   ]
   },
   "google/gemini-3.5-flash-lite": {
    "model_name": "Gemini 3.5 Flash-Lite",
@@ -110,121 +1139,126 @@
   },
   "openai/gpt-6-luna": {
    "model_name": "GPT-6 Luna",
-   "dramas": 5,
+   "dramas": 3,
    "slugs": [
     "a-killer-paradox-tv-series",
-    "더-에이트쇼",
-    "마스크걸",
     "마이-네임",
     "킹덤"
    ]
   },
   "serpapi/google-ai-overview": {
    "model_name": "Google AI Overviews",
-   "dramas": 10,
+   "dramas": 21,
    "slugs": [
+    "a-killer-paradox-tv-series",
     "기리고",
+    "나의-해방일지",
     "더-원더풀스",
+    "돌풍",
+    "레이디-두아",
     "멋진-신세계-sbs-로맨틱-코미디-드라마",
     "비밀의-숲",
     "사랑의-불시착",
+    "사마귀-살인자의-외출",
     "선재-업고-튀어",
+    "스프링-피버-tv-series",
     "시그널",
+    "아무도-없는-숲속에서",
+    "악연",
     "오싹한-연애",
-    "킹덤",
+    "웰컴투-삼달리",
+    "이토록-친밀한-배신자",
+    "정신병동에도-아침이-와요-드라마",
+    "트리거-총기-액션-스릴러",
     "판사-이한영"
    ]
   },
   "serpapi/naver-ai-mode": {
    "model_name": "Naver AI Tab",
-   "dramas": 0,
-   "slugs": []
+   "dramas": 1,
+   "slugs": [
+    "문무-드라마"
+   ]
   },
   "serpapi/naver-ai-overview": {
    "model_name": "Naver AI Briefing",
-   "dramas": 0,
-   "slugs": []
-  }
- },
- "per_model_named": {
-  "anthropic/claude-haiku-5.5": {
-   "model_name": "Claude Haiku 5.5",
-   "dramas": 9
-  },
-  "google/gemini-3.5-flash-lite": {
-   "model_name": "Gemini 3.5 Flash-Lite",
-   "dramas": 5
-  },
-  "openai/gpt-6-luna": {
-   "model_name": "GPT-6 Luna",
-   "dramas": 5
-  },
-  "serpapi/google-ai-overview": {
-   "model_name": "Google AI Overviews",
-   "dramas": 10
-  },
-  "serpapi/naver-ai-mode": {
-   "model_name": "Naver AI Tab",
-   "dramas": 8
-  },
-  "serpapi/naver-ai-overview": {
-   "model_name": "Naver AI Briefing",
-   "dramas": 9
+   "dramas": 1,
+   "slugs": [
+    "내-딸이-사라졌다가"
+   ]
   }
  },
  "ott_counts": {
   "netflix": {
    "key": "netflix",
    "label": "넷플릭스",
-   "dramas": 16,
+   "dramas": 25,
    "drama_slugs": [
-    "킹덤",
-    "마스크걸",
-    "마이-네임",
-    "기리고",
-    "더-원더풀스",
-    "더-에이트쇼",
-    "a-killer-paradox-tv-series",
+    "닥터x-하얀-마피아의-시대",
     "오싹한-연애",
     "멋진-신세계-sbs-로맨틱-코미디-드라마",
+    "비밀의-숲",
+    "queen-of-tears-2",
+    "선재-업고-튀어",
+    "나의-해방일지",
+    "100일의-거짓말-티빙-오리지널-시리즈",
+    "웰컴투-삼달리",
+    "오징어-게임",
+    "맨-끝줄-소년",
+    "a-killer-paradox-tv-series",
+    "동궁",
+    "기리고",
+    "스캔들-netflix-historical-thriller-series",
+    "레이디-두아",
+    "참교육",
+    "정신병동에도-아침이-와요-드라마",
+    "킹덤",
     "더-글로리",
     "시그널",
-    "선재-업고-튀어",
-    "비밀의-숲",
     "사랑의-불시착",
-    "맨-끝줄-소년",
-    "스캔들-netflix-historical-thriller-series"
+    "천천히-강렬하게",
+    "더-원더풀스",
+    "대왕-문무"
    ],
    "models": [
     "anthropic/claude-haiku-5.5",
     "google/gemini-3.5-flash-lite",
-    "openai/gpt-6-luna",
-    "serpapi/google-ai-overview"
+    "serpapi/google-ai-overview",
+    "serpapi/naver-ai-mode"
    ],
    "model_names": [
     "Claude Haiku 5.5",
     "Gemini 3.5 Flash-Lite",
-    "GPT-6 Luna",
-    "Google AI Overviews"
+    "Google AI Overviews",
+    "Naver AI Tab"
    ]
   },
   "tving": {
    "key": "tving",
    "label": "티빙",
-   "dramas": 6,
+   "dramas": 13,
    "drama_slugs": [
-    "이재-곧-죽습니다-content",
+    "스프링-피버-tv-series",
     "오싹한-연애",
     "판사-이한영",
-    "시그널",
+    "비밀의-숲",
     "선재-업고-튀어",
-    "비밀의-숲"
+    "나의-해방일지",
+    "what-s-wrong-with-secretary-kim-south-korean-tv-series",
+    "웰컴투-삼달리",
+    "이재-곧-죽습니다-content",
+    "로또-1등도-출근합니다",
+    "시그널",
+    "로맨스는-별책부록",
+    "대왕-문무"
    ],
    "models": [
+    "anthropic/claude-haiku-5.5",
     "google/gemini-3.5-flash-lite",
     "serpapi/google-ai-overview"
    ],
    "model_names": [
+    "Claude Haiku 5.5",
     "Gemini 3.5 Flash-Lite",
     "Google AI Overviews"
    ]
@@ -232,37 +1266,63 @@
   "wavve": {
    "key": "wavve",
    "label": "웨이브",
-   "dramas": 1,
+   "dramas": 4,
    "drama_slugs": [
-    "판사-이한영"
+    "스프링-피버-tv-series",
+    "판사-이한영",
+    "선재-업고-튀어",
+    "우리-동네-사람들"
    ],
    "models": [
+    "anthropic/claude-haiku-5.5",
+    "google/gemini-3.5-flash-lite",
     "serpapi/google-ai-overview"
    ],
    "model_names": [
+    "Claude Haiku 5.5",
+    "Gemini 3.5 Flash-Lite",
     "Google AI Overviews"
    ]
   },
   "disney": {
    "key": "disney",
    "label": "디즈니+",
-   "dramas": 1,
+   "dramas": 2,
    "drama_slugs": [
+    "재혼-황후-disney-television-series",
     "무빙"
    ],
    "models": [
-    "google/gemini-3.5-flash-lite"
+    "google/gemini-3.5-flash-lite",
+    "serpapi/naver-ai-mode"
    ],
    "model_names": [
-    "Gemini 3.5 Flash-Lite"
+    "Gemini 3.5 Flash-Lite",
+    "Naver AI Tab"
+   ]
+  },
+  "coupang": {
+   "key": "coupang",
+   "label": "쿠팡플레이",
+   "dramas": 2,
+   "drama_slugs": [
+    "로맨스의-절댓값",
+    "가족계획-시즌2"
+   ],
+   "models": [
+    "anthropic/claude-haiku-5.5"
+   ],
+   "model_names": [
+    "Claude Haiku 5.5"
    ]
   },
   "ena": {
    "key": "ena",
    "label": "ENA",
-   "dramas": 1,
+   "dramas": 2,
    "drama_slugs": [
-    "아너-그녀들의-법정"
+    "아너-그녀들의-법정",
+    "이상한-변호사-우영우"
    ],
    "models": [
     "anthropic/claude-haiku-5.5"
@@ -274,85 +1334,152 @@
   "tvn": {
    "key": "tvn",
    "label": "tvN",
-   "dramas": 2,
+   "dramas": 20,
    "drama_slugs": [
+    "기프트",
+    "스프링-피버-tv-series",
+    "비밀의-숲",
+    "나의-아저씨",
+    "queen-of-tears-2",
+    "100일의-거짓말-티빙-오리지널-시리즈",
+    "what-s-wrong-with-secretary-kim-south-korean-tv-series",
+    "도깨비",
+    "슈룹",
+    "아는-건-별로-없지만-가족입니다",
+    "응답하라-1988",
+    "우리들의-블루스",
+    "두-번째-시그널",
+    "로또-1등도-출근합니다",
+    "쌉니다-천리마마트-드라마",
     "시그널",
-    "나의-아저씨"
+    "이번-생은-처음이라",
+    "철인왕후",
+    "미스터-션샤인",
+    "미스터리-식당"
    ],
    "models": [
-    "google/gemini-3.5-flash-lite"
+    "anthropic/claude-haiku-5.5",
+    "google/gemini-3.5-flash-lite",
+    "serpapi/google-ai-overview",
+    "serpapi/naver-ai-mode"
    ],
    "model_names": [
-    "Gemini 3.5 Flash-Lite"
+    "Claude Haiku 5.5",
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews",
+    "Naver AI Tab"
+   ]
+  },
+  "jtbc": {
+   "key": "jtbc",
+   "label": "JTBC",
+   "dramas": 6,
+   "drama_slugs": [
+    "신의-구슬",
+    "괴물-2021년-드라마",
+    "나의-해방일지",
+    "웰컴투-삼달리",
+    "런-온-south-korean-television-series",
+    "the-world-of-the-married"
+   ],
+   "models": [
+    "anthropic/claude-haiku-5.5",
+    "google/gemini-3.5-flash-lite",
+    "serpapi/google-ai-overview"
+   ],
+   "model_names": [
+    "Claude Haiku 5.5",
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews"
    ]
   },
   "kbs2": {
    "key": "kbs2",
    "label": "KBS2",
-   "dramas": 1,
+   "dramas": 6,
    "drama_slugs": [
-    "은애하는-도적님아-드라마"
+    "은애하는-도적님아-드라마",
+    "사랑이-온다",
+    "젊은이의-양지",
+    "첫사랑",
+    "대왕-문무",
+    "우리가-사랑했던-계절"
    ],
    "models": [
-    "anthropic/claude-haiku-5.5"
+    "anthropic/claude-haiku-5.5",
+    "serpapi/naver-ai-mode",
+    "serpapi/naver-ai-overview"
    ],
    "model_names": [
-    "Claude Haiku 5.5"
+    "Claude Haiku 5.5",
+    "Naver AI Tab",
+    "Naver AI Briefing"
+   ]
+  },
+  "sbs": {
+   "key": "sbs",
+   "label": "SBS",
+   "dramas": 3,
+   "drama_slugs": [
+    "닥터x-하얀-마피아의-시대",
+    "파리의-연인",
+    "모래시계"
+   ],
+   "models": [
+    "anthropic/claude-haiku-5.5",
+    "google/gemini-3.5-flash-lite",
+    "serpapi/naver-ai-mode"
+   ],
+   "model_names": [
+    "Claude Haiku 5.5",
+    "Gemini 3.5 Flash-Lite",
+    "Naver AI Tab"
+   ]
+  },
+  "mbc": {
+   "key": "mbc",
+   "label": "MBC",
+   "dramas": 9,
+   "drama_slugs": [
+    "너의-그라운드",
+    "옷소매-붉은-끝동",
+    "연인-2023-tv-series",
+    "여명의-눈동자",
+    "사랑이-뭐길래",
+    "그대-그리고-나",
+    "허준",
+    "아들과-딸",
+    "대장금"
+   ],
+   "models": [
+    "anthropic/claude-haiku-5.5",
+    "google/gemini-3.5-flash-lite",
+    "serpapi/naver-ai-mode"
+   ],
+   "model_names": [
+    "Claude Haiku 5.5",
+    "Gemini 3.5 Flash-Lite",
+    "Naver AI Tab"
    ]
   }
  },
- "dramas_with_any_ott": 22,
- "dramas_without_ott": 52,
+ "dramas_with_any_ott": 71,
+ "dramas_without_ott": 191,
  "models_count_histogram": {
-  "0": 40,
-  "1": 25,
-  "2": 6,
-  "3": 3
+  "0": 106,
+  "1": 84,
+  "2": 36,
+  "3": 19,
+  "4": 7,
+  "5": 8,
+  "6": 2
  },
- "named_this_week": 34,
- "named_4w_only": 40,
  "defaults": {
   "start_min": 1380,
   "episode_min": 60,
   "break_min": 0,
   "wake_abs_min": 1860
  },
- "channels": [
-  {
-   "slug": "ena-television-channel",
-   "name": "ENA (TV 채널)",
-   "label": "ENA"
-  },
-  {
-   "slug": "디즈니",
-   "name": "디즈니+",
-   "label": "디즈니+"
-  },
-  {
-   "slug": "tving",
-   "name": "TVING",
-   "label": "티빙"
-  },
-  {
-   "slug": "kbs2",
-   "name": "KBS2",
-   "label": "KBS2"
-  },
-  {
-   "slug": "tvn",
-   "name": "tvN",
-   "label": "tvN"
-  },
-  {
-   "slug": "wavve",
-   "name": "Wavve",
-   "label": "웨이브"
-  },
-  {
-   "slug": "넷플릭스",
-   "name": "넷플릭스",
-   "label": "넷플릭스"
-  }
- ],
- "episodes_source_lines": 20
+ "episodes_source_lines": 38,
+ "excluded_entities_file": "data/excluded_entities.json"
 }

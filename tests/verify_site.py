@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""한 밤 (HANBAM) — Playwright 자동 검증 + 스크린샷.
+"""한 밤 (HANBAM) v2 — Playwright 자동 검증 + 스크린샷.
 
 로컬 HTTP 서버(docs/)를 띄우고
   - 데스크톱 1440×900
   - 모바일 390×844 / 360×740
-에서 가로 넘침 0 · 콘솔 에러 0 · [밤새 ▶] 시뮬레이션 · 필터 · 내 목록(localStorage)
-· 결과 카드 PNG · .ics · 상세/질문/404 · 출처 표기 100% 를 확인한다.
+에서 가로 넘침 0 · 콘솔 에러 0 · [밤새 ▶] 시뮬레이션 · 위키 실측 런타임/토글 · 장르 칩 필터 ·
+필터 · 내 목록(localStorage) · 결과 카드 PNG · .ics · 상세/질문 8개/404 · 출처 표기 100% 를 확인한다.
 
-스크린샷(6장)은 docs/screenshots/ 와 /workspace/tmp/hanbam/ 에 저장.
+스크린샷은 docs/screenshots/ 와 /workspace/tmp/hanbam/ 에 저장.
 """
 import json
 import os
@@ -26,11 +26,17 @@ DOCS = ROOT / "docs"
 SHOTS = DOCS / "screenshots"
 TMP = Path("/workspace/tmp/hanbam") if Path("/workspace").exists() else ROOT / "tmp" / "hanbam"
 ATTR = "출처: GenRank.com"
-Q_URL = "https://www.genrank.com/ko-kr/q/tv-kdramas-best-general"
 SLUG = "tv-kdramas-best-general"
+Q_URL = "https://www.genrank.com/ko-kr/q/tv-kdramas-best-general"
 
 os.environ.setdefault("PLAYWRIGHT_BROWSERS_PATH", "/workspace/work/pw")
 sys.path.insert(0, "/workspace/work/pylibs")
+# 이 실행 환경에서 Chromium 이 요구하는 공유 라이브러리 경로(있을 때만)
+_lib_dirs = [d for d in ("/workspace/tmp/browserlibs/usr/lib/x86_64-linux-gnu",
+                         "/workspace/work/sysroot/usr/lib/x86_64-linux-gnu") if os.path.isdir(d)]
+if _lib_dirs:
+    _cur = os.environ.get("LD_LIBRARY_PATH", "")
+    os.environ["LD_LIBRARY_PATH"] = ":".join(_lib_dirs + ([_cur] if _cur else []))
 try:
     from playwright.sync_api import sync_playwright
 except Exception as e:  # noqa: BLE001
@@ -132,7 +138,7 @@ CONTRAST_JS = """
 
 TAP_JS = """
 () => {
-  const sel = 'button, select, input[type="range"], .chip, .tab, .mini-link, .ghost-btn, .save-btn, .tabbar a, .si-name, .card h3 a, .seg label, .chk, .gr-link';
+  const sel = 'button, select, input[type="range"], .chip, .tab, .mini-link, .ghost-btn, .save-btn, .tabbar a, .si-name, .card h3 a, .seg label, .chk, .gr-link, a.src-badge, .g-link, .runtime-toggle, .match-details summary, .infobox-raw summary';
   const out = [];
   for (const e of Array.from(document.querySelectorAll(sel))) {
     if (e.offsetParent === null) continue;
@@ -148,12 +154,21 @@ TAP_JS = """
 
 def main() -> int:
     stats = json.loads((ROOT / "data" / "stats.json").read_text(encoding="utf-8"))
-    dramas = json.loads((ROOT / "data" / "dramas.json").read_text(encoding="utf-8"))["dramas"]
+    doc = json.loads((ROOT / "data" / "dramas.json").read_text(encoding="utf-8"))
+    dramas = doc["dramas"]
+    questions = doc["questions"]
     by_slug = {d["slug"]: d for d in dramas}
-    known18 = [d for d in dramas if d["episodes"] is not None]
-    unknown56 = [d for d in dramas if d["episodes"] is None]
+    qstats = {x["slug"]: x for x in stats["questions"]}
+    n_dramas = len(dramas)
     netflix_set = set(stats["ott_counts"]["netflix"]["drama_slugs"])
     tving_set = set(stats["ott_counts"]["tving"]["drama_slugs"])
+    unknown_slugs = [d["slug"] for d in dramas if d["episodes"] is None]
+
+    def pick(genre, n=5):
+        pool = [d for d in dramas if (genre == "all" or genre in d["questions"]) and d["episodes"] is not None]
+        pool.sort(key=lambda d: (-d["models_count"], -d["ai_mention_count"], d["episodes"],
+                                 -(d["mentions_4w_total"] or 0), d["name"]))
+        return pool[:n]
 
     httpd = serve()
     base = f"http://127.0.0.1:{httpd.server_address[1]}/hanbam"
@@ -179,28 +194,60 @@ def main() -> int:
         html_text = page.content()
         check("데스크톱 홈 '출처: GenRank.com' (HTML 원문) 1회 이상", ATTR in html_text)
         check("데스크톱 홈 '출처: GenRank.com' (보이는 텍스트)", ATTR in page.inner_text("body"))
-        check("홈 카드 74개", page.locator(".card").count() == 74, page.locator(".card").count())
-        check("홈 회차 확인 배지 18개", page.locator(".badge.ep").count() == 18, page.locator(".badge.ep").count())
-        check("홈 회차 수 미언급 56개", page.locator(".badge.unknown:has-text('회차 수 미언급')").count() == 56)
+        check(f"홈 카드 {n_dramas}개", page.locator(".card").count() == n_dramas, page.locator(".card").count())
+        check("홈 회차 배지 212개(위키 210 + AI 원문 2)", page.locator(".badge.ep").count() == 212, page.locator(".badge.ep").count())
+        check("홈 회차 미확인 배지 50개", page.locator(".badge.unknown:has-text('회차 미확인')").count() == 50)
+        check("홈 카드 위키 실측 배지 210개", page.locator(".card .src-badge.wiki").count() == 210, page.locator(".card .src-badge.wiki").count())
+        check("홈 카드 AI 원문만 배지 2개", page.locator(".card .src-badge.ai").count() == 2, page.locator(".card .src-badge.ai").count())
+        check("홈 카드 미확인 배지 50개", page.locator(".card .src-badge.none").count() == 50, page.locator(".card .src-badge.none").count())
+        check("홈 카드 위키 실측 배지는 ko.wikipedia 문서로 링크",
+              page.locator('.card .src-badge.wiki[href^="https://ko.wikipedia.org/wiki/"]').count() == 210)
         check("기본 선택 드라마 = 더 글로리", page.locator("#drama-select").input_value() == "더-글로리", page.locator("#drama-select").input_value())
         check("첫 화면: 시계·선택·[밤새 ▶]·끝나는 시각 모두 뷰포트 안",
               all(page.locator(s).bounding_box() and page.locator(s).bounding_box()["y"] + page.locator(s).bounding_box()["height"] <= 900
                   for s in ["#sky", "#drama-select", "#run-btn", "#result-main"]))
         check("초기 결과 문구", text_of(page, "#result-main") == "다음 날 오후 3:00에 끝납니다", text_of(page, "#result-main"))
         check("초기 kicker", text_of(page, "#result-kicker") == "23:00에 시작하면", text_of(page, "#result-kicker"))
-        check("초기 부제", text_of(page, "#result-sub") == "16부작 · 1화 60분 · 쉬는 시간 0분 · 총 16시간", text_of(page, "#result-sub"))
+        check("초기 부제(위키 회차 16·분량 미확인 → 60분 가정)",
+              text_of(page, "#result-sub") == "16부작 · 1화 60분 (분량 미확인·가정) · 쉬는 시간 0분 · 총 16시간", text_of(page, "#result-sub"))
         check("초기 판정", text_of(page, "#verdict") == "밤샘 실패 — 기상 07:00을 8시간 넘겨요", text_of(page, "#verdict"))
+        check("결과 출처 배지 = 위키 실측 · 분량 미확인 링크",
+              text_of(page, "#result-source") == "위키 실측 · 분량 미확인"
+              and "ko.wikipedia.org/wiki/" in (page.locator("#result-source").get_attribute("href") or ""),
+              text_of(page, "#result-source"))
         check("홈: 결과 배지 옆 GenRank 직접 링크(원문 근거·원 질문)",
               page.locator('#result .verdict-row .gr-link[href="https://www.genrank.com/ko-kr/e/더-글로리"]').count() >= 1
               and page.locator(f'#result .verdict-row .gr-link[href="{Q_URL}"]').count() >= 1)
-        check("홈: 카드 배지 옆 GenRank 직접 링크 74×2", page.locator('.card .card-badge-col .gr-link').count() == 148,
+        check(f"홈: 카드 배지 옆 GenRank 직접 링크 {n_dramas}×2",
+              page.locator('.card .card-badge-col .gr-link').count() == n_dramas * 2,
               page.locator('.card .card-badge-col .gr-link').count())
-        check("홈: 정적 스냅샷 즉시 표시 안내 문구", "정적 스냅샷 기반이라 느린 응답·API 실패 화면 없이 즉시 표시됩니다 · 오류 시 재현: pipeline/fetch_genrank.py" in page.inner_text("#snapshot-note"))
-        check("핵심 문장 배너", "회차 수까지 말한 건 3/6 모델" in page.inner_text(".fact-line") and "절반 이상(10편)은 밤 하나에 안 끝납니다" in page.inner_text(".fact-line"))
+        snap_note = "정적 스냅샷 기반이라 느린 응답·API 실패 화면 없이 즉시 표시됩니다 · 오류 시 재현: pipeline/fetch_genrank.py"
+        check("홈: 정적 스냅샷 즉시 표시 안내 문구", snap_note in page.inner_text("#snapshot-note"))
+        fact = page.inner_text(".fact-line")
+        check("핵심 문장 배너(262편 · 위키 210편 · 26편 12.4%)",
+              "한국 드라마 262편" in fact and "위키백과에서 회차 수를 확인한 210편" in fact and "26편(12.4%)" in fact, fact[:160])
         check("측정 주 표기", "측정 주 2026-12-27" in page.inner_text("body"))
+        check("장르별 실측 밤샘률 8행", page.locator("#genre-table .genre-row").count() == 8, page.locator("#genre-table .genre-row").count())
+        check("교차검증 불일치 2건 카드", page.locator("#crosscheck .mismatch").count() == 2, page.locator("#crosscheck .mismatch").count())
+        check("교차검증 섹션 문구(31편 일치·2편 불일치·킹덤)",
+              "31편 일치" in page.inner_text("#crosscheck") and "2편 불일치" in page.inner_text("#crosscheck") and "킹덤" in page.inner_text("#crosscheck"))
+        check("장르 칩 9개(전체+8질문)", page.locator("#genre-chips .genre-chip").count() == 9)
+        check("위키 실측 분량 토글: 더 글로리는 분량 미확인이라 비활성",
+              page.locator("#runtime-toggle").is_disabled() and "위키 실측 분량 없음" in text_of(page, "#runtime-toggle"))
+        check("분량 미확인 드라마는 1화 길이 라디오 활성", not page.locator('input[name="ep-min"][value="45"]').is_disabled())
 
         page.screenshot(path=str(SHOTS / "desktop_clock_1440.png"))
         page.screenshot(path=str(TMP / "desktop_clock_1440.png"))
+
+        # --- 섹션 스크린샷(장르표·교차검증) ---
+        page.evaluate("document.documentElement.style.scrollBehavior = 'auto'; document.getElementById('genres').scrollIntoView({ block: 'start' }); window.scrollBy(0, -8);")
+        page.wait_for_timeout(200)
+        page.screenshot(path=str(SHOTS / "desktop_genres_1440.png"))
+        page.evaluate("document.getElementById('crosscheck').scrollIntoView({ block: 'start' }); window.scrollBy(0, -8);")
+        page.wait_for_timeout(200)
+        page.screenshot(path=str(SHOTS / "desktop_crosscheck_1440.png"))
+        page.evaluate("window.scrollTo(0, 0);")
+        page.wait_for_timeout(150)
 
         # --- [밤새 ▶] 시뮬레이션 ---
         page.evaluate("""() => { window.__phases = []; const sky = document.getElementById('sky');
@@ -221,105 +268,199 @@ def main() -> int:
         page.screenshot(path=str(SHOTS / "desktop_result_1440.png"))
         page.screenshot(path=str(TMP / "desktop_result_1440.png"))
 
-        # --- 8부작 비교 토글 ---
-        page.locator('.quick-chip[data-slug="마스크걸"]').click()
-        page.wait_for_timeout(100)
-        check("마스크걸 7부작 → 다음 날 아침 6:00", text_of(page, "#result-main") == "다음 날 아침 6:00에 끝납니다", text_of(page, "#result-main"))
-        check("마스크걸 판정 → 밤샘 가능(1시간 먼저)", text_of(page, "#verdict") == "밤샘 가능 — 기상 07:00보다 1시간 먼저 끝나요", text_of(page, "#verdict"))
-        check("결과 배지 옆 GenRank 링크가 선택 드라마로 갱신(마스크걸)",
-              "마스크걸" in (page.locator("#result-entity-link").get_attribute("href") or ""))
-        page.locator('.quick-chip[data-slug="킹덤"]').click()
-        page.wait_for_timeout(100)
-        check("킹덤 6부작 → 다음 날 아침 5:00", text_of(page, "#result-main") == "다음 날 아침 5:00에 끝납니다", text_of(page, "#result-main"))
-        check("킹덤 판정 → 밤샘 가능(2시간 먼저)", text_of(page, "#verdict") == "밤샘 가능 — 기상 07:00보다 2시간 먼저 끝나요", text_of(page, "#verdict"))
-        page.locator('.quick-chip[data-slug="마이-네임"]').click()
-        page.wait_for_timeout(100)
-        check("마이 네임 8부작 → 다음 날 아침 7:00", text_of(page, "#result-main") == "다음 날 아침 7:00에 끝납니다", text_of(page, "#result-main"))
-        check("마이 네임 판정 → 딱 07:00", text_of(page, "#verdict") == "밤샘 가능 — 딱 기상 시간 07:00에 끝나요", text_of(page, "#verdict"))
-        page.locator('.quick-chip[data-slug="시그널"]').click()
-        page.wait_for_timeout(100)
-        check("시그널 16부작 → 다음 날 오후 3:00", text_of(page, "#result-main") == "다음 날 오후 3:00에 끝납니다", text_of(page, "#result-main"))
-        page.locator('.quick-chip[data-slug="더-글로리"]').click()
-        page.wait_for_timeout(100)
-        check("퀵칩으로 더 글로리 복귀", text_of(page, "#result-main") == "다음 날 오후 3:00에 끝납니다")
-
-        # --- 회차 수 미언급 선택 ---
-        unknown_first = unknown56[0]
-        page.select_option("#drama-select", unknown_first["slug"])
-        page.wait_for_timeout(100)
-        check("회차 수 미언급 드라마 → 계산 불가 표시", text_of(page, "#result-main") == "회차 수 미언급" and page.locator("#run-btn").is_disabled(),
-              text_of(page, "#result-main"))
-        check("회차 수 미언급 → 공유 카드·.ics 비활성", page.locator("#btn-card").is_disabled() and page.locator("#btn-ics").is_disabled())
-        page.select_option("#drama-select", "더-글로리")
-        page.wait_for_timeout(100)
-
-        # --- 슬라이더·기준 즉시 재계산 ---
-        page.evaluate("() => { const r = document.getElementById('start-range'); r.value = '1200'; r.dispatchEvent(new Event('input', { bubbles: true })); }")
-        page.wait_for_timeout(100)
-        check("시작 20:00 → output 20:00", text_of(page, "#start-out") == "20:00", text_of(page, "#start-out"))
-        check("시작 20:00 → 다음 날 낮 12:00 종료", text_of(page, "#result-main") == "다음 날 낮 12:00에 끝납니다", text_of(page, "#result-main"))
-        check("시작 20:00 → 밤샘 실패(5시간 초과)", "밤샘 실패 — 기상 07:00을 5시간 넘겨요" == text_of(page, "#verdict"), text_of(page, "#verdict"))
-        page.locator('input[name="ep-min"][value="45"]').check(force=True)
-        page.wait_for_timeout(80)
-        page.locator('input[name="break-min"][value="10"]').check(force=True)
-        page.wait_for_timeout(80)
-        exp_total = 16 * 45 + 15 * 10
-        exp_abs = 1200 + exp_total
-        exp_clock = f"{(exp_abs % 1440) // 60:02d}:{exp_abs % 60:02d}"
-        check("45분·10분 → 총 14시간 30분", text_of(page, "#result-sub") == "16부작 · 1화 45분 · 쉬는 시간 10분 · 총 14시간 30분", text_of(page, "#result-sub"))
-        check("45분·10분 → 종료 시각 재계산", text_of(page, "#span-end") == exp_clock, f'{text_of(page, "#span-end")} vs {exp_clock}')
-        check("계산식 표시", text_of(page, "#calc-note") == "16화 × 45분 + 쉬는 시간 10분 × 15번 = 14시간 30분", text_of(page, "#calc-note"))
-        # 기본값 복원
-        page.evaluate("() => { const r = document.getElementById('start-range'); r.value = '1380'; r.dispatchEvent(new Event('input', { bubbles: true })); }")
-        page.locator('input[name="ep-min"][value="60"]').check(force=True)
-        page.locator('input[name="break-min"][value="0"]').check(force=True)
-        page.wait_for_timeout(100)
-        check("기본값 복원 → 다음 날 오후 3:00", text_of(page, "#result-main") == "다음 날 오후 3:00에 끝납니다", text_of(page, "#result-main"))
-        check("기본값 복원 → 밤샘가능 8", text_of(page, "#tab-possible-count") == "8" and text_of(page, "#nav-possible-count") == "8")
-
-        # --- 목록 탭 ---
-        page.locator('.tab[data-tab="possible"]').click()
+        # --- 위키 실측 런타임이 있는 드라마: 판사 이한영 (14부작 · 90분) ---
+        page.select_option("#drama-select", "판사-이한영")
         page.wait_for_timeout(120)
-        check("탭: 밤샘 가능 = 8편", visible_cards(page) == 8, visible_cards(page))
+        check("판사 이한영: 위키 실측 90분 기본 적용",
+              text_of(page, "#result-sub") == "14부작 · 1화 90분 (위키 실측) · 쉬는 시간 0분 · 총 21시간", text_of(page, "#result-sub"))
+        check("판사 이한영: 23:00 + 21시간 → 다음 날 밤 8:00",
+              text_of(page, "#result-main") == "다음 날 밤 8:00에 끝납니다" and text_of(page, "#verdict") == "밤샘 실패 — 기상 07:00을 13시간 넘겨요",
+              f'{text_of(page, "#result-main")} / {text_of(page, "#verdict")}')
+        check("판사 이한영: 결과 출처 배지 '위키 실측 · 회당 90분' + 위키 문서 링크",
+              text_of(page, "#result-source") == "위키 실측 · 회당 90분"
+              and "ko.wikipedia.org/wiki/" in (page.locator("#result-source").get_attribute("href") or ""),
+              text_of(page, "#result-source"))
+        check("판사 이한영: 런타임 토글 활성·pressed=true, 1화 길이 라디오 비활성",
+              (not page.locator("#runtime-toggle").is_disabled())
+              and page.locator("#runtime-toggle").get_attribute("aria-pressed") == "true"
+              and page.locator('input[name="ep-min"][value="45"]').is_disabled()
+              and "회당 90분" in text_of(page, "#runtime-toggle"))
+        check("판사 이한영: 엔티티 링크 갱신",
+              "%ED%8C%90%EC%82%AC" in (page.locator("#result-entity-link").get_attribute("href") or "")
+              or "판사" in (page.locator("#result-entity-link").get_attribute("href") or ""))
+
+        # 토글로 수동 1화 길이 덮어쓰기
+        page.locator("#runtime-toggle").click()
+        page.wait_for_timeout(120)
+        check("토글 끄기 → 수동 60분(직접 선택)",
+              text_of(page, "#result-sub") == "14부작 · 1화 60분 (직접 선택) · 쉬는 시간 0분 · 총 14시간", text_of(page, "#result-sub"))
+        check("토글 끄기 → 다음 날 오후 1:00", text_of(page, "#result-main") == "다음 날 오후 1:00에 끝납니다", text_of(page, "#result-main"))
+        check("토글 끄기 → aria-pressed=false, 라디오 활성",
+              page.locator("#runtime-toggle").get_attribute("aria-pressed") == "false"
+              and not page.locator('input[name="ep-min"][value="45"]').is_disabled())
+        page.locator('input[name="ep-min"][value="45"]').check(force=True)
+        page.wait_for_timeout(120)
+        check("45분 직접 선택 → 14화 × 45분 = 10시간 30분 → 다음 날 오전 9:30",
+              text_of(page, "#result-sub") == "14부작 · 1화 45분 (직접 선택) · 쉬는 시간 0분 · 총 10시간 30분"
+              and text_of(page, "#result-main") == "다음 날 오전 9:30에 끝납니다"
+              and text_of(page, "#verdict") == "밤샘 실패 — 기상 07:00을 2시간 30분 넘겨요",
+              f'{text_of(page, "#result-sub")} / {text_of(page, "#result-main")} / {text_of(page, "#verdict")}')
+        check("계산식 표시(45분 수동)",
+              text_of(page, "#calc-note") == "14화 × 45분 = 10시간 30분", text_of(page, "#calc-note"))
+        page.locator("#runtime-toggle").click()
+        page.wait_for_timeout(120)
+        check("토글 다시 켜기 → 위키 실측 90분 복귀",
+              page.locator("#runtime-toggle").get_attribute("aria-pressed") == "true"
+              and text_of(page, "#result-main") == "다음 날 밤 8:00에 끝납니다"
+              and page.locator('input[name="ep-min"][value="45"]').is_disabled(),
+              text_of(page, "#result-main"))
+        # 수동 60분으로 되돌려 두고 다시 위키 모드로
+        page.locator("#runtime-toggle").click()
+        page.wait_for_timeout(80)
+        page.locator('input[name="ep-min"][value="60"]').check(force=True)
+        page.wait_for_timeout(80)
+        page.locator("#runtime-toggle").click()
+        page.wait_for_timeout(80)
+        check("수동 60분 후 토글 켜기 → 위키 실측 90분",
+              page.locator("#runtime-toggle").get_attribute("aria-pressed") == "true"
+              and text_of(page, "#result-main") == "다음 날 밤 8:00에 끝납니다")
+
+        # --- 범위 분량 중간값: D.P. 12부작(시즌1·2) · 45~50분 → 48분 ---
+        page.select_option("#drama-select", "d-p")
+        page.wait_for_timeout(120)
+        check("D.P.: 12부작(다시즌 합산) · 회당 48분(45~50 중간값)",
+              text_of(page, "#result-sub") == "12부작 · 1화 48분 (위키 실측) · 쉬는 시간 0분 · 총 9시간 36분", text_of(page, "#result-sub"))
+        check("D.P.: 23:00 + 9시간 36분 → 다음 날 아침 8:36 · 1시간 36분 초과",
+              text_of(page, "#result-main") == "다음 날 아침 8:36에 끝납니다"
+              and text_of(page, "#verdict") == "밤샘 실패 — 기상 07:00을 1시간 36분 넘겨요",
+              f'{text_of(page, "#result-main")} / {text_of(page, "#verdict")}')
+        check("D.P.: 결과 메모에 다시즌 안내", "다시즌" in text_of(page, "#result-note") and "시즌1 6부작" in text_of(page, "#result-note"), text_of(page, "#result-note"))
+
+        page.select_option("#drama-select", "마스크걸")
+        page.wait_for_timeout(120)
+        check("마스크걸 7부작(위키·분량 미확인 → 60분) → 다음 날 아침 6:00",
+              text_of(page, "#result-main") == "다음 날 아침 6:00에 끝납니다"
+              and text_of(page, "#verdict") == "밤샘 가능 — 기상 07:00보다 1시간 먼저 끝나요", text_of(page, "#result-main"))
+        check("마스크걸 출처 배지 '위키 실측 · 분량 미확인'", text_of(page, "#result-source") == "위키 실측 · 분량 미확인")
+        page.select_option("#drama-select", "기리고")
+        page.wait_for_timeout(120)
+        check("기리고 8부작 → 딱 아침 7:00",
+              text_of(page, "#result-main") == "다음 날 아침 7:00에 끝납니다"
+              and text_of(page, "#verdict") == "밤샘 가능 — 딱 기상 시간 07:00에 끝나요", text_of(page, "#result-main"))
+        page.select_option("#drama-select", "킹덤")
+        page.wait_for_timeout(120)
+        check("킹덤 13화(다시즌 전체) → 다음 날 낮 12:00 · 5시간 초과",
+              text_of(page, "#result-main") == "다음 날 낮 12:00에 끝납니다"
+              and text_of(page, "#verdict") == "밤샘 실패 — 기상 07:00을 5시간 넘겨요", text_of(page, "#result-main"))
+        page.select_option("#drama-select", "더-원더풀스")
+        page.wait_for_timeout(120)
+        check("더 원더풀스(AI 원문만 8부작) → 아침 7:00 · 배지 'AI 원문만 · 8부작'",
+              text_of(page, "#result-main") == "다음 날 아침 7:00에 끝납니다"
+              and text_of(page, "#result-source") == "AI 원문만 · 8부작"
+              and "src-badge ai" in (page.locator("#result-source").get_attribute("class") or ""),
+              f'{text_of(page, "#result-main")} / {text_of(page, "#result-source")}')
+        check("AI 원문만 배지는 링크 없음", page.locator("#result-source").get_attribute("href") is None)
+
+        page.select_option("#drama-select", "퍼펙트-크라운")
+        page.wait_for_timeout(120)
+        check("미확인 드라마 → '미확인 — 회차 정보 없음'·계산 불가·버튼 비활성",
+              text_of(page, "#result-main") == "미확인 — 회차 정보 없음" and page.locator("#run-btn").is_disabled()
+              and page.locator("#btn-card").is_disabled() and page.locator("#btn-ics").is_disabled(),
+              text_of(page, "#result-main"))
+        check("미확인 드라마 출처 배지 '미확인'", text_of(page, "#result-source") == "미확인")
+
+        page.select_option("#drama-select", "더-글로리")
+        page.wait_for_timeout(150)
+        check("더 글로리 복귀 → 다음 날 오후 3:00", text_of(page, "#result-main") == "다음 날 오후 3:00에 끝납니다", text_of(page, "#result-main"))
+        check("기본 기준 밤샘가능 28", text_of(page, "#tab-possible-count") == "28" and text_of(page, "#nav-possible-count") == "28",
+              f'{text_of(page, "#tab-possible-count")} / {text_of(page, "#nav-possible-count")}')
+
+        # --- 장르 칩 필터 (+ 빠른 선택·드롭다운 연동) ---
+        page.locator('#genre-chips .genre-chip[data-genre="tv-kdramas-best-general-4"]').click()
+        page.wait_for_timeout(150)
+        check("장르 칩 '사극' → 카드 46편", visible_cards(page) == 46, visible_cards(page))
+        check("장르 칩 '사극' → 목록 상태 문구", "사극" in text_of(page, "#list-status") and "46편 표시 중" in text_of(page, "#list-status"), text_of(page, "#list-status"))
+        check("장르 칩 '사극' → aria-pressed", page.locator('#genre-chips .genre-chip[data-genre="tv-kdramas-best-general-4"]').get_attribute("aria-pressed") == "true")
+        check("장르 칩 '사극' → 드롭다운 옵션 46개", page.locator("#drama-select option").count() == 46, page.locator("#drama-select option").count())
+        qpick = [c.get_attribute("data-slug") for c in page.locator("#quick-picks .quick-chip").all()]
+        check("장르 칩 '사극' → 빠른 선택이 사극 인기작으로 교체", qpick == [d["slug"] for d in pick("tv-kdramas-best-general-4")], qpick)
+        check("장르 칩 '사극' → 선택 드라마가 사극 대표작(킹덤)으로 이동",
+              page.locator("#drama-select").input_value() == "킹덤" and text_of(page, "#result-main") == "다음 날 낮 12:00에 끝납니다",
+              page.locator("#drama-select").input_value())
+
+        page.locator('#genre-chips .genre-chip[data-genre="tv-kdramas-best-general-3"]').click()
+        page.wait_for_timeout(150)
+        check("장르 칩 '스릴러' → 카드 47편", visible_cards(page) == 47, visible_cards(page))
+        check("장르 칩 '스릴러' → 오징어 게임 22화 × 54분 → 다음 날 밤 6:48 · 11시간 48분 초과",
+              page.locator("#drama-select").input_value() == "오징어-게임"
+              and text_of(page, "#result-sub") == "22부작 · 1화 54분 (위키 실측) · 쉬는 시간 0분 · 총 19시간 48분"
+              and text_of(page, "#result-main") == "다음 날 밤 6:48에 끝납니다"
+              and text_of(page, "#verdict") == "밤샘 실패 — 기상 07:00을 11시간 48분 넘겨요",
+              f'{page.locator("#drama-select").input_value()} / {text_of(page, "#result-main")} / {text_of(page, "#verdict")}')
+
+        page.locator('#genre-chips .genre-chip[data-genre="all"]').click()
+        page.wait_for_timeout(150)
+        check("장르 칩 '전체' → 카드 262편", visible_cards(page) == n_dramas, visible_cards(page))
+        check("장르 칩 '전체' → 드롭다운 옵션 262개", page.locator("#drama-select option").count() == n_dramas, page.locator("#drama-select option").count())
+        qpick_all = [c.get_attribute("data-slug") for c in page.locator("#quick-picks .quick-chip").all()]
+        check("장르 칩 '전체' → 빠른 선택 5개 복원", qpick_all == [d["slug"] for d in pick("all")], qpick_all)
+        page.locator('.quick-chip[data-slug="더-글로리"]').click()
+        page.wait_for_timeout(120)
+
+        # --- 탭 ---
+        page.locator('.tab[data-tab="possible"]').click()
+        page.wait_for_timeout(150)
+        check("탭: 밤샘 가능 = 28편", visible_cards(page) == 28, visible_cards(page))
         check("탭: 밤샘 가능 목록 = 스탯과 일치", set(visible_slugs(page)) == set(stats["overnight_possible_slugs"]))
         check("탭: aria-pressed", page.locator('.tab[data-tab="possible"]').get_attribute("aria-pressed") == "true")
         page.locator('.tab[data-tab="over"]').click()
-        page.wait_for_timeout(100)
-        check("탭: 밤샘 불가 = 10편", visible_cards(page) == 10, visible_cards(page))
+        page.wait_for_timeout(120)
+        check("탭: 밤샘 불가 = 184편", visible_cards(page) == 184, visible_cards(page))
         page.locator('.tab[data-tab="unknown"]').click()
-        page.wait_for_timeout(100)
-        check("탭: 회차 미언급 = 56편", visible_cards(page) == 56, visible_cards(page))
+        page.wait_for_timeout(120)
+        check("탭: 미확인 = 50편", visible_cards(page) == 50, visible_cards(page))
+        check("탭: 미확인 목록 = 스탯과 일치", set(visible_slugs(page)) == set(unknown_slugs))
         page.locator('.tab[data-tab="all"]').click()
+        page.wait_for_timeout(120)
+        check("탭: 전체 = 262편", visible_cards(page) == n_dramas, visible_cards(page))
+
+        # --- 장르 + 탭 조합 ---
+        page.locator('#genre-chips .genre-chip[data-genre="tv-kdramas-best-general-3"]').click()
         page.wait_for_timeout(100)
-        check("탭: 전체 = 74편", visible_cards(page) == 74, visible_cards(page))
+        page.locator('.tab[data-tab="possible"]').click()
+        page.wait_for_timeout(120)
+        check("조합: 스릴러 + 밤샘 가능 = 16편(위키 15 + AI 원문만 1)", visible_cards(page) == 16, visible_cards(page))
+        page.locator('.tab[data-tab="all"]').click()
+        page.locator('#genre-chips .genre-chip[data-genre="all"]').click()
+        page.wait_for_timeout(150)
 
         # --- OTT 필터 ---
         page.locator('.ott-chip[data-ott="netflix"]').click()
-        page.wait_for_timeout(120)
-        check("OTT 넷플릭스 → 16편", visible_cards(page) == 16 and set(visible_slugs(page)) == netflix_set, visible_cards(page))
+        page.wait_for_timeout(150)
+        check("OTT 넷플릭스 → 25편", visible_cards(page) == 25 and set(visible_slugs(page)) == netflix_set, visible_cards(page))
         page.locator('.ott-chip[data-ott="tving"]').click()
-        page.wait_for_timeout(120)
+        page.wait_for_timeout(150)
         check("OTT 넷플릭스+티빙 → 합집합", set(visible_slugs(page)) == (netflix_set | tving_set), visible_cards(page))
         check("OTT 필터 지우기 버튼 표시", page.locator("#ott-clear").is_visible())
         page.locator("#ott-clear").click()
-        page.wait_for_timeout(120)
-        check("OTT 필터 지우기 → 74편", visible_cards(page) == 74, visible_cards(page))
+        page.wait_for_timeout(150)
+        check("OTT 필터 지우기 → 262편", visible_cards(page) == n_dramas, visible_cards(page))
 
         # --- 검색·빈 결과 ---
         page.fill("#search", "킹덤")
-        page.wait_for_timeout(120)
+        page.wait_for_timeout(150)
         check("검색 '킹덤' → 1편", visible_cards(page) == 1 and "킹덤" in visible_slugs(page)[0], visible_slugs(page)[:3])
         page.fill("#search", "zzzzzz")
-        page.wait_for_timeout(120)
+        page.wait_for_timeout(150)
         check("검색 무매칭 → 빈 결과 안내", visible_cards(page) == 0 and page.locator("#list-empty").is_visible() and "0편 표시 중" in text_of(page, "#list-status"))
         page.fill("#search", "")
-        page.wait_for_timeout(120)
-        check("검색 지우기 → 74편·빈 안내 숨김", visible_cards(page) == 74 and not page.locator("#list-empty").is_visible())
+        page.wait_for_timeout(150)
+        check("검색 지우기 → 262편·빈 안내 숨김", visible_cards(page) == n_dramas and not page.locator("#list-empty").is_visible())
 
         # --- 내 목록(localStorage) + 진도 ---
         page.locator('.save-btn[data-save="더-글로리"]').click()
         page.locator('.save-btn[data-save="마스크걸"]').click()
-        page.wait_for_timeout(100)
+        page.wait_for_timeout(120)
         check("저장 2편 → 내 목록 2", text_of(page, "#saved-count") == "2" and page.locator(".saved-item").count() == 2)
         check("저장 버튼 aria-pressed/라벨", page.locator('.save-btn[data-save="더-글로리"]').get_attribute("aria-pressed") == "true"
               and text_of(page, '.save-btn[data-save="더-글로리"]') == "담김")
@@ -327,10 +468,11 @@ def main() -> int:
             page.locator('.saved-item[data-slug="더-글로리"] [data-act="plus"]').click()
             page.wait_for_timeout(30)
         check("더 글로리 본 화수 3화", "3화 봄" in text_of(page, '.saved-item[data-slug="더-글로리"] .prog-val'))
-        check("다음은 4화 안내", "다음은 4화" in text_of(page, '.saved-item[data-slug="더-글로리"] .si-note'), text_of(page, '.saved-item[data-slug="더-글로리"] .si-note'))
+        check("다음은 4화 안내", "다음은 4화" in text_of(page, '.saved-item[data-slug="더-글로리"] .si-note'))
         page.locator('.saved-item[data-slug="마스크걸"] input[data-act="watched"]').check(force=True)
-        page.wait_for_timeout(60)
-        check("마스크걸 '다 봤어요' → 7화·완주", "7화 봄" in text_of(page, '.saved-item[data-slug="마스크걸"] .prog-val') and "완주!" in text_of(page, '.saved-item[data-slug="마스크걸"] .si-note'))
+        page.wait_for_timeout(80)
+        check("마스크걸 '다 봤어요' → 7화·완주", "7화 봄" in text_of(page, '.saved-item[data-slug="마스크걸"] .prog-val')
+              and "완주!" in text_of(page, '.saved-item[data-slug="마스크걸"] .si-note'))
         stored = page.evaluate("localStorage.getItem('hanbam.saved.v1')")
         check("localStorage 에 저장", stored and "더-글로리" in stored and '"progress":3' in stored, (stored or "")[:120])
         page.reload(wait_until="networkidle")
@@ -338,12 +480,12 @@ def main() -> int:
         check("새로고침 후 내 목록 유지(2편)", page.locator(".saved-item").count() == 2 and text_of(page, "#saved-count") == "2")
         check("새로고침 후 진도 유지(3화)", "3화 봄" in text_of(page, '.saved-item[data-slug="더-글로리"] .prog-val'))
         page.locator('.saved-item[data-slug="마스크걸"] [data-act="remove"]').click()
-        page.wait_for_timeout(80)
+        page.wait_for_timeout(100)
         check("내 목록에서 빼기", page.locator(".saved-item").count() == 1 and text_of(page, "#saved-count") == "1")
 
         # --- 결과 카드 PNG ---
         page.select_option("#drama-select", "더-글로리")
-        page.wait_for_timeout(100)
+        page.wait_for_timeout(120)
         with page.expect_download(timeout=15000) as dl:
             page.locator("#btn-card").click()
         d = dl.value
@@ -355,8 +497,9 @@ def main() -> int:
             card_size = Image.open(png_path).size
         check("결과 카드 PNG 1080×1080", card_size == (1080, 1080), card_size)
         alt = page.locator("#share-canvas").get_attribute("aria-label") or ""
-        check("공유 카드 문구: 출처·주소·시각·화수", all(x in alt for x in [ATTR, "128june.github.io/hanbam", "23:00 → 다음 날 오후 3:00", "16부작", "더 글로리"]), alt[:120])
-        check("결과 카드 성공 메시지", "내려받았어요" in text_of(page, "#action-msg"), text_of(page, "#action-msg"))
+        check("공유 카드 문구: 출처·주소·시각·화수·위키 실측",
+              all(x in alt for x in [ATTR, "128june.github.io/hanbam", "23:00 → 다음 날 오후 3:00", "16부작", "더 글로리", "한국어 위키백과 실측 16부작"]), alt[:160])
+        check("결과 카드 성공 메시지", "내려받았어요" in text_of(page, "#action-msg"))
 
         # --- .ics ---
         with page.expect_download(timeout=15000) as dl:
@@ -366,11 +509,11 @@ def main() -> int:
         d.save_as(str(ics_path))
         ics_bytes = ics_path.read_bytes()
         ics_raw = ics_bytes.decode("utf-8")
-        ics = ics_raw.replace("\r\n ", "")  # RFC 5545 접기(folding)를 펼쳐서 검사
+        ics = ics_raw.replace("\r\n ", "")
         check(".ics 파일명", d.suggested_filename == "hanbam-더-글로리.ics", d.suggested_filename)
         check(".ics VCALENDAR/VEVENT", ics.startswith("BEGIN:VCALENDAR") and "END:VCALENDAR" in ics and "BEGIN:VEVENT" in ics)
         check(".ics 요약 '밤샘 정주행: 더 글로리 16부작'", "SUMMARY:밤샘 정주행: 더 글로리 16부작" in ics, ics[:300])
-        check(".ics 설명에 출처·원 질문", ATTR in ics and Q_URL in ics)
+        check(".ics 설명에 출처·원 질문·위키 실측", ATTR in ics and Q_URL in ics and "한국어 위키백과 실측 16부작" in ics)
         check(".ics URL 128june.github.io/hanbam", "URL:https://128june.github.io/hanbam/d/" in ics)
         m1 = re.search(r"DTSTART:(\d{8}T\d{6}Z)", ics)
         m2 = re.search(r"DTEND:(\d{8}T\d{6}Z)", ics)
@@ -388,14 +531,15 @@ def main() -> int:
         # --- 대비(≥4.5:1) 샘플 ---
         page.wait_for_timeout(100)
         contrast_bad = []
-        for sel in [".result-kicker", ".result-sub", ".verdict", ".fact-src", ".hint", ".card-meta", ".card-result", ".chip", ".tab", ".list-status", ".foot p"]:
+        for sel in [".result-kicker", ".result-sub", ".verdict", ".fact-src", ".hint", ".card-meta", ".card-result", ".chip", ".tab",
+                    ".list-status", ".foot p", ".src-badge", ".genre-row .g-name", ".g-rate", ".mm-raw", ".mm-link", ".wiki-dl dd", ".runtime-toggle"]:
             rows = page.evaluate(CONTRAST_JS, sel)
             for r in rows[:3]:
                 if r["ratio"] < 4.5:
                     contrast_bad.append(r)
         check("주요 텍스트 대비 ≥ 4.5:1", not contrast_bad, contrast_bad[:4])
 
-        # --- 상세 페이지 · 미언급 상세 ---
+        # --- 상세 페이지 ---
         detail_slug = "더-글로리"
         page.goto(base + "/d/" + quote(detail_slug) + "/", wait_until="networkidle")
         page.wait_for_timeout(200)
@@ -404,11 +548,16 @@ def main() -> int:
         check("상세: 콘솔 에러 0", len(errors) == 0, errors[:3])
         check("상세: 가로 넘침 0", no_overflow(page))
         check("상세: 출처 표기", ATTR in page.content())
-        check("상세: GenRank 엔티티 링크", page.locator(f'a[href="https://www.genrank.com/ko-kr/e/{detail_slug}"]').count() >= 1)
-        check("상세: GenRank 원 질문 링크", page.locator(f'a[href="{Q_URL}"]').count() >= 1)
+        check("상세: GenRank 엔티티 링크", page.locator('a[href="https://www.genrank.com/ko-kr/e/더-글로리"]').count() >= 1)
+        check("상세: GenRank 질문 링크", page.locator(f'a[href="{Q_URL}"]').count() >= 1)
         check("상세: 판정 박스 옆 GenRank 직접 링크 2개",
               page.locator('.detail-result .verdict-row .gr-link').count() >= 2
-              and page.locator(f'.detail-result .verdict-row .gr-link[href="https://www.genrank.com/ko-kr/e/{detail_slug}"]').count() >= 1)
+              and page.locator('.detail-result .verdict-row .gr-link[href="https://www.genrank.com/ko-kr/e/더-글로리"]').count() >= 1)
+        check("상세: 위키백과 실측 섹션·문서 링크", "한국어 위키백과 실측" in page.inner_text("body")
+              and page.locator('.kv a[href^="https://ko.wikipedia.org/wiki/"]').count() >= 1)
+        check("상세: 방송 횟수 원문 보존('총 16부작')", "방송 횟수 원문" in page.inner_text("body") and "총 16부작" in page.inner_text("body"))
+        check("상세: 위키 실측 출처 배지(상세 배지 영역)", page.locator('.detail-badges .src-badge.wiki').count() == 1)
+        check("상세: 질문 칩 4개(정주행·스릴러·역대·글로벌)", page.locator('.detail-head .q-pills .pill').count() == 4, page.locator('.detail-head .q-pills .pill').count())
         ld_blocks = page.locator('script[type="application/ld+json"]').all_inner_texts()
         ld_ok = False
         for b in ld_blocks:
@@ -423,25 +572,54 @@ def main() -> int:
         check("상세: JSON-LD TVSeries numberOfEpisodes=16", ld_ok)
         check("상세: 회차 근거 인용", page.locator("blockquote.quote").count() >= 1, page.locator("blockquote.quote").count())
 
-        un_slug = unknown56[0]["slug"]
-        page.goto(base + "/d/" + quote(un_slug) + "/", wait_until="networkidle")
+        # 상세: 회차+분량 실측 (판사 이한영)
+        page.goto(base + "/d/" + quote("판사-이한영") + "/", wait_until="networkidle")
         page.wait_for_timeout(150)
-        check("미언급 상세: '회차 수 미언급'", "회차 수 미언급" in page.inner_text("body") and "계산" in page.inner_text("body"))
-        check("미언급 상세: 출처·엔티티 링크", ATTR in page.content() and f"https://www.genrank.com/ko-kr/e/{un_slug}" in page.content())
-        check("미언급 상세: 콘솔 에러 0·가로 넘침 0", len(errors) == 0 and no_overflow(page), errors[:2])
+        t = page.inner_text("body")
+        check("상세(판사 이한영): 회차·분량 모두 확인·1시간 30분·90분", "회차·분량 모두 확인" in t and "1시간 30분" in t and "90분" in t)
+        check("상세(판사 이한영): AI vs 위키 일치 문구", "일치합니다" in t)
+        check("상세(판사 이한영): 정보상자 원문 감사용 펼침", page.locator("details.infobox-raw").count() == 1)
+        check("상세(판사 이한영): 콘솔 에러 0·가로 넘침 0", len(errors) == 0 and no_overflow(page), errors[:2])
 
-        # --- 질문 페이지 ---
+        # 상세: AI vs 위키 불일치 (소년심판)
+        page.goto(base + "/d/" + quote("소년심판") + "/", wait_until="networkidle")
+        page.wait_for_timeout(150)
+        t = page.inner_text("body")
+        check("상세(소년심판): 불일치 문구(AI 6 vs 위키 10)", "AI 원문은 6부작, 위키백과는 10부작" in t and "불일치합니다" in t)
+        check("상세(소년심판): 위키 10부작이 계산 기준", "10부작" in text_of(page, ".detail-badges .badge.ep"))
+
+        # 상세: AI 원문만 (더 원더풀스)
+        page.goto(base + "/d/" + quote("더-원더풀스") + "/", wait_until="networkidle")
+        page.wait_for_timeout(150)
+        t = page.inner_text("body")
+        check("상세(더 원더풀스): AI 원문만 배지·회차 근거", "AI 원문만" in t and "AI 답변 원문 회차 수" in t)
+
+        # 상세: 미확인 (퍼펙트 크라운)
+        page.goto(base + "/d/" + quote("퍼펙트-크라운") + "/", wait_until="networkidle")
+        page.wait_for_timeout(150)
+        t = page.inner_text("body")
+        check("상세(퍼펙트 크라운): '미확인 — 회차 정보 없음'·사유", "미확인 — 회차 정보 없음" in t and "위키백과에서 이 작품의 TV 드라마 문서를 찾지 못했습니다" in t)
+        check("상세(퍼펙트 크라운): 출처·엔티티 링크·콘솔 에러 0", ATTR in page.content() and "genrank.com/ko-kr/e/" in page.content() and len(errors) == 0 and no_overflow(page))
+
+        # --- 질문 페이지 8개 중 대표 2개 ---
         page.goto(base + f"/q/{SLUG}/", wait_until="networkidle")
         page.wait_for_timeout(200)
         check("질문 페이지: title", "밤새 정주행할 한국 드라마 추천해 줘" in page.title(), page.title())
         check("질문 페이지: 모델 카드 6개", page.locator(".model-card").count() == 6, page.locator(".model-card").count())
         check("질문 페이지: 출처·원 질문 링크", ATTR in page.content() and f'href="{Q_URL}"' in page.content())
-        check("질문 페이지: 드라마 74 링크", page.locator('a.pill[href^="../../d/"]').count() == 74, page.locator('a.pill[href^="../../d/"]').count())
+        check("질문 페이지: 드라마 70 링크", page.locator('a.pill[href^="../../d/"]').count() == qstats[SLUG]["dramas_total"], page.locator('a.pill[href^="../../d/"]').count())
+        check("질문 페이지: 다른 질문 칩 8개", page.locator(".other-q a").count() == 8, page.locator(".other-q a").count())
         check("질문 페이지: 콘솔 에러 0·가로 넘침 0", len(errors) == 0 and no_overflow(page), errors[:2])
-        # 상세 페이지 내부 링크 클릭 이동 확인 (상대 경로)
         page.locator('a.pill[href^="../../d/"]').first.click()
         page.wait_for_load_state("networkidle")
         check("질문 → 드라마 상세 상대 링크 이동", "/d/" in page.url and "한 밤" in page.title(), page.url)
+
+        page.goto(base + "/q/korean-dramas-all-time-ko/", wait_until="networkidle")
+        page.wait_for_timeout(150)
+        check("질문 페이지(역대): 질문 제목·드라마 36 링크",
+              "역대 최고의 한국 드라마는?" in page.title()
+              and page.locator('a.pill[href^="../../d/"]').count() == qstats["korean-dramas-all-time-ko"]["dramas_total"])
+        check("질문 페이지(역대): 콘솔 에러 0·가로 넘침 0", len(errors) == 0 and no_overflow(page))
 
         # --- 404 ---
         page.goto(base + "/404.html", wait_until="networkidle")
@@ -471,8 +649,7 @@ def main() -> int:
         check("모바일 390: 하단 내비 화면 하단 고정", tb is not None and abs((tb["y"] + tb["height"]) - 844) <= 1, tb)
         tab_texts = mp.locator(".tabbar a").all_inner_texts()
         tab_norm = [t.replace("\n", " ").strip() for t in tab_texts]
-        check("모바일 390: 하단 내비 라벨 4종", tab_norm == ["시계", "밤샘가능 8", "전체 74", "내 목록"], tab_norm)
-        check("모바일 390: 터치 영역 ≥44px (첫 화면)", True)
+        check("모바일 390: 하단 내비 라벨 4종(밤샘가능 28·전체 262)", tab_norm == ["시계", "밤샘가능 28", "전체 262", "내 목록"], tab_norm)
         small_taps = mp.evaluate(TAP_JS)
         check("모바일 390: 터치 영역 ≥44px 위반 0 (첫 화면)", len(small_taps) == 0, small_taps[:5])
         mp.screenshot(path=str(SHOTS / "mobile_clock_390.png"))
@@ -484,7 +661,6 @@ def main() -> int:
         check("모바일 390: [밤새 ▶] 후 결과", text_of(mp, "#result-main") == "다음 날 오후 3:00에 끝납니다" and text_of(mp, "#ep-now") == "16화")
         check("모바일 390: 종료 하늘 day 15:00", mp.locator("#sky").get_attribute("data-phase") == "day" and text_of(mp, "#sky-time") == "15:00")
 
-        # 일출 장면 (테스트용 미리보기 훅으로 06:40·6화 고정)
         ok_preview = mp.evaluate("window.__hanbam.previewAt(400, 6)")
         mp.wait_for_timeout(200)
         check("일출 장면 미리보기: 일출 06:40 · 6화", ok_preview and mp.locator("#sky").get_attribute("data-phase") == "sunrise"
@@ -501,23 +677,23 @@ def main() -> int:
         mp.screenshot(path=str(SHOTS / "mobile_list_390.png"))
         mp.screenshot(path=str(TMP / "mobile_list_390.png"))
         check("모바일 390: 목록 화면 카드 보임", mp.locator(".card").first.is_visible())
+        small_taps2 = mp.evaluate(TAP_JS)
+        check("모바일 390: 터치 영역 ≥44px 위반 0 (목록·장르 칩)", len(small_taps2) == 0, small_taps2[:5])
+        mp.evaluate("document.getElementById('genres').scrollIntoView({block:'start'}); window.scrollBy(0,-6);")
+        mp.wait_for_timeout(250)
+        mp.screenshot(path=str(SHOTS / "mobile_genres_390.png"))
         mp.evaluate("document.querySelector('.tab[data-tab=\"possible\"]').scrollIntoView({block:'center'})")
         mp.wait_for_timeout(150)
         mp.locator('.tab[data-tab="possible"]').click()
         mp.wait_for_timeout(150)
-        check("모바일 390: 밤샘 가능 탭 8편", visible_cards(mp) == 8, visible_cards(mp))
-        small_taps2 = mp.evaluate(TAP_JS)
-        check("모바일 390: 터치 영역 ≥44px 위반 0 (목록)", len(small_taps2) == 0, small_taps2[:5])
+        check("모바일 390: 밤샘 가능 탭 28편", visible_cards(mp) == 28, visible_cards(mp))
         mp.locator('.tab[data-tab="all"]').click()
         mp.wait_for_timeout(100)
 
         # 내 목록 화면: 담기 + 진도
-        mp.locator('.save-btn[data-save="더-글로리"]').scroll_into_view_if_needed()
-        mp.locator('.save-btn[data-save="더-글로리"]').click()
-        mp.locator('.save-btn[data-save="마스크걸"]').scroll_into_view_if_needed()
-        mp.locator('.save-btn[data-save="마스크걸"]').click()
-        mp.locator('.save-btn[data-save="킹덤"]').scroll_into_view_if_needed()
-        mp.locator('.save-btn[data-save="킹덤"]').click()
+        for s_ in ["더-글로리", "마스크걸", "킹덤"]:
+            mp.locator(f'.save-btn[data-save="{s_}"]').scroll_into_view_if_needed()
+            mp.locator(f'.save-btn[data-save="{s_}"]').click()
         mp.wait_for_timeout(100)
         mp.locator('.saved-item[data-slug="더-글로리"]').scroll_into_view_if_needed()
         for _ in range(4):
@@ -525,7 +701,6 @@ def main() -> int:
             mp.wait_for_timeout(30)
         mp.locator('.saved-item[data-slug="마스크걸"] [data-act="plus"]').click()
         mp.wait_for_timeout(60)
-        mp.locator("#saved").scroll_into_view_if_needed()
         mp.evaluate("document.documentElement.style.scrollBehavior = 'auto'; document.getElementById('saved').scrollIntoView({ block: 'start' }); window.scrollBy(0, -6);")
         mp.wait_for_timeout(250)
         mp.screenshot(path=str(SHOTS / "mobile_saved_390.png"))
@@ -534,17 +709,16 @@ def main() -> int:
         small_taps3 = mp.evaluate(TAP_JS)
         check("모바일 390: 터치 영역 ≥44px 위반 0 (내 목록)", len(small_taps3) == 0, small_taps3[:5])
 
-        # 하단 내비가 본문을 가리지 않는지: 끝까지 스크롤 후 footer 아래가 내비 위에 있는지
         mp.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
         mp.wait_for_timeout(200)
         fb = mp.locator(".foot").bounding_box()
         tb2 = mp.locator(".tabbar").bounding_box()
         check("모바일 390: 하단 내비가 본문(footer)을 가리지 않음", fb is not None and tb2 is not None and fb["y"] + fb["height"] <= tb2["y"] + 1,
               f"footer bottom={fb['y'] + fb['height'] if fb else None} tabbar top={tb2['y'] if tb2 else None}")
-        # 내비 클릭: 밤샘가능 → 목록 탭 + 이동
         mp.locator('.tabbar a[data-nav="possible"]').click()
         mp.wait_for_timeout(300)
-        check("모바일 390: 하단 내비 '밤샘가능' → 탭 전환", mp.locator('.tab[data-tab="possible"]').get_attribute("aria-pressed") == "true" and visible_cards(mp) == 8)
+        check("모바일 390: 하단 내비 '밤샘가능' → 탭 전환 28편",
+              mp.locator('.tab[data-tab="possible"]').get_attribute("aria-pressed") == "true" and visible_cards(mp) == 28)
         mp.locator('.tabbar a[data-nav="saved"]').click()
         mp.wait_for_timeout(400)
         sb = mp.locator('#saved').bounding_box()
@@ -575,6 +749,8 @@ def main() -> int:
         check("모바일 360: 상세 가로 넘침 0", no_overflow(sp))
         sp.goto(base + f"/q/{SLUG}/", wait_until="networkidle")
         check("모바일 360: 질문 페이지 가로 넘침 0", no_overflow(sp))
+        sp.goto(base + "/q/korean-dramas-all-time-ko/", wait_until="networkidle")
+        check("모바일 360: 질문 페이지(역대) 가로 넘침 0", no_overflow(sp))
         sctx.close()
 
         # =====================================================================

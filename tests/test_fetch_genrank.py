@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / "pipeline"))
 
 import fetch_genrank as fg  # noqa: E402
 
-SNAPSHOT = ROOT / "data" / "source_genrank.json"
+SNAPSHOT = ROOT / "data" / "sources" / "tv-kdramas-best-general.json"
 
 
 class FakeResponse:
@@ -43,8 +43,21 @@ class TestFetchGenrank(unittest.TestCase):
         cls.snapshot = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
         cls.payload = json.dumps(cls.snapshot, ensure_ascii=False).encode("utf-8")
 
+    def test_slugs_is_eight(self):
+        self.assertEqual(len(fg.SLUGS), 8)
+        self.assertEqual(fg.SLUG, "tv-kdramas-best-general")
+
+    def test_all_eight_snapshots_exist(self):
+        for s in fg.SLUGS:
+            p = ROOT / "data" / "sources" / f"{s}.json"
+            self.assertTrue(p.is_file(), p)
+            data = json.loads(p.read_text(encoding="utf-8"))
+            self.assertEqual(data["question"]["slug"], s)
+
     def test_results_url(self):
         self.assertEqual(fg.results_url(), "https://www.genrank.com/api/v2/questions/tv-kdramas-best-general/results?language=ko")
+        self.assertEqual(fg.results_url("korean-dramas-all-time-ko"),
+                         "https://www.genrank.com/api/v2/questions/korean-dramas-all-time-ko/results?language=ko")
 
     def test_dry_run_does_not_call_network(self):
         with mock.patch.dict(os.environ, {}, clear=False):
@@ -67,6 +80,9 @@ class TestFetchGenrank(unittest.TestCase):
                 rc = fg.main([])
         self.assertEqual(rc, 2)
 
+    def test_unknown_slug_returns_2(self):
+        self.assertEqual(fg.main(["--slug", "no-such-slug", "--dry-run"]), 2)
+
     def test_check_valid_snapshot(self):
         self.assertEqual(fg.main(["--check"]), 0)
         self.assertEqual(fg.main(["--check", "--input", str(SNAPSHOT)]), 0)
@@ -81,6 +97,9 @@ class TestFetchGenrank(unittest.TestCase):
             p = Path(td) / "broken.json"
             p.write_text(json.dumps(broken, ensure_ascii=False), encoding="utf-8")
             self.assertEqual(fg.main(["--check", "--input", str(p)]), 1)
+
+    def test_check_rejects_wrong_slug(self):
+        self.assertEqual(fg.main(["--check", "--input", str(SNAPSHOT), "--slug", "tv-kdramas-best-general-2"]), 1)
 
     def test_check_rejects_secret_like_text(self):
         dirty = json.loads(json.dumps(self.snapshot))
@@ -113,6 +132,24 @@ class TestFetchGenrank(unittest.TestCase):
             m.assert_called_once()
             self.assertTrue(out.exists())
             self.assertEqual(json.loads(out.read_text(encoding="utf-8"))["question"]["slug"], fg.SLUG)
+
+    def test_main_fetches_eight_when_no_slug(self):
+        calls = []
+
+        def fake_fetch(api_key, slug=fg.SLUG, language="ko"):
+            calls.append(slug)
+            data = json.loads(json.dumps(self.snapshot))
+            data["question"] = dict(data["question"], slug=slug)
+            return data, "HTTP 200"
+
+        with tempfile.TemporaryDirectory() as td:
+            with mock.patch.dict(os.environ, {fg.KEY_ENV: "unit-test-token"}), \
+                 mock.patch.object(fg, "DEFAULT_DIR", Path(td)), \
+                 mock.patch.object(fg, "fetch_results", side_effect=fake_fetch):
+                rc = fg.main([])
+            self.assertEqual(rc, 0)
+            self.assertEqual(calls, fg.SLUGS)
+            self.assertEqual(len(list(Path(td).glob("*.json"))), 8)
 
     def test_http_429_raises_fetch_error(self):
         def opener(req, timeout=30):
@@ -148,7 +185,6 @@ class TestFetchGenrank(unittest.TestCase):
         self.assertNotIn(fg.AUTH_SCHEME + " ", data_src)
 
     def test_fetch_genrank_has_no_network_at_import(self):
-        # import 만으로 어떤 요청도 일어나지 않아야 한다 (테스트 전체가 네트워크 없이 통과하면 충분하지만 명시적으로 확인)
         self.assertTrue(callable(fg.main))
 
 

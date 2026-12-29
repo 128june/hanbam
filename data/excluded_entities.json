@@ -1,0 +1,339 @@
+{
+ "note": "GenRank 한국어 인덱스 8개 질문 엔티티 중 드라마가 아닌 엔티티(OTT·채널·인물·시간대·시리즈 묶음·예능) 감사 목록",
+ "total": 29,
+ "by_reason": {
+  "ott": 12,
+  "network": 7,
+  "person": 6,
+  "slot": 1,
+  "series": 1,
+  "variety": 2
+ },
+ "items": [
+  {
+   "slug": "ena-television-channel",
+   "name": "ENA (TV 채널)",
+   "reason": "network",
+   "reason_label": "방송 채널",
+   "note": "ENA (TV 채널)",
+   "questions": [
+    "tv-kdramas-best-general",
+    "tv-kdramas-best-general-5"
+   ]
+  },
+  {
+   "slug": "디즈니",
+   "name": "디즈니+",
+   "reason": "ott",
+   "reason_label": "OTT 플랫폼",
+   "note": "디즈니+",
+   "questions": [
+    "tv-kdramas-best-general",
+    "tv-kdramas-best-general-2",
+    "tv-kdramas-best-general-5",
+    "tv-kdramas-best-general-6",
+    "k-dramas-popular-globally-ko"
+   ]
+  },
+  {
+   "slug": "tving",
+   "name": "TVING",
+   "reason": "ott",
+   "reason_label": "OTT 플랫폼",
+   "note": "TVING",
+   "questions": [
+    "tv-kdramas-best-general",
+    "tv-kdramas-best-general-2",
+    "tv-kdramas-best-general-3",
+    "tv-kdramas-best-general-4",
+    "tv-kdramas-best-general-5",
+    "tv-kdramas-best-general-6",
+    "k-dramas-popular-globally-ko"
+   ]
+  },
+  {
+   "slug": "kbs2",
+   "name": "KBS2",
+   "reason": "network",
+   "reason_label": "방송 채널",
+   "note": "KBS2",
+   "questions": [
+    "tv-kdramas-best-general",
+    "tv-kdramas-best-general-3",
+    "tv-kdramas-best-general-5"
+   ]
+  },
+  {
+   "slug": "tvn",
+   "name": "tvN",
+   "reason": "network",
+   "reason_label": "방송 채널",
+   "note": "tvN",
+   "questions": [
+    "tv-kdramas-best-general",
+    "tv-kdramas-best-general-3",
+    "tv-kdramas-best-general-5",
+    "tv-kdramas-best-general-6"
+   ]
+  },
+  {
+   "slug": "wavve",
+   "name": "Wavve",
+   "reason": "ott",
+   "reason_label": "OTT 플랫폼",
+   "note": "Wavve",
+   "questions": [
+    "tv-kdramas-best-general",
+    "tv-kdramas-best-general-2",
+    "tv-kdramas-best-general-4",
+    "tv-kdramas-best-general-5",
+    "tv-kdramas-best-general-6",
+    "k-dramas-popular-globally-ko"
+   ]
+  },
+  {
+   "slug": "넷플릭스",
+   "name": "넷플릭스",
+   "reason": "ott",
+   "reason_label": "OTT 플랫폼",
+   "note": "넷플릭스",
+   "questions": [
+    "tv-kdramas-best-general",
+    "tv-kdramas-best-general-2",
+    "tv-kdramas-best-general-3",
+    "tv-kdramas-best-general-4",
+    "tv-kdramas-best-general-5",
+    "k-dramas-popular-globally-ko"
+   ]
+  },
+  {
+   "slug": "bloody-game",
+   "name": "Bloody Game",
+   "reason": "variety",
+   "reason_label": "예능 프로그램",
+   "note": "Wavve·넷플릭스 서바이벌 예능 ‘피의 게임’",
+   "questions": [
+    "tv-kdramas-best-general"
+   ]
+  },
+  {
+   "slug": "왓챠",
+   "name": "왓챠",
+   "reason": "ott",
+   "reason_label": "OTT 플랫폼",
+   "note": "왓챠",
+   "questions": [
+    "tv-kdramas-best-general-2"
+   ]
+  },
+  {
+   "slug": "amazon-prime-video-2",
+   "name": "Amazon Prime Video",
+   "reason": "ott",
+   "reason_label": "OTT 플랫폼",
+   "note": "Amazon Prime Video",
+   "questions": [
+    "tv-kdramas-best-general-2",
+    "k-dramas-popular-globally-ko"
+   ]
+  },
+  {
+   "slug": "jtbc",
+   "name": "JTBC",
+   "reason": "network",
+   "reason_label": "방송 채널",
+   "note": "JTBC",
+   "questions": [
+    "tv-kdramas-best-general-2",
+    "tv-kdramas-best-general-5",
+    "tv-kdramas-best-general-6"
+   ]
+  },
+  {
+   "slug": "수목금",
+   "name": "수목금",
+   "reason": "slot",
+   "reason_label": "방송 시간대 표기",
+   "note": "방송 시간대 표기(월·화·수·목·금)",
+   "questions": [
+    "tv-kdramas-best-general-2"
+   ]
+  },
+  {
+   "slug": "쿠팡플레이",
+   "name": "쿠팡플레이",
+   "reason": "ott",
+   "reason_label": "OTT 플랫폼",
+   "note": "쿠팡플레이",
+   "questions": [
+    "tv-kdramas-best-general-2",
+    "tv-kdramas-best-general-3",
+    "tv-kdramas-best-general-5",
+    "k-dramas-popular-globally-ko"
+   ]
+  },
+  {
+   "slug": "lg-u-영상-시청-서비스",
+   "name": "LG U+ (영상 시청 서비스)",
+   "reason": "ott",
+   "reason_label": "OTT 플랫폼",
+   "note": "LG U+ (영상 시청 서비스)",
+   "questions": [
+    "tv-kdramas-best-general-3",
+    "tv-kdramas-best-general-6"
+   ]
+  },
+  {
+   "slug": "mbc",
+   "name": "MBC",
+   "reason": "network",
+   "reason_label": "방송 채널",
+   "note": "MBC",
+   "questions": [
+    "tv-kdramas-best-general-3",
+    "tv-kdramas-best-general-5"
+   ]
+  },
+  {
+   "slug": "sbs",
+   "name": "SBS",
+   "reason": "network",
+   "reason_label": "방송 채널",
+   "note": "SBS",
+   "questions": [
+    "tv-kdramas-best-general-5",
+    "k-dramas-popular-globally-ko"
+   ]
+  },
+  {
+   "slug": "kbs",
+   "name": "KBS",
+   "reason": "network",
+   "reason_label": "방송 채널",
+   "note": "KBS",
+   "questions": [
+    "tv-kdramas-best-general-5"
+   ]
+  },
+  {
+   "slug": "응답하라-시리즈",
+   "name": "응답하라 시리즈",
+   "reason": "series",
+   "reason_label": "시리즈 묶음(개별 작품 아님)",
+   "note": "‘응답하라’ 시리즈 묶음 — 개별 드라마 엔티티 아님",
+   "questions": [
+    "tv-kdramas-best-general-6"
+   ]
+  },
+  {
+   "slug": "이효리",
+   "name": "이효리",
+   "reason": "person",
+   "reason_label": "인물(배우·가수)",
+   "note": "가수 · 예능인",
+   "questions": [
+    "tv-kdramas-best-general-6"
+   ]
+  },
+  {
+   "slug": "최우식",
+   "name": "최우식",
+   "reason": "person",
+   "reason_label": "인물(배우·가수)",
+   "note": "배우",
+   "questions": [
+    "tv-kdramas-best-general-6"
+   ]
+  },
+  {
+   "slug": "신혜선",
+   "name": "신혜선",
+   "reason": "person",
+   "reason_label": "인물(배우·가수)",
+   "note": "배우",
+   "questions": [
+    "tv-kdramas-best-general-6"
+   ]
+  },
+  {
+   "slug": "박보영",
+   "name": "박보영",
+   "reason": "person",
+   "reason_label": "인물(배우·가수)",
+   "note": "배우",
+   "questions": [
+    "tv-kdramas-best-general-6"
+   ]
+  },
+  {
+   "slug": "효리네-민박",
+   "name": "효리네 민박",
+   "reason": "variety",
+   "reason_label": "예능 프로그램",
+   "note": "JTBC 예능 프로그램",
+   "questions": [
+    "tv-kdramas-best-general-6"
+   ]
+  },
+  {
+   "slug": "이상순",
+   "name": "이상순",
+   "reason": "person",
+   "reason_label": "인물(배우·가수)",
+   "note": "가수",
+   "questions": [
+    "tv-kdramas-best-general-6"
+   ]
+  },
+  {
+   "slug": "지창욱",
+   "name": "지창욱",
+   "reason": "person",
+   "reason_label": "인물(배우·가수)",
+   "note": "배우",
+   "questions": [
+    "tv-kdramas-best-general-6"
+   ]
+  },
+  {
+   "slug": "비키",
+   "name": "비키",
+   "reason": "ott",
+   "reason_label": "OTT 플랫폼",
+   "note": "비키 (Viki)",
+   "questions": [
+    "k-dramas-popular-globally-ko"
+   ]
+  },
+  {
+   "slug": "라쿠텐-비키",
+   "name": "라쿠텐 비키",
+   "reason": "ott",
+   "reason_label": "OTT 플랫폼",
+   "note": "라쿠텐 비키 (Rakuten Viki)",
+   "questions": [
+    "k-dramas-popular-globally-ko"
+   ]
+  },
+  {
+   "slug": "hulu-2",
+   "name": "Hulu",
+   "reason": "ott",
+   "reason_label": "OTT 플랫폼",
+   "note": "Hulu",
+   "questions": [
+    "k-dramas-popular-globally-ko"
+   ]
+  },
+  {
+   "slug": "viu-2",
+   "name": "Viu",
+   "reason": "ott",
+   "reason_label": "OTT 플랫폼",
+   "note": "Viu",
+   "questions": [
+    "k-dramas-popular-globally-ko"
+   ]
+  }
+ ]
+}

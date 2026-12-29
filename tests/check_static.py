@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""정적 검사 — 링크 무결성 · 출처 표기 · JSON-LD · sitemap · 비밀값 · 수치 일치."""
+"""정적 검사 (v2) — 링크 무결성 · 출처 표기 · JSON-LD · sitemap · 비밀값 · 수치 일치 · 위키 감사."""
 import json
 import os
 import re
@@ -13,6 +13,7 @@ SITE = "https://128june.github.io/hanbam"
 SLUG = "tv-kdramas-best-general"
 Q_URL = "https://www.genrank.com/ko-kr/q/tv-kdramas-best-general"
 ATTR = "출처: GenRank.com"
+EXTERNAL_OK = ("128june.github.io/hanbam", "genrank.com", "ko.wikipedia.org")
 
 failures: list[str] = []
 checks = 0
@@ -29,10 +30,18 @@ def check(name, cond, detail=""):
 
 def main() -> int:
     stats = json.loads((ROOT / "data" / "stats.json").read_text(encoding="utf-8"))
-    dramas = json.loads((ROOT / "data" / "dramas.json").read_text(encoding="utf-8"))["dramas"]
+    doc = json.loads((ROOT / "data" / "dramas.json").read_text(encoding="utf-8"))
+    dramas = doc["dramas"]
+    questions = doc["questions"]
+    excluded = json.loads((ROOT / "data" / "excluded_entities.json").read_text(encoding="utf-8"))
+    audit = json.loads((ROOT / "data" / "wiki_audit.json").read_text(encoding="utf-8"))
+    qstats = {x["slug"]: x for x in stats["questions"]}
 
+    n_dramas = len(dramas)
+    n_q = len(questions)
+    expected_html = 1 + n_dramas + n_q + 1
     html_files = sorted(DOCS.rglob("*.html"))
-    check("html file count = 77 (home + 74 drama + q + 404)", len(html_files) == 77, len(html_files))
+    check(f"html file count = {expected_html} (home + {n_dramas} drama + {n_q} q + 404)", len(html_files) == expected_html, len(html_files))
 
     broken = []
     attr_missing = []
@@ -46,11 +55,10 @@ def main() -> int:
         if ATTR not in s:
             attr_missing.append(rel)
 
-        # 내부 링크 존재 확인
         for m in re.finditer(r'(?:href|src)="([^"]+)"', s):
             u = m.group(1)
             if u.startswith(("http://", "https://", "#", "mailto:", "data:", "javascript:")):
-                if u.startswith(("http://", "https://")) and ("128june.github.io/hanbam" not in u) and ("genrank.com" not in u):
+                if u.startswith(("http://", "https://")) and not any(ok in u for ok in EXTERNAL_OK):
                     ext_deps.append((rel, u))
                 continue
             pure = u.split("#")[0].split("?")[0]
@@ -67,7 +75,6 @@ def main() -> int:
             if not (target.is_file() or (target / "index.html").is_file()):
                 broken.append((rel, u))
 
-        # JSON-LD
         for m in re.finditer(r'<script type="application/ld\+json">(.*?)</script>', s, re.S):
             try:
                 obj = json.loads(m.group(1))
@@ -76,7 +83,6 @@ def main() -> int:
             except Exception as e:  # noqa: BLE001
                 jsonld_bad.append((rel, str(e)))
 
-        # 메타
         for need, label in [
             ('<meta name="viewport"', "viewport"),
             ('<meta name="description"', "description"),
@@ -86,78 +92,113 @@ def main() -> int:
         ]:
             if need not in s:
                 meta_missing.append((rel, label))
-        if ATTR not in s:
-            attr_missing.append(rel)
 
     check("모든 HTML 에 '출처: GenRank.com' 포함", not attr_missing, attr_missing[:5])
     check("내부 링크 깨짐 0", not broken, broken[:8])
     check("JSON-LD 파싱 실패 0", not jsonld_bad, jsonld_bad[:3])
     check("필수 메타 0 누락", not meta_missing, meta_missing[:5])
-    check("외부 스크립트/스타일/이미지 의존 0 (genrank.com·128june.github.io 제외)", not ext_deps, ext_deps[:5])
+    check("외부 링크는 genrank.com·ko.wikipedia.org·128june.github.io/hanbam 만", not ext_deps, ext_deps[:5])
 
     # ---------- 홈 ----------
     home = (DOCS / "index.html").read_text(encoding="utf-8")
-    check("홈 핵심 문장 존재", "회차 수까지 말한 건 <strong>3/6 모델</strong>" in home and "절반 이상(<strong>10편</strong>)은 밤 하나에 안 끝납니다" in home)
+    check("홈 핵심 문장(v2) — 262편·위키 회차 확인 210편·밤샘 26편(12.4%)",
+          f"한국 드라마 <strong>{n_dramas}편</strong>" in home and "<strong>210편</strong> 중" in home
+          and "<strong>26편(12.4%)</strong>" in home)
     check("홈 측정 주 2026-12-27 표기", "측정 주 2026-12-27" in home)
     check("홈 GenRank 원 질문 링크", Q_URL in home)
-    check("홈 드라마 카드 74개", home.count('<article class="card') == 74, home.count('<article class="card'))
-    check("홈 카드 GenRank 엔티티 링크 74개", home.count("https://www.genrank.com/ko-kr/e/") >= 74, home.count("https://www.genrank.com/ko-kr/e/"))
-    check("홈 원 질문 링크(카드 포함) 74개 이상", home.count(Q_URL) >= 74, home.count(Q_URL))
-    check("홈 '회차 수 미언급' 배지 56개", home.count("회차 수 미언급</span>") == 56, home.count("회차 수 미언급</span>"))
-    check("홈 회차 확인 카드 18개", home.count('class="badge ep"') == 18, home.count('class="badge ep"'))
+    check(f"홈 드라마 카드 {n_dramas}개", home.count('<article class="card') == n_dramas, home.count('<article class="card'))
+    check("홈 카드 GenRank 엔티티 링크 262개 이상", home.count("https://www.genrank.com/ko-kr/e/") >= n_dramas, home.count("https://www.genrank.com/ko-kr/e/"))
+    check("홈 카드 원문 근거·질문 원문 링크", home.count('class="gr-link"') >= n_dramas * 2 + 2, home.count('class="gr-link"'))
+    n_wiki_badge = home.count('src-badge wiki')
+    n_ai_badge = home.count('src-badge ai')
+    n_none_badge = home.count('src-badge none')
+    check("홈 위키 실측 배지 210개(+결과 배지 1)", n_wiki_badge == 211, n_wiki_badge)
+    check("홈 AI 원문만 배지 2개", n_ai_badge == 2, n_ai_badge)
+    check("홈 미확인 배지 50개", n_none_badge == 50, n_none_badge)
+    check("홈 위키 실측 배지가 정확한 ko.wikipedia 문서로 링크", 'href="https://ko.wikipedia.org/wiki/' in home and home.count('ko.wikipedia.org/wiki/') >= 210)
+    check("홈 장르 칩 9개(전체+8질문)", home.count('class="chip genre-chip"') == 9, home.count('class="chip genre-chip"'))
+    for chip in ["정주행", "로코", "스릴러", "사극", "방영중", "힐링", "역대", "글로벌"]:
+        check(f"홈 장르 칩 '{chip}' 존재", f">{chip} <span class=\"n\">" in home)
+    check("홈 장르별 실측 밤샘률 8행", home.count('class="genre-row"') == 8, home.count('class="genre-row"'))
+    check("홈 장르표에 정주행 14편·24.6%", "밤샘 가능 14편" in home and "24.6%" in home)
+    check("홈 AI vs 위키 불일치 2건 나란히", home.count('<article class="mismatch">') == 2 and "소년심판" in home and "참교육" in home and "6부작" in home and "10부작" in home)
+    check("홈 교차검증 요약 31편 일치·2편 불일치·킹덤 시즌 차이", "31편 일치" in home and "2편 불일치" in home and "킹덤" in home)
     check("홈 하단 내비 4항목", all(x in home for x in ['data-nav="clock"', 'data-nav="possible"', 'data-nav="all"', 'data-nav="saved"']))
     check("홈 noscript 안내 존재", "<noscript>" in home and "자바스크립트 없이 보는 요약" in home)
     check("홈 og:image 1200×630 지정", 'og:image:width" content="1200"' in home and 'og:image:height" content="630"' in home)
     check("홈 공유 카드 출처 문구(app.js)", ATTR in (DOCS / "assets" / "app.js").read_text(encoding="utf-8"))
     check("홈 app.js·style.css 상대 경로", 'href="assets/style.css"' in home and 'src="assets/app.js"' in home)
     check("홈 빠른 선택 5개", home.count('class="chip quick-chip"') == 5, home.count('class="chip quick-chip"'))
-    check("홈 OTT 칩 7개", home.count('class="chip ott ott-chip"') == 7, home.count('class="chip ott ott-chip"'))
-    check("홈 밤샘가능 8 기본 라벨", '밤샘가능 <span id="nav-possible-count">8</span>' in home)
-    check("홈 전체 74 라벨", '<span>전체 <span>74</span></span>' in home)
-    check("홈 초기 결과 문구", "다음 날 오후 3:00에 끝납니다" in home and "밤샘 실패 — 기상 07:00을 8시간 넘겨요" in home)
+    check("홈 OTT 칩 11개(0편 제외)", home.count('class="chip ott ott-chip"') == 11, home.count('class="chip ott ott-chip"'))
+    check("홈 밤샘가능 28·전체 262 기본 라벨", '밤샘가능 <span id="nav-possible-count">28</span>' in home and '<span>전체 <span>262</span></span>' in home)
+    check("홈 초기 결과 문구(더 글로리 16부작·60분 가정)", "다음 날 오후 3:00에 끝납니다" in home and "밤샘 실패 — 기상 07:00을 8시간 넘겨요" in home and "1화 60분 (분량 미확인·가정)" in home)
+    check("홈 위키 실측 분량 토글 존재", 'id="runtime-toggle"' in home and 'id="runtime-toggle-val"' in home)
+    check("홈 결과 배지 옆 GenRank 원문 근거·질문 원문 + 결과 출처 배지",
+          'id="result-entity-link"' in home and 'id="result-question-link"' in home and 'id="result-source"' in home)
+    snap_text = "정적 스냅샷 기반이라 느린 응답·API 실패 화면 없이 즉시 표시됩니다 · 오류 시 재현: pipeline/fetch_genrank.py"
+    check("홈 정적 스냅샷 안내", snap_text in home)
+    check("홈 방법론에 위키백과 API·감사 파일 언급", "ko.wikipedia.org/w/api.php" in home and "data/wiki_audit.json" in home and "data/excluded_entities.json" in home)
 
-    # ---------- 드라마 상세 74 ----------
+    # ---------- 드라마 상세 ----------
     detail_missing = []
+    wiki_missing = []
     for d in dramas:
         p = DOCS / "d" / d["slug"] / "index.html"
         if not p.is_file():
             detail_missing.append(d["slug"]); continue
         s = p.read_text(encoding="utf-8")
         if d["genrank_entity_url"] not in s: detail_missing.append(d["slug"] + ":entity")
-        if Q_URL not in s: detail_missing.append(d["slug"] + ":q")
         if ATTR not in s: detail_missing.append(d["slug"] + ":attr")
         if "측정 주 2026-12-27" not in s: detail_missing.append(d["slug"] + ":week")
-        if d["episodes"] is None and "회차 수 미언급" not in s: detail_missing.append(d["slug"] + ":unknown")
-        if d["episodes"] is not None and f'{d["episodes"]}부작' not in s: detail_missing.append(d["slug"] + ":ep")
-        if '"@type": "TVSeries"' not in s and '"@type":"TVSeries"' not in s: detail_missing.append(d["slug"] + ":ld")
-    check("드라마 상세 74페이지 완비(엔티티·원질문·출처·측정주·회차)", not detail_missing, detail_missing[:8])
+        if Q_URL not in s and all(qq + "/" not in s for qq in d["questions"]): detail_missing.append(d["slug"] + ":q")
+        if '\"@type\": \"TVSeries\"' not in s and '\"@type\":\"TVSeries\"' not in s: detail_missing.append(d["slug"] + ":ld")
+        if d["episodes_wiki"] is not None:
+            if "한국어 위키백과 실측" not in s or "ko.wikipedia.org/wiki/" not in s: wiki_missing.append(d["slug"] + ":wiki")
+            if d.get("wiki_url", "").replace(" ", "_") not in s and "ko.wikipedia.org/wiki/" not in s: wiki_missing.append(d["slug"] + ":wikilink")
+        elif d["badge"] == "ai_only":
+            if "AI 원문만" not in s: wiki_missing.append(d["slug"] + ":ai_only")
+        else:
+            if "미확인 — 회차 정보 없음" not in s: wiki_missing.append(d["slug"] + ":unverified")
+        if "verdict-row" not in s or 'class="gr-link"' not in s:
+            detail_missing.append(d["slug"] + ":gr")
+    check(f"드라마 상세 {n_dramas}페이지 완비(엔티티·출처·측정주·JSON-LD·GenRank 링크)", not detail_missing, detail_missing[:8])
+    check("드라마 상세 위키 실측 섹션·출처 배지 완비", not wiki_missing, wiki_missing[:8])
 
-    # ---------- 질문 페이지 ----------
-    qp = DOCS / "q" / SLUG / "index.html"
-    q = qp.read_text(encoding="utf-8") if qp.is_file() else ""
-    check("질문 페이지 존재", qp.is_file())
-    check("질문 페이지 질문 원문", "밤새 정주행할 한국 드라마 추천해 줘" in q)
-    check("질문 페이지 6개 모델 답변 원문 수록", all(n in q for n in ["Claude Haiku 5.5", "Gemini 3.5 Flash-Lite", "GPT-6 Luna", "Google AI Overviews", "Naver AI Tab", "Naver AI Briefing"]))
-    check("질문 페이지 GenRank 원 질문 링크", Q_URL in q)
-    check("질문 페이지 출처", ATTR in q)
+    # ---------- 질문 페이지 8 ----------
+    q_missing = []
+    for qm in questions:
+        s_slug = qm["slug"]
+        qp = DOCS / "q" / s_slug / "index.html"
+        if not qp.is_file():
+            q_missing.append(s_slug + ":file"); continue
+        s = qp.read_text(encoding="utf-8")
+        if qm["text"] not in s: q_missing.append(s_slug + ":text")
+        if f"https://www.genrank.com/ko-kr/q/{s_slug}" not in s: q_missing.append(s_slug + ":qurl")
+        if ATTR not in s: q_missing.append(s_slug + ":attr")
+        if s.count('class="model-card"') != 6: q_missing.append(s_slug + ":models")
+        if s.count('a class="pill" href="../../d/') != qstats[s_slug]["dramas_total"]: q_missing.append(s_slug + ":pills")
+        for mn in ["Claude Haiku 5.5", "Gemini 3.5 Flash-Lite", "GPT-6 Luna", "Google AI Overviews", "Naver AI Tab", "Naver AI Briefing"]:
+            if mn not in s: q_missing.append(s_slug + ":model:" + mn)
+    check("질문 페이지 8개 완비(질문 원문·모델 6곳·드라마 수·출처)", not q_missing, q_missing[:8])
 
     # ---------- 404 ----------
     p404 = (DOCS / "404.html").read_text(encoding="utf-8")
-    check("404 페이지 출처·홈 링크", ATTR in p404 and "/hanbam/" in p404)
+    check("404 페이지 출처·홈 링크", ATTR in p404 and "/hanbam/" in p404 and "262편" in p404)
 
     # ---------- sitemap / robots ----------
     sm = (DOCS / "sitemap.xml").read_text(encoding="utf-8")
     locs = re.findall(r"<loc>([^<]+)</loc>", sm)
-    check("sitemap URL 76개", len(locs) == 76, len(locs))
+    check(f"sitemap URL {1 + n_q + n_dramas}개", len(locs) == 1 + n_q + n_dramas, len(locs))
     missing_loc = []
     for u in locs:
         if not u.startswith(SITE + "/"):
             missing_loc.append(u); continue
         rel = unquote(u[len(SITE) + 1:])
         target = DOCS / rel
-        if rel and not (target / "index.html").is_file() if rel else False:
+        if rel and not (target / "index.html").is_file():
             missing_loc.append(u)
     check("sitemap 모든 URL 이 로컬 파일로 존재", not missing_loc, missing_loc[:5])
+    check("sitemap 질문 8개 URL 포함", all(f"{SITE}/q/{qm['slug']}/" in locs for qm in questions))
     rb = (DOCS / "robots.txt").read_text(encoding="utf-8")
     check("robots.txt AI 크롤러 허용 + sitemap", all(b in rb for b in ["GPTBot", "ClaudeBot", "Googlebot", "PerplexityBot", "OAI-SearchBot", "Sitemap: https://128june.github.io/hanbam/sitemap.xml"]))
     check(".nojekyll 존재", (DOCS / ".nojekyll").exists())
@@ -172,13 +213,77 @@ def main() -> int:
         check("og-image.png 읽기", False, str(e))
 
     # ---------- 수치 ----------
-    check("통계: 드라마 74", stats["dramas_total"] == 74)
-    check("통계: 회차 확인 18 / 미언급 56", stats["episodes_known"] == 18 and stats["episodes_unmentioned"] == 56)
-    check("통계: 밤샘 가능 8 / 불가 10", stats["overnight_possible_default"] == 8 and stats["overnight_impossible_default"] == 10)
-    check("통계: 회차 수 말한 모델 3/6", stats["models_stating_episode_counts"] == 3, stats["models_stating_episode_counts"])
-    check("통계: OTT 언급 22 / 미언급 52", stats["dramas_with_any_ott"] == 22 and stats["dramas_without_ott"] == 52)
+    check("통계: 질문 8 · 드라마 262 · 제외 엔티티 29", stats["questions_count"] == 8 and stats["dramas_total"] == 262 and stats["excluded_total"] == 29)
+    check("통계: 위키 verified 136 · partial 77 · unmatched 49",
+          stats["wiki"]["verified"] == 136 and stats["wiki"]["partial"] == 77 and stats["wiki"]["unmatched"] == 49)
+    check("통계: 위키 회차+분량 136 · 회차만 74 · 분량만 1",
+          stats["wiki"]["episodes_and_runtime"] == 136 and stats["wiki"]["episodes_only"] == 74 and stats["wiki"]["runtime_only"] == 1)
+    check("통계: 회차 확인 위키 210 · AI 원문만 2 · 미확인 50",
+          stats["episodes_known_wiki"] == 210 and stats["episodes_known_ai_only"] == 2 and stats["episodes_unknown"] == 50)
+    check("통계: 위키 회차 기준 밤샘 가능 26/210 (12.4%)",
+          stats["wiki_overnight_possible"] == 26 and stats["wiki_overnight_calculable"] == 210 and stats["wiki_overnight_rate_pct"] == 12.4)
+    check("통계: 기본 밤샘 가능 28 / 불가 184", stats["overnight_possible_default"] == 28 and stats["overnight_impossible_default"] == 184)
+    check("통계: AI vs 위키 비교 33 · 일치 31 · 불일치 2 · 시즌차이 1",
+          stats["ai_vs_wiki"]["comparable"] == 33 and stats["ai_vs_wiki"]["match"] == 31
+          and stats["ai_vs_wiki"]["mismatch"] == 2 and stats["ai_vs_wiki"]["season_note"] == 1)
+    mm = sorted(f'{m["name"]} {m["ai_episodes"]}>{m["wiki_episodes"]}' for m in stats["ai_vs_wiki"]["mismatches"])
+    check("불일치 2건 = 참교육 7>10 · 소년심판 6>10", mm == ["소년심판 6>10", "참교육 7>10"], mm)
+    rates = {x["chip"]: x["overnight_rate_wiki_pct"] for x in stats["questions"]}
+    check("장르별 실측 밤샘률", rates == {"정주행": 24.6, "로코": 0.0, "스릴러": 32.6, "사극": 5.1, "방영중": 17.1, "힐링": 2.3, "역대": 0.0, "글로벌": 10.7}, rates)
+    check("통계: 제외 사유별 합 29", sum(stats["excluded_by_reason"].values()) == 29, stats["excluded_by_reason"])
 
-    # ---------- 심사평 보강: 주간 cron · 배지 옆 GenRank 링크 · 스냅샷 안내 ----------
+    # ---------- 위키 감사 ----------
+    items = audit["items"]
+    check("wiki_audit: 262편 전부 기록", len(items) == 262, len(items))
+    st = {}
+    for it in items.values():
+        st[it["status"]] = st.get(it["status"], 0) + 1
+    check("wiki_audit: status 합 = verified 136 / partial 77 / unmatched 49", st == {"verified": 136, "partial": 77, "unmatched": 49}, st)
+    bad_wiki = []
+    for k, it in items.items():
+        if it["status"] == "unmatched":
+            if it.get("matched_title") or it.get("episodes") is not None or it.get("runtime_min") is not None:
+                bad_wiki.append(k + ":unmatched-clean")
+            continue
+        if not it.get("matched_title") or not it.get("url", "").startswith("https://ko.wikipedia.org/wiki/"):
+            bad_wiki.append(k + ":title/url")
+        if it.get("is_tv_drama") is not True:
+            bad_wiki.append(k + ":is_tv_drama")
+        if it.get("episodes") is not None and not isinstance(it["episodes"], int):
+            bad_wiki.append(k + ":ep-type")
+        if it.get("runtime_min") is not None and not isinstance(it["runtime_min"], int):
+            bad_wiki.append(k + ":rt-type")
+        if it["status"] == "verified" and (it.get("episodes") is None or it.get("runtime_min") is None):
+            bad_wiki.append(k + ":verified-missing")
+        if it["status"] == "partial" and it.get("episodes") is not None and it.get("runtime_min") is not None:
+            bad_wiki.append(k + ":partial-both")
+        if it.get("episodes") is not None and it.get("episodes_raw") is None:
+            bad_wiki.append(k + ":ep-no-raw")
+        if it.get("runtime_min") is not None and it.get("runtime_raw") is None:
+            bad_wiki.append(k + ":rt-no-raw")
+    check("wiki_audit: 매칭 항목마다 제목·URL·TV드라마 확인·정수 값·원문 보존", not bad_wiki, bad_wiki[:8])
+    check("wiki_audit: 값이 있으면 원문(episodes_raw·runtime_raw)도 함께 보존",
+          all((it.get("episodes") is None or it.get("episodes_raw")) and (it.get("runtime_min") is None or it.get("runtime_raw"))
+              for it in items.values()))
+    check("wiki_audit: 매칭은 됐지만 회차·분량 칸이 비어 값이 없는 문서 2편(무브 투 헤븐·키드냅 게임)",
+          sorted(k for k, it in items.items() if it["status"] != "unmatched" and it.get("episodes") is None and it.get("runtime_min") is None)
+          == ["무브-투-헤븐", "키드냅-게임-채널a-드라마"])
+    check("wiki_audit: 비TV 문서 거절 사유 기록 (환상의 커플 (2026) 연도 불일치)",
+          any("환상의 커플 (2026)" == it["name"] or it["slug"] == "환상의-커플-2026" for it in items.values())
+          and items["환상의-커플-2026"]["status"] == "unmatched"
+          and any("다른 연도" in r["reason"] for r in items["환상의-커플-2026"].get("rejected", [])))
+    check("wiki_audit: 영화·비드라마 문서를 TV드라마로 채택한 사례 0",
+          all(it.get("is_tv_drama") for it in items.values() if it["status"] != "unmatched"))
+    check("wiki_audit: 킹덤 다시즌 원문 보존", items["킹덤"]["seasons"] == 3 and "시즌 1 6회" in (items["킹덤"]["episodes_raw"] or ""))
+    check("wiki_audit: 오징어 게임 22화·32~76분 원문", items["오징어-게임"]["episodes"] == 22 and items["오징어-게임"]["runtime_raw"] == "32~76분")
+    check("wiki_audit: 더 글로리 16부작·파트 원문", items["더-글로리"]["episodes"] == 16 and "총 16부작" in (items["더-글로리"]["episodes_raw"] or ""))
+
+    # ---------- 제외 엔티티 ----------
+    check("excluded_entities.json 29개·사유별 합", excluded["total"] == 29 and sum(excluded["by_reason"].values()) == 29)
+    ex_slugs = {e["slug"] for e in excluded["items"]}
+    check("제외 목록에 OTT·채널·인물·예능 포함", all(s_ in ex_slugs for s_ in ["넷플릭스", "tvn", "kbs2", "이효리", "효리네-민박", "bloody-game", "수목금", "응답하라-시리즈"]))
+
+    # ---------- 심사평 보강: 주간 cron · 스냅샷 안내 · README ----------
     wf = ROOT / ".github" / "workflows" / "weekly-refresh.yml"
     wf_text = wf.read_text(encoding="utf-8") if wf.is_file() else ""
     check("주간 자동 갱신 workflow 존재 (.github/workflows/weekly-refresh.yml)", wf.is_file(), str(wf))
@@ -188,20 +293,7 @@ def main() -> int:
           all(x in wf_text for x in ["pipeline/fetch_genrank.py", "pipeline/build_data.py", "build_site.py",
                                       "tests/check_static.py", "secrets.GENRANK_API_KEY", "git push"]))
     check("workflow: 비밀값 없으면 fetch 건너뛰기 (하드 실패 방지)", "GENRANK_API_KEY secret is not set" in wf_text)
-    check("홈: 결과 배지 옆 GenRank 원문 근거 링크 + 원 질문 링크",
-          'id="result-entity-link"' in home and 'id="result-question-link"' in home and "원문 근거 →" in home)
-    check("홈: 카드 배지 옆 원문 근거·질문 원문 링크", home.count('class="gr-link"') >= 74 * 2 + 2, home.count('class="gr-link"'))
-    snap_text = "정적 스냅샷 기반이라 느린 응답·API 실패 화면 없이 즉시 표시됩니다 · 오류 시 재현: pipeline/fetch_genrank.py"
-    check("홈: 정적 스냅샷 '느린 응답·API 실패 화면 없이 즉시 표시' 안내", snap_text in home)
-    detail_gr_missing = []
-    for d in dramas:
-        p = DOCS / "d" / d["slug"] / "index.html"
-        if not p.is_file():
-            detail_gr_missing.append(d["slug"]); continue
-        s = p.read_text(encoding="utf-8")
-        if "verdict-row" not in s or 'class="gr-link"' not in s:
-            detail_gr_missing.append(d["slug"])
-    check("상세 74편: 판정 박스 옆 GenRank 직접 링크", not detail_gr_missing, detail_gr_missing[:5])
+
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     check("README: 빠른 실행 방법 (Quick Start) 상단 + 명령 6개",
           "## 빠른 실행 방법 (Quick Start)" in readme
@@ -210,10 +302,22 @@ def main() -> int:
                                              "python3 tests/verify_site.py"]))
     check("README: 모바일·디자인 실측 표 (390×844 · 360×740 · 1440×900 · 0px · 44px · 4.5:1)",
           all(x in readme for x in ["390×844", "360×740", "1440×900", "가로 넘침 0px", "44px", "4.5:1", "CSS 변수"]))
+    check("README: 위키백과 교차검증 방법론·한계·스크린샷 언급",
+          all(x in readme for x in ["한국어 위키백과", "위키백과 교차검증", "정직한 한계", "docs/screenshots/", "fetch_wikipedia.py"]))
+
+    # ---------- 제출 문구 ----------
+    copy = (DOCS / "submission-copy.md").read_text(encoding="utf-8")
+    check("submission-copy: 중복 표현 '응답 수집 응답 수집' 없음", "응답 수집 응답 수집" not in copy)
+    m = re.search(r"## 설명 \(GenRank 제출용 · ([\d,]+)/2,000자\)", copy)
+    check("submission-copy: 설명 ≤2,000자 표기", bool(m) and int(m.group(1).replace(",", "")) <= 2000, m.group(1) if m else None)
+    m2 = re.search(r"## 쓴 도구 \(([\d,]+)/500자\)", copy)
+    check("submission-copy: 쓴 도구 ≤500자 표기", bool(m2) and int(m2.group(1).replace(",", "")) <= 500, m2.group(1) if m2 else None)
+    check("submission-copy: 출처: GenRank.com 시작·위키백과 API·최종 커밋 SHA",
+          "```\n출처: GenRank.com" in copy and "ko.wikipedia.org" in copy and re.search(r"최종 커밋: `[0-9a-f]{40}`", copy) is not None)
 
     # ---------- 비밀값 ----------
     secret_like = []
-    skip_dirs = {".git", "__pycache__", "tmp"}
+    skip_dirs = {".git", "__pycache__", "tmp", ".cache"}
     prefix = "grk" + "_"
     scheme = "Bear" + "er" + " "
     for p in ROOT.rglob("*"):

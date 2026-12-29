@@ -1,5 +1,5 @@
-/* 한 밤 (HANBAM) — 밤새 정주행 시계
-   데이터: GenRank 한국어 인덱스 질문 tv-kdramas-best-general (측정 주 2026-12-27) · 출처: GenRank.com */
+/* 한 밤 (HANBAM) v2 — 밤새 정주행 시계
+   데이터: GenRank 한국어 인덱스 질문 8개 (측정 주 2026-12-27) + 한국어 위키백과 실측 · 출처: GenRank.com */
 (function () {
   'use strict';
 
@@ -17,8 +17,14 @@
   const ATTRIBUTION = C.attribution || '출처: GenRank.com';
   const SITE = C.site || 'https://128june.github.io/hanbam';
   const STORAGE_KEY = 'hanbam.saved.v1';
+  const WIKI_BASE = 'https://ko.wikipedia.org/wiki/';
 
   const dramas = D.dramas;
+  const questions = D.questions || [];
+  const qBySlug = Object.create(null);
+  const qLabel = Object.create(null);
+  questions.forEach(function (x) { qBySlug[x.slug] = x; qLabel[x.slug] = x.chip; });
+
   const bySlug = Object.create(null);
   const cardsBySlug = Object.create(null);
   const OTT_LABEL = Object.create(null);
@@ -38,16 +44,21 @@
     runBtn: byId('run-btn'), runLabel: byId('run-label'), runSub: byId('run-sub'),
     result: byId('result'), resKicker: byId('result-kicker'), resMain: byId('result-main'), resSub: byId('result-sub'),
     resNote: byId('result-note'), verdict: byId('verdict'),
+    resultSource: byId('result-source'),
     resultEntity: byId('result-entity-link'), resultQuestion: byId('result-question-link'),
     spanWrap: byId('spanbar-wrap'), spanStart: byId('span-start'), spanEnd: byId('span-end'), spanWake: byId('span-wake'),
     spanOk: byId('span-ok'), spanOver: byId('span-over'), spanBuffer: byId('span-buffer'),
     btnCard: byId('btn-card'), btnIcs: byId('btn-ics'), actionMsg: byId('action-msg'), cardError: byId('card-error'),
     startRange: byId('start-range'), startOut: byId('start-out'), calcNote: byId('calc-note'),
+    runtimeToggle: byId('runtime-toggle'), runtimeToggleVal: byId('runtime-toggle-val'), epMinSeg: byId('ep-min-seg'),
+    epMinRadios: $$('input[name="ep-min"]'), breakRadios: $$('input[name="break-min"]'),
     tabs: $$('.tab'), ottChips: $$('.ott-chip'), ottClear: byId('ott-clear'), search: byId('search'),
+    genreChips: $$('.genre-chip[data-genre]'),
     listStatus: byId('list-status'), listEmpty: byId('list-empty'),
     savedList: byId('saved-list'), savedEmpty: byId('saved-empty'), savedCount: byId('saved-count'), savedHeadingCount: byId('saved-heading-count'),
     storageWarn: byId('storage-warning'),
-    tabPossibleCount: byId('tab-possible-count'), tabOverCount: byId('tab-over-count'), navPossibleCount: byId('nav-possible-count'),
+    tabPossibleCount: byId('tab-possible-count'), tabOverCount: byId('tab-over-count'), tabUnknownCount: byId('tab-unknown-count'),
+    navPossibleCount: byId('nav-possible-count'),
     canvas: byId('share-canvas'), jsError: byId('js-error'), liveStatus: byId('live-status')
   };
 
@@ -60,7 +71,9 @@
 
   const state = {
     startMin: DEFAULT_START, epMin: 60, breakMin: DEFAULT_BREAK,
+    runtimeMode: 'wiki',  // 'wiki' = 위키 실측 분량이 있으면 사용, 'manual' = 45/50/60/70 선택
     slug: D.default_slug || (dramas[0] && dramas[0].slug),
+    genre: 'all',
     tab: 'all', ott: new Set(), query: '',
     saved: { items: Object.create(null) }, storageOk: true,
     raf: 0, running: false, stripEpisodes: -1, lastRes: null
@@ -95,10 +108,15 @@
     return Math.min(1560, Math.max(1200, Math.round(v / 30) * 30));
   }
 
-  /* 23:00 시작 · 1화 60분 · 쉬는 시간 0분 · 기상 07:00 기준의 결과 계산 */
-  function computeResult(d, start, epMin, brk) {
+  function useWikiRuntime(d) { return state.runtimeMode === 'wiki' && !!(d && d.runtime_min); }
+  function resolvedEpMin(d) { return useWikiRuntime(d) ? d.runtime_min : state.epMin; }
+
+  /* 23:00 시작 · 위키 실측 분량(없으면 1화 60분) · 쉬는 시간 0분 · 기상 07:00 기준의 결과 계산 */
+  function computeResult(d, start, epMin, brk, wikiRuntime) {
     if (!d || d.episodes == null) return null;
-    const total = totalMinutes(d.episodes, epMin, brk);
+    const useWiki = !!wikiRuntime && !!d.runtime_min;
+    const epm = useWiki ? d.runtime_min : epMin;
+    const total = totalMinutes(d.episodes, epm, brk);
     const endAbs = start + total;
     const dayWord = dayWordOf(start, endAbs);
     const timeText = koreanTime(endAbs);
@@ -113,14 +131,19 @@
       kind = 'fail';
       verdict = '밤샘 실패 — 기상 07:00을 ' + fmtDuration(endAbs - WAKE_ABS) + ' 넘겨요';
     }
+    let rtTag;
+    if (useWiki) rtTag = '위키 실측';
+    else if (d.runtime_min && !wikiRuntime) rtTag = '직접 선택';
+    else if (d.episodes_wiki != null) rtTag = '분량 미확인·가정';
+    else rtTag = '가정';
     return {
       total: total, endAbs: endAbs, dayWord: dayWord, timeText: timeText,
       overnight: overnight, verdict: verdict, kind: kind,
       kicker: fmtClock(start) + '에 시작하면',
       main: dayWord + ' ' + timeText + '에 끝납니다',
-      sub: d.episodes + '부작 · 1화 ' + epMin + '분 · 쉬는 시간 ' + brk + '분 · 총 ' + fmtDuration(total),
+      sub: d.episodes + '부작 · 1화 ' + epm + '분 (' + rtTag + ') · 쉬는 시간 ' + brk + '분 · 총 ' + fmtDuration(total),
       note: d.episodes_note || '',
-      episodes: d.episodes, start: start, epMin: epMin, breakMin: brk
+      episodes: d.episodes, start: start, epMin: epm, breakMin: brk, useWiki: useWiki
     };
   }
 
@@ -183,14 +206,14 @@
     if (els.skyPhase) els.skyPhase.textContent = ph.label;
     if (els.skyTime) els.skyTime.textContent = fmtClock(absMin);
 
-    const sunT = (s.tod - 330) / 900; // 05:30~20:30 (시계 다이얼 오른쪽에서 떠올라)
+    const sunT = (s.tod - 330) / 900;
     if (sunT >= 0 && sunT <= 1) {
       els.sun.style.left = (44 + sunT * 52) + '%';
       els.sun.style.bottom = (10 + Math.sin(sunT * Math.PI) * 50) + '%';
       els.sun.style.opacity = String(Math.min(1, Math.min(sunT, 1 - sunT) * 12));
     } else { els.sun.style.opacity = '0'; }
 
-    const moonT = s.tod >= 1170 ? (s.tod - 1170) / 630 : (s.tod + 270) / 630; // 19:30~06:00
+    const moonT = s.tod >= 1170 ? (s.tod - 1170) / 630 : (s.tod + 270) / 630;
     if (moonT >= 0 && moonT <= 1) {
       els.moon.style.left = (10 + moonT * 80) + '%';
       els.moon.style.bottom = (10 + Math.sin(moonT * Math.PI) * 46) + '%';
@@ -258,6 +281,46 @@
     els.spanWake.style.left = (okMin / span * 100) + '%';
   }
 
+  function updateSourceBadge(d) {
+    const el = els.resultSource;
+    if (!el) return;
+    if (d.episodes_wiki != null && d.wiki_url) {
+      el.href = d.wiki_url;
+      el.textContent = '위키 실측' + (d.runtime_min ? ' · 회당 ' + d.runtime_min + '분' : ' · 분량 미확인');
+      el.className = 'src-badge wiki result-badge';
+      el.setAttribute('title', '한국어 위키백과 「' + (d.wiki_title || '') + '」 문서');
+    } else if (d.badge === 'ai_only') {
+      el.removeAttribute('href');
+      el.textContent = 'AI 원문만 · ' + d.episodes_ai + '부작';
+      el.className = 'src-badge ai result-badge';
+    } else {
+      el.removeAttribute('href');
+      el.textContent = '미확인';
+      el.className = 'src-badge none result-badge';
+    }
+  }
+
+  function updateRuntimeControls(d) {
+    const hasWiki = !!(d && d.runtime_min);
+    if (els.runtimeToggle) {
+      if (hasWiki) {
+        els.runtimeToggle.disabled = false;
+        els.runtimeToggle.setAttribute('aria-pressed', state.runtimeMode === 'wiki' ? 'true' : 'false');
+        if (els.runtimeToggleVal) els.runtimeToggleVal.textContent = '회당 ' + d.runtime_min + '분';
+        els.runtimeToggle.textContent = (state.runtimeMode === 'wiki' ? '위키 실측 분량 사용' : '위키 실측으로 되돌리기') + ' ';
+        if (els.runtimeToggleVal) els.runtimeToggle.appendChild(els.runtimeToggleVal);
+      } else {
+        els.runtimeToggle.disabled = true;
+        els.runtimeToggle.setAttribute('aria-pressed', 'false');
+        els.runtimeToggle.textContent = '위키 실측 분량 없음 — 직접 선택';
+        if (els.runtimeToggleVal) els.runtimeToggleVal.textContent = '';
+      }
+    }
+    const useWiki = !!(d && hasWiki && state.runtimeMode === 'wiki');
+    els.epMinRadios.forEach(function (r) { r.disabled = useWiki; });
+    if (els.epMinSeg) els.epMinSeg.classList.toggle('is-disabled', useWiki);
+  }
+
   function renderHero() {
     const d = bySlug[state.slug];
     if (!d) return;
@@ -271,26 +334,32 @@
       els.resultEntity.href = d.genrank_entity_url || ('https://www.genrank.com/ko-kr/e/' + encodeURIComponent(d.slug));
       els.resultEntity.setAttribute('aria-label', d.short_name + ' GenRank 원문 근거');
     }
+    if (els.resultQuestion) {
+      els.resultQuestion.href = d.question_url || (C.question_url || '');
+      els.resultQuestion.setAttribute('aria-label', (qLabel[d.question_slug] || '질문') + ' 원 질문');
+    }
+    updateSourceBadge(d);
+    updateRuntimeControls(d);
 
-    const res = computeResult(d, state.startMin, state.epMin, state.breakMin);
+    const res = computeResult(d, state.startMin, state.epMin, state.breakMin, state.runtimeMode === 'wiki');
     state.lastRes = res;
 
     if (!res) {
       els.result.dataset.known = 'false';
       els.result.dataset.verdict = 'unknown';
-      els.resKicker.textContent = 'AI 답변에 회차 수가 없어요';
-      els.resMain.textContent = '회차 수 미언급';
-      els.resSub.textContent = '이 드라마는 답변 원문에 회차 수가 없어 종료 시각을 계산할 수 없어요. 회차 수가 적힌 18편을 고르거나 GenRank 원문에서 확인해 보세요.';
+      els.resKicker.textContent = '회차 정보가 없어요';
+      els.resMain.textContent = '미확인 — 회차 정보 없음';
+      els.resSub.textContent = '한국어 위키백과에서 이 작품의 TV 드라마 문서를 찾지 못했고, AI 답변 원문에도 회차 수가 없어 종료 시각을 계산할 수 없어요. 다른 드라마를 고르거나 GenRank 원문에서 확인해 보세요.';
       els.resNote.hidden = true; els.resNote.textContent = '';
       els.verdict.hidden = true;
       els.spanWrap.hidden = true;
       els.epStrip.hidden = true; els.epStrip.innerHTML = ''; state.stripEpisodes = -1;
-      if (els.epNow) els.epNow.textContent = '회차 수';
-      if (els.epTotal) els.epTotal.textContent = '미언급';
+      if (els.epNow) els.epNow.textContent = '회차';
+      if (els.epTotal) els.epTotal.textContent = '미확인';
       if (els.epStatus) els.epStatus.textContent = '계산 불가';
       els.runBtn.disabled = true;
       els.runLabel.textContent = '밤새 ▶';
-      els.runSub.textContent = '회차 수가 없어 계산할 수 없어요';
+      els.runSub.textContent = '회차 정보가 없어 계산할 수 없어요';
       els.btnCard.disabled = true; els.btnIcs.disabled = true;
       setView(state.startMin, null);
       return;
@@ -313,9 +382,9 @@
   function runSimulation() {
     const d = bySlug[state.slug];
     if (!d || d.episodes == null || state.running) return;
-    const res = computeResult(d, state.startMin, state.epMin, state.breakMin);
+    const res = computeResult(d, state.startMin, state.epMin, state.breakMin, state.runtimeMode === 'wiki');
     if (!res) return;
-    const eps = d.episodes, epMin = state.epMin, brk = state.breakMin, start = state.startMin, total = res.total;
+    const eps = d.episodes, epMin = res.epMin, brk = state.breakMin, start = state.startMin, total = res.total;
     if (state.raf) cancelAnimationFrame(state.raf);
     state.running = true;
     document.body.dataset.sim = 'running';
@@ -378,16 +447,24 @@
     ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
     ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
   }
+  function srcLine(d) {
+    if (d.episodes_wiki != null) {
+      return '한국어 위키백과 실측 ' + d.episodes_wiki + '부작' + (d.runtime_min ? ' · 회당 ' + d.runtime_min + '분' : ' · 분량 미확인(60분 가정)');
+    }
+    if (d.badge === 'ai_only') return 'AI 답변 원문만 ' + d.episodes_ai + '부작 · 위키백과 문서 미매칭';
+    return '회차 정보 미확인';
+  }
   function cardLines(d, res) {
-    const criteria = (state.epMin !== 60 || state.breakMin !== 0 || state.startMin !== DEFAULT_START)
-      ? '내 기준: ' + fmtClock(state.startMin) + ' 시작 · 1화 ' + state.epMin + '분 · 쉬는 시간 ' + state.breakMin + '분'
-      : '기본 기준: 23:00 시작 · 1화 60분 · 쉬는 시간 0분';
+    const criteria = (state.epMin !== 60 || state.breakMin !== 0 || state.startMin !== DEFAULT_START || state.runtimeMode !== 'wiki')
+      ? '내 기준: ' + fmtClock(state.startMin) + ' 시작 · 1화 ' + res.epMin + '분 · 쉬는 시간 ' + state.breakMin + '분'
+      : '기본 기준: 23:00 시작 · 위키 실측 분량(없으면 60분) · 쉬는 시간 0분';
     return [
       '한 밤 — 밤새 정주행 시계',
       d.short_name,
-      d.episodes + '부작 · 1화 ' + state.epMin + '분 · 쉬는 시간 ' + state.breakMin + '분',
+      d.episodes + '부작 · 1화 ' + res.epMin + '분 · 쉬는 시간 ' + state.breakMin + '분',
       fmtClock(state.startMin) + ' → ' + res.dayWord + ' ' + res.timeText,
       res.verdict,
+      srcLine(d),
       'AI 6곳 중 ' + d.models_count + '곳이 꼽음 · 측정 주 ' + (C.week_start || '2026-12-27'),
       criteria, ATTRIBUTION, '128june.github.io/hanbam'
     ];
@@ -430,7 +507,6 @@
       ctx.fillStyle = '#f1ecd2'; ctx.beginPath(); ctx.arc(mx, my, 58, 0, Math.PI * 2); ctx.fill();
     }
 
-    // skyline silhouette
     const blocks = [[0, 0, 380, 120], [120, 0, 340, 56], [176, 0, 400, 90], [266, 0, 352, 64], [330, 0, 410, 120], [450, 0, 372, 70], [520, 0, 418, 60], [580, 0, 344, 76], [656, 0, 402, 90], [746, 0, 366, 70], [816, 0, 414, 60], [876, 0, 350, 70], [946, 0, 398, 80], [1026, 0, 372, 54]];
     ctx.fillStyle = 'rgba(5,8,18,0.94)';
     blocks.forEach(function (b) { ctx.fillRect(b[0], b[2], b[3], 460 - b[2]); });
@@ -446,10 +522,9 @@
     ctx.fillText('밤새 정주행 시계', 66, 244);
     ctx.globalAlpha = 1;
 
-    // lower dark panel
     ctx.fillStyle = '#080e20'; ctx.fillRect(0, 460, W, H - 460);
     ctx.fillStyle = '#ffd9a6'; ctx.font = '700 30px ' + SANS;
-    ctx.fillText("AI가 '밤새 정주행'이라 추천한 드라마", 64, 536);
+    ctx.fillText('GenRank 8개 질문 · AI 추천 한국 드라마', 64, 536);
 
     ctx.fillStyle = '#ffffff';
     const nameSize = fitFont(ctx, d.short_name, '700', SERIF, 104, W - 128);
@@ -457,7 +532,7 @@
     ctx.fillText(d.short_name, 64, 652);
 
     ctx.fillStyle = '#aebbd9'; ctx.font = '500 32px ' + SANS;
-    ctx.fillText(d.episodes + '부작 · 1화 ' + state.epMin + '분 · 쉬는 시간 ' + state.breakMin + '분 · 총 ' + fmtDuration(res.total), 64, 712);
+    ctx.fillText(d.episodes + '부작 · 1화 ' + res.epMin + '분 · 쉬는 시간 ' + state.breakMin + '분 · 총 ' + fmtDuration(res.total), 64, 712);
 
     ctx.fillStyle = '#ffffff';
     const timeStr = fmtClock(state.startMin) + ' → ' + res.dayWord + ' ' + res.timeText;
@@ -465,7 +540,6 @@
     ctx.font = '700 ' + timeSize + 'px ' + SERIF;
     ctx.fillText(timeStr, 64, 806);
 
-    // verdict pill
     ctx.font = '800 30px ' + SANS;
     const vw = Math.min(W - 128, ctx.measureText(res.verdict).width + 52);
     ctx.fillStyle = res.overnight ? '#0f3a2c' : '#3a1d26';
@@ -473,21 +547,21 @@
     ctx.fillStyle = res.overnight ? '#a8f5d3' : '#ffc1b6';
     ctx.fillText(res.verdict, 90, 877);
 
-    ctx.fillStyle = '#93a2c4'; ctx.font = '500 25px ' + SANS;
+    ctx.fillStyle = '#93a2c4'; ctx.font = '500 23px ' + SANS;
     const crit = '기상 07:00 기준 · AI 6곳 중 ' + d.models_count + '곳이 꼽음 · 측정 주 ' + (C.week_start || '2026-12-27');
-    ctx.fillText(crit, 64, 944);
+    ctx.fillText(crit, 64, 930);
+    ctx.fillText(srcLine(d), 64, 962);
 
     ctx.strokeStyle = 'rgba(150,172,226,0.25)'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(64, 976); ctx.lineTo(W - 64, 976); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(64, 984); ctx.lineTo(W - 64, 984); ctx.stroke();
 
-    ctx.fillStyle = '#ffd9a6'; ctx.font = '800 34px ' + SANS;
-    ctx.fillText(ATTRIBUTION, 64, 1030);
+    ctx.fillStyle = '#ffd9a6'; ctx.font = '800 32px ' + SANS;
+    ctx.fillText(ATTRIBUTION, 64, 1034);
     ctx.fillStyle = '#aebbd9'; ctx.font = '600 26px ' + SANS;
     ctx.textAlign = 'right';
-    ctx.fillText('128june.github.io/hanbam', W - 64, 1030);
+    ctx.fillText('128june.github.io/hanbam', W - 64, 1034);
     ctx.textAlign = 'left';
 
-    // accessibly-readable text alternative
     canvas.setAttribute('aria-label', cardLines(d, res).join(' / '));
   }
 
@@ -547,9 +621,10 @@
     const desc = [
       fmtClock(res.start) + ' 시작 → ' + res.dayWord + ' ' + res.timeText + ' 종료',
       res.sub, res.verdict,
+      srcLine(d),
       'AI 6곳 중 ' + d.models_count + '곳이 꼽은 드라마 · 측정 주 ' + (C.week_start || '2026-12-27'),
       ATTRIBUTION + ' · ' + detailUrl,
-      '원 질문: ' + (C.question_url || 'https://www.genrank.com/ko-kr/q/tv-kdramas-best-general')
+      '원 질문: ' + (d.question_url || C.question_url || 'https://www.genrank.com/ko-kr/q/tv-kdramas-best-general')
     ].join('\n');
     const lines = [
       'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//HANBAM//밤새 정주행 시계//KO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
@@ -586,18 +661,28 @@
   }
 
   /* ---------------- 목록 필터 ---------------- */
+  function resultForList(d) {
+    return computeResult(d, state.startMin, state.epMin, state.breakMin, state.runtimeMode === 'wiki');
+  }
   function isOvernight(d) {
-    const r = computeResult(d, state.startMin, state.epMin, state.breakMin);
+    const r = resultForList(d);
     return !!(r && r.overnight);
   }
 
   function refreshListDynamics() {
-    let poss = 0, over = 0;
+    let poss = 0, over = 0, unknown = 0;
     dramas.forEach(function (d) {
       const card = cardsBySlug[d.slug];
-      if (!card || d.episodes == null) return;
-      const r = computeResult(d, state.startMin, state.epMin, state.breakMin);
+      if (!card) return;
+      const r = resultForList(d);
       const t = card.querySelector('[data-role="card-result"]');
+      if (d.episodes == null || !r) {
+        unknown++;
+        if (t) t.textContent = '회차 정보 없음 — 계산할 수 없어요';
+        card.dataset.overnight = '';
+        card.classList.remove('is-overnight');
+        return;
+      }
       if (t) t.textContent = fmtClock(state.startMin) + ' → ' + r.dayWord + ' ' + r.timeText + ' · ' + (r.overnight ? '밤샘 가능' : '밤샘 불가');
       card.dataset.overnight = r.overnight ? '1' : '0';
       card.classList.toggle('is-overnight', r.overnight);
@@ -605,17 +690,19 @@
     });
     if (els.tabPossibleCount) els.tabPossibleCount.textContent = String(poss);
     if (els.tabOverCount) els.tabOverCount.textContent = String(over);
+    if (els.tabUnknownCount) els.tabUnknownCount.textContent = String(unknown);
     if (els.navPossibleCount) els.navPossibleCount.textContent = String(poss);
 
     const d = bySlug[state.slug];
     if (els.calcNote) {
       if (d && d.episodes != null) {
-        const total = totalMinutes(d.episodes, state.epMin, state.breakMin);
+        const r = resultForList(d);
+        const epm = r.epMin;
         els.calcNote.textContent = state.breakMin > 0
-          ? d.episodes + '화 × ' + state.epMin + '분 + 쉬는 시간 ' + state.breakMin + '분 × ' + (d.episodes - 1) + '번 = ' + fmtDuration(total)
-          : d.episodes + '화 × ' + state.epMin + '분 = ' + fmtDuration(total);
+          ? d.episodes + '화 × ' + epm + '분 + 쉬는 시간 ' + state.breakMin + '분 × ' + (d.episodes - 1) + '번 = ' + fmtDuration(r.total)
+          : d.episodes + '화 × ' + epm + '분 = ' + fmtDuration(r.total);
       } else {
-        els.calcNote.textContent = '회차 수 미언급 — 계산할 수 없어요';
+        els.calcNote.textContent = '회차 정보 미확인 — 계산할 수 없어요';
       }
     }
   }
@@ -627,17 +714,21 @@
       const card = cardsBySlug[d.slug];
       if (!card) return;
       let ok = true;
-      if (state.tab === 'possible') ok = d.episodes != null && isOvernight(d);
-      else if (state.tab === 'over') ok = d.episodes != null && !isOvernight(d);
-      else if (state.tab === 'unknown') ok = d.episodes == null;
+      if (ok && state.genre !== 'all') ok = d.questions.indexOf(state.genre) >= 0;
+      if (ok && state.tab === 'possible') ok = d.episodes != null && isOvernight(d);
+      else if (ok && state.tab === 'over') ok = d.episodes != null && !isOvernight(d);
+      else if (ok && state.tab === 'unknown') ok = d.episodes == null;
       if (ok && state.ott.size > 0) ok = d.ott.some(function (k) { return state.ott.has(k); });
       if (ok && q) ok = d.name.toLowerCase().indexOf(q) >= 0 || d.short_name.toLowerCase().indexOf(q) >= 0 || d.slug.toLowerCase().indexOf(q) >= 0;
       card.hidden = !ok;
       if (ok) shown++;
     });
     els.tabs.forEach(function (t) { t.setAttribute('aria-pressed', t.dataset.tab === state.tab ? 'true' : 'false'); });
-    const tabName = { all: '전체', possible: '밤샘 가능', over: '밤샘 불가', unknown: '회차 미언급' }[state.tab] || '전체';
-    const parts = [tabName];
+    els.genreChips.forEach(function (c) { c.setAttribute('aria-pressed', c.dataset.genre === state.genre ? 'true' : 'false'); });
+    const tabName = { all: '전체', possible: '밤샘 가능', over: '밤샘 불가', unknown: '미확인' }[state.tab] || '전체';
+    const parts = [];
+    if (state.genre !== 'all') parts.push(qLabel[state.genre] || state.genre);
+    parts.push(tabName);
     if (state.ott.size) parts.push(Array.from(state.ott).map(function (k) { return OTT_LABEL[k] || k; }).join('·'));
     if (q) parts.push("'" + state.query.trim() + "'");
     if (els.listStatus) els.listStatus.textContent = parts.join(' · ') + ' — ' + shown + '편 표시 중 (전체 ' + dramas.length + '편)';
@@ -705,7 +796,7 @@
       const head = document.createElement('div'); head.className = 'si-head';
       const a = document.createElement('a'); a.className = 'si-name'; a.href = detailHref(slug); a.textContent = d.short_name;
       const meta = document.createElement('span'); meta.className = 'si-meta';
-      meta.textContent = (d.episodes != null ? d.episodes + '부작' : '회차 수 미언급') + ' · ' +
+      meta.textContent = (d.episodes != null ? d.episodes + '부작' : '회차 미확인') + ' · ' +
         (d.episodes != null ? (isOvernight(d) ? '밤샘 가능' : '밤샘 불가') : '계산 불가');
       head.appendChild(a); head.appendChild(meta);
 
@@ -734,7 +825,7 @@
         note.textContent = it.progress >= d.episodes ? ('완주! ' + d.episodes + '화 모두 봤어요')
           : ('다음은 ' + (it.progress + 1) + '화 · ' + d.episodes + '화 중 ' + it.progress + '화 (' + Math.round(it.progress / d.episodes * 100) + '%)');
       } else {
-        note.textContent = it.progress > 0 ? (it.progress + '화까지 기록 · 회차 수 미언급') : '회차 수 미언급 — 본 화수만 기록할 수 있어요';
+        note.textContent = it.progress > 0 ? (it.progress + '화까지 기록 · 회차 미확인') : '회차 미확인 — 본 화수만 기록할 수 있어요';
       }
 
       li.appendChild(head); li.appendChild(row); li.appendChild(note);
@@ -747,12 +838,78 @@
     });
   }
 
-  /* ---------------- 선택·칩·탭·내비 ---------------- */
+  /* ---------------- 장르 필터 · 선택 · 칩 · 탭 · 내비 ---------------- */
+  function genrePool(genre) {
+    if (genre === 'all') return dramas;
+    return dramas.filter(function (d) { return d.questions.indexOf(genre) >= 0; });
+  }
+  function pickQuick(genre) {
+    const pool = genrePool(genre).filter(function (d) { return d.episodes != null; });
+    pool.sort(function (a, b) {
+      if (b.models_count !== a.models_count) return b.models_count - a.models_count;
+      if (b.ai_mention_count !== a.ai_mention_count) return b.ai_mention_count - a.ai_mention_count;
+      if (a.episodes !== b.episodes) return a.episodes - b.episodes;
+      if ((b.mentions_4w_total || 0) !== (a.mentions_4w_total || 0)) return (b.mentions_4w_total || 0) - (a.mentions_4w_total || 0);
+      return a.name < b.name ? -1 : (a.name > b.name ? 1 : 0);
+    });
+    return pool.slice(0, 5);
+  }
+  function optionLabel(d) {
+    if (d.episodes != null) {
+      if (d.episodes_wiki != null) {
+        if (d.runtime_min) return d.short_name + ' — ' + d.episodes + '부작 · 위키 ' + d.runtime_min + '분';
+        return d.short_name + ' — ' + d.episodes + '부작 · 위키 실측(분량 미확인)';
+      }
+      return d.short_name + ' — ' + d.episodes + '부작 · AI 원문';
+    }
+    return d.short_name + ' — 회차 정보 미확인';
+  }
+  function rebuildSelect() {
+    const pool = genrePool(state.genre);
+    const wiki = pool.filter(function (d) { return d.episodes_wiki != null; });
+    const ai = pool.filter(function (d) { return d.episodes_wiki == null && d.episodes_ai != null; });
+    const unk = pool.filter(function (d) { return d.episodes == null; });
+    els.select.innerHTML = '';
+    function addGroup(label, items) {
+      if (!items.length) return;
+      const g = document.createElement('optgroup'); g.label = label + ' ' + items.length + '편';
+      items.forEach(function (d) {
+        const o = document.createElement('option');
+        o.value = d.slug; o.textContent = optionLabel(d);
+        if (d.slug === state.slug) o.selected = true;
+        g.appendChild(o);
+      });
+      els.select.appendChild(g);
+    }
+    addGroup('위키 실측', wiki);
+    addGroup('AI 원문만', ai);
+    addGroup('미확인', unk);
+  }
+  function rebuildQuickChips() {
+    if (!els.quick) return;
+    els.quick.innerHTML = '';
+    pickQuick(state.genre).forEach(function (d) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip quick-chip';
+      b.dataset.slug = d.slug;
+      b.setAttribute('aria-pressed', d.slug === state.slug ? 'true' : 'false');
+      b.textContent = d.short_name + ' ' + d.episodes + '부작';
+      els.quick.appendChild(b);
+    });
+  }
   function updateQuickChips() {
     $$('.quick-chip').forEach(function (b) {
       b.setAttribute('aria-pressed', b.dataset.slug === state.slug ? 'true' : 'false');
     });
     if (els.select && els.select.value !== state.slug) els.select.value = state.slug;
+  }
+  function syncUrl() {
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('d', state.slug);
+      if (state.genre !== 'all') url.searchParams.set('g', state.genre); else url.searchParams.delete('g');
+      window.history.replaceState(null, '', url.toString());
+    } catch (e) { /* ignore */ }
   }
   function setSlug(slug) {
     if (!bySlug[slug]) return;
@@ -761,11 +918,25 @@
     renderHero();
     refreshListDynamics();
     renderSaved();
-    try {
-      const url = new URL(window.location.href);
-      url.searchParams.set('d', slug);
-      window.history.replaceState(null, '', url.toString());
-    } catch (e) { /* ignore */ }
+    syncUrl();
+  }
+  function setGenre(genre) {
+    if (genre !== 'all' && !qBySlug[genre]) return;
+    state.genre = genre;
+    els.genreChips.forEach(function (c) { c.setAttribute('aria-pressed', c.dataset.genre === genre ? 'true' : 'false'); });
+    const pool = genrePool(genre);
+    const inPool = pool.some(function (d) { return d.slug === state.slug; });
+    if (!inPool) {
+      const quick = pickQuick(genre);
+      state.slug = quick.length ? quick[0].slug : (pool[0] ? pool[0].slug : state.slug);
+    }
+    rebuildSelect();
+    rebuildQuickChips();
+    renderHero();
+    refreshListDynamics();
+    renderSaved();
+    applyFilters();
+    syncUrl();
   }
   function setActiveNav(target) {
     $$('.tabbar a, .topnav a').forEach(function (a) { a.classList.toggle('is-active', a === target); });
@@ -781,6 +952,10 @@
       });
     }
 
+    els.genreChips.forEach(function (c) {
+      c.addEventListener('click', function () { setGenre(c.dataset.genre); });
+    });
+
     els.runBtn.addEventListener('click', function () {
       if (els.runBtn.disabled) return;
       runSimulation();
@@ -793,14 +968,23 @@
         renderHero(); refreshListDynamics(); renderSaved(); applyFilters();
       });
     }
-    $$('input[name="ep-min"]').forEach(function (r) {
+    if (els.runtimeToggle) {
+      els.runtimeToggle.addEventListener('click', function () {
+        const d = bySlug[state.slug];
+        if (!d || !d.runtime_min) return;
+        state.runtimeMode = state.runtimeMode === 'wiki' ? 'manual' : 'wiki';
+        renderHero(); refreshListDynamics(); renderSaved(); applyFilters();
+      });
+    }
+    els.epMinRadios.forEach(function (r) {
       r.addEventListener('change', function () {
         if (!r.checked) return;
         state.epMin = Number(r.value) || 60;
+        state.runtimeMode = 'manual';
         renderHero(); refreshListDynamics(); renderSaved(); applyFilters();
       });
     });
-    $$('input[name="break-min"]').forEach(function (r) {
+    els.breakRadios.forEach(function (r) {
       r.addEventListener('change', function () {
         if (!r.checked) return;
         state.breakMin = Number(r.value) || 0;
@@ -890,6 +1074,8 @@
       const p = new URLSearchParams(window.location.search);
       const qd = p.get('d');
       if (qd && bySlug[qd]) state.slug = qd;
+      const qg = p.get('g');
+      if (qg && (qg === 'all' || qBySlug[qg])) state.genre = qg;
     } catch (e) { /* ignore */ }
 
     $$('.card').forEach(function (c) { if (c.dataset.slug) cardsBySlug[c.dataset.slug] = c; });
@@ -899,6 +1085,8 @@
     if (els.startRange) els.startRange.value = String(state.startMin);
     if (els.startOut) els.startOut.textContent = fmtClock(state.startMin);
 
+    rebuildSelect();
+    rebuildQuickChips();
     bindEvents();
     updateQuickChips();
     renderHero();
@@ -911,11 +1099,13 @@
   /* 테스트·미리보기용 훅 (동작에는 영향 없음) */
   window.__hanbam = {
     state: state,
-    computeResult: function () { return computeResult(bySlug[state.slug], state.startMin, state.epMin, state.breakMin); },
+    computeResult: function () { return computeResult(bySlug[state.slug], state.startMin, state.epMin, state.breakMin, state.runtimeMode === 'wiki'); },
     run: runSimulation,
-    buildIcs: function () { return buildIcs(bySlug[state.slug], computeResult(bySlug[state.slug], state.startMin, state.epMin, state.breakMin)); },
-    cardLines: function () { return cardLines(bySlug[state.slug], computeResult(bySlug[state.slug], state.startMin, state.epMin, state.breakMin)); },
+    buildIcs: function () { return buildIcs(bySlug[state.slug], computeResult(bySlug[state.slug], state.startMin, state.epMin, state.breakMin, state.runtimeMode === 'wiki')); },
+    cardLines: function () { return cardLines(bySlug[state.slug], computeResult(bySlug[state.slug], state.startMin, state.epMin, state.breakMin, state.runtimeMode === 'wiki')); },
     setSlug: setSlug,
+    setGenre: setGenre,
+    pickQuick: pickQuick,
     previewAt: function (absMin, epIdx) {
       const d = bySlug[state.slug];
       if (!d || d.episodes == null) return false;
