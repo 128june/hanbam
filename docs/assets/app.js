@@ -71,7 +71,7 @@
 
   const state = {
     startMin: DEFAULT_START, epMin: 60, breakMin: DEFAULT_BREAK,
-    runtimeMode: 'wiki',  // 'wiki' = 위키 표기 분량이 있으면 사용, 'manual' = 45/50/60/70 선택
+    runtimeMode: 'wiki',  // 'wiki' = 위키 표기·수동 정정 분량이 있으면 사용, 'manual' = 45/50/60/70 선택
     slug: D.default_slug || (dramas[0] && dramas[0].slug),
     genre: 'all',
     tab: 'all', ott: new Set(), query: '',
@@ -111,12 +111,14 @@
   function useWikiRuntime(d) { return state.runtimeMode === 'wiki' && !!(d && d.runtime_min); }
   function resolvedEpMin(d) { return useWikiRuntime(d) ? d.runtime_min : state.epMin; }
 
-  /* 23:00 시작 · 위키 표기 분량(없으면 1화 60분) · 쉬는 시간 0분 · 기상 07:00 기준의 결과 계산 */
+  /* 23:00 시작 · 확인된 분량(없으면 1화 60분) · 쉬는 시간 0분 · 기상 07:00 기준의 결과 계산 */
   function computeResult(d, start, epMin, brk, wikiRuntime) {
     if (!d || d.episodes == null) return null;
     const useWiki = !!wikiRuntime && !!d.runtime_min;
     const epm = useWiki ? d.runtime_min : epMin;
-    const total = totalMinutes(d.episodes, epm, brk);
+    const total = (useWiki && d.runtime_total_min != null)
+      ? d.runtime_total_min + Math.max(0, d.episodes - 1) * brk
+      : totalMinutes(d.episodes, epm, brk);
     const endAbs = start + total;
     const dayWord = dayWordOf(start, endAbs);
     const timeText = koreanTime(endAbs);
@@ -132,7 +134,8 @@
       verdict = '밤샘 실패 — 기상 07:00을 ' + fmtDuration(endAbs - WAKE_ABS) + ' 넘겨요';
     }
     let rtTag;
-    if (useWiki) rtTag = '위키 표기';
+    if (useWiki && d.runtime_source === 'manual_correction') rtTag = '수동 정정';
+    else if (useWiki) rtTag = '위키 표기';
     else if (d.runtime_min && !wikiRuntime) rtTag = '직접 선택';
     else if (d.episodes_wiki != null) rtTag = '분량 미확인·가정';
     else rtTag = '가정';
@@ -141,9 +144,13 @@
       overnight: overnight, verdict: verdict, kind: kind,
       kicker: fmtClock(start) + '에 시작하면',
       main: dayWord + ' ' + timeText + '에 끝납니다',
-      sub: d.episodes + '부작 · 1화 ' + epm + '분 (' + rtTag + ') · 쉬는 시간 ' + brk + '분 · 총 ' + fmtDuration(total),
+      sub: (useWiki && d.runtime_total_min != null)
+        ? d.episodes + '부작 · 회차별 분량 합계 ' + d.runtime_total_min + '분 (' + rtTag + ') · 쉬는 시간 ' + brk + '분 · 총 ' + fmtDuration(total)
+        : d.episodes + '부작 · 1화 ' + epm + '분 (' + rtTag + ') · 쉬는 시간 ' + brk + '분 · 총 ' + fmtDuration(total),
       note: d.episodes_note || '',
-      episodes: d.episodes, start: start, epMin: epm, breakMin: brk, useWiki: useWiki
+      episodes: d.episodes, start: start, epMin: epm, breakMin: brk, useWiki: useWiki,
+      runtimeTotalMin: useWiki ? (d.runtime_total_min || null) : null,
+      runtimeSource: useWiki ? (d.runtime_source || null) : null
     };
   }
 
@@ -286,7 +293,9 @@
     if (!el) return;
     if (d.episodes_wiki != null && d.wiki_url) {
       el.href = d.wiki_url;
-      el.textContent = '위키 표기' + (d.runtime_min ? ' · 회당 ' + d.runtime_min + '분' : ' · 분량 미확인');
+      el.textContent = d.manual_correction
+        ? '위키 표기·정정 · 총 ' + d.runtime_total_min + '분 정정'
+        : '위키 표기' + (d.runtime_min ? ' · 회당 ' + d.runtime_min + '분' : ' · 분량 미확인');
       el.className = 'src-badge wiki result-badge';
       el.setAttribute('title', '한국어 위키백과 「' + (d.wiki_title || '') + '」 문서');
     } else if (d.badge === 'ai_only') {
@@ -306,13 +315,13 @@
       if (hasWiki) {
         els.runtimeToggle.disabled = false;
         els.runtimeToggle.setAttribute('aria-pressed', state.runtimeMode === 'wiki' ? 'true' : 'false');
-        if (els.runtimeToggleVal) els.runtimeToggleVal.textContent = '회당 ' + d.runtime_min + '분';
-        els.runtimeToggle.textContent = (state.runtimeMode === 'wiki' ? '위키 표기 분량 사용' : '위키 표기으로 되돌리기') + ' ';
+        if (els.runtimeToggleVal) els.runtimeToggleVal.textContent = d.runtime_total_min != null ? '총 ' + d.runtime_total_min + '분 정정' : '회당 ' + d.runtime_min + '분';
+        els.runtimeToggle.textContent = (state.runtimeMode === 'wiki' ? '확인된 분량 사용' : '확인된 분량으로 되돌리기') + ' ';
         if (els.runtimeToggleVal) els.runtimeToggle.appendChild(els.runtimeToggleVal);
       } else {
         els.runtimeToggle.disabled = true;
         els.runtimeToggle.setAttribute('aria-pressed', 'false');
-        els.runtimeToggle.textContent = '위키 표기 분량 없음 — 직접 선택';
+        els.runtimeToggle.textContent = '확인된 분량 없음 — 직접 선택';
         if (els.runtimeToggleVal) els.runtimeToggleVal.textContent = '';
       }
     }
@@ -422,8 +431,18 @@
       const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
       const elapsed = e * total;
       const abs = start + elapsed;
-      const unit = epMin + brk;
-      let epIdx = 1 + Math.floor(elapsed / unit);
+      let epIdx;
+      if (res.runtimeTotalMin != null && d.runtime_episode_mins) {
+        let boundary = 0;
+        epIdx = eps;
+        for (let i = 0; i < d.runtime_episode_mins.length; i++) {
+          boundary += d.runtime_episode_mins[i] + (i < eps - 1 ? brk : 0);
+          if (elapsed < boundary) { epIdx = i + 1; break; }
+        }
+      } else {
+        const unit = epMin + brk;
+        epIdx = 1 + Math.floor(elapsed / unit);
+      }
       if (epIdx > eps) epIdx = eps;
       if (epIdx < 1) epIdx = 1;
       setView(abs, epIdx);
@@ -450,6 +469,7 @@
   }
   function srcLine(d) {
     if (d.episodes_wiki != null) {
+      if (d.manual_correction) return '수동 정정 ' + d.episodes + '부작 · 회차별 분량 합계 ' + d.runtime_total_min + '분';
       return '한국어 위키백과 표기 ' + d.episodes_wiki + '부작' + (d.runtime_min ? ' · 회당 ' + d.runtime_min + '분' : ' · 분량 미확인(60분 가정)');
     }
     if (d.badge === 'ai_only') return 'AI 답변 원문만 ' + d.episodes_ai + '부작 · 위키백과 문서 미매칭';
@@ -458,11 +478,13 @@
   function cardLines(d, res) {
     const criteria = (state.epMin !== 60 || state.breakMin !== 0 || state.startMin !== DEFAULT_START || state.runtimeMode !== 'wiki')
       ? '내 기준: ' + fmtClock(state.startMin) + ' 시작 · 1화 ' + res.epMin + '분 · 쉬는 시간 ' + state.breakMin + '분'
-      : '기본 기준: 23:00 시작 · 위키 표기 분량(없으면 60분) · 쉬는 시간 0분';
+      : '기본 기준: 23:00 시작 · 확인된 분량(없으면 60분) · 쉬는 시간 0분';
     return [
       '한 밤 — 밤새 정주행 시계',
       d.short_name,
-      d.episodes + '부작 · 1화 ' + res.epMin + '분 · 쉬는 시간 ' + state.breakMin + '분',
+      res.runtimeTotalMin != null
+        ? d.episodes + '부작 · 회차별 분량 합계 ' + res.runtimeTotalMin + '분 · 쉬는 시간 ' + state.breakMin + '분'
+        : d.episodes + '부작 · 1화 ' + res.epMin + '분 · 쉬는 시간 ' + state.breakMin + '분',
       fmtClock(state.startMin) + ' → ' + res.dayWord + ' ' + res.timeText,
       res.verdict,
       srcLine(d),
@@ -533,7 +555,9 @@
     ctx.fillText(d.short_name, 64, 652);
 
     ctx.fillStyle = '#aebbd9'; ctx.font = '500 32px ' + SANS;
-    ctx.fillText(d.episodes + '부작 · 1화 ' + res.epMin + '분 · 쉬는 시간 ' + state.breakMin + '분 · 총 ' + fmtDuration(res.total), 64, 712);
+    ctx.fillText(res.runtimeTotalMin != null
+      ? d.episodes + '부작 · 회차별 합계 ' + res.runtimeTotalMin + '분 · 쉬는 시간 ' + state.breakMin + '분 · 총 ' + fmtDuration(res.total)
+      : d.episodes + '부작 · 1화 ' + res.epMin + '분 · 쉬는 시간 ' + state.breakMin + '분 · 총 ' + fmtDuration(res.total), 64, 712);
 
     ctx.fillStyle = '#ffffff';
     const timeStr = fmtClock(state.startMin) + ' → ' + res.dayWord + ' ' + res.timeText;
@@ -700,9 +724,15 @@
       if (d && d.episodes != null) {
         const r = resultForList(d);
         const epm = r.epMin;
-        els.calcNote.textContent = state.breakMin > 0
-          ? d.episodes + '화 × ' + epm + '분 + 쉬는 시간 ' + state.breakMin + '분 × ' + (d.episodes - 1) + '번 = ' + fmtDuration(r.total)
-          : d.episodes + '화 × ' + epm + '분 = ' + fmtDuration(r.total);
+        if (r.runtimeTotalMin != null) {
+          els.calcNote.textContent = state.breakMin > 0
+            ? '회차별 분량 합계 ' + r.runtimeTotalMin + '분 + 쉬는 시간 ' + state.breakMin + '분 × ' + (d.episodes - 1) + '번 = ' + fmtDuration(r.total)
+            : '회차별 분량 합계 ' + r.runtimeTotalMin + '분 = ' + fmtDuration(r.total);
+        } else {
+          els.calcNote.textContent = state.breakMin > 0
+            ? d.episodes + '화 × ' + epm + '분 + 쉬는 시간 ' + state.breakMin + '분 × ' + (d.episodes - 1) + '번 = ' + fmtDuration(r.total)
+            : d.episodes + '화 × ' + epm + '분 = ' + fmtDuration(r.total);
+        }
       } else {
         els.calcNote.textContent = '회차 정보 미확인 — 계산할 수 없어요';
       }
@@ -891,6 +921,7 @@
   function optionLabel(d) {
     if (d.episodes != null) {
       if (d.episodes_wiki != null) {
+        if (d.manual_correction) return d.short_name + ' — ' + d.episodes + '부작 · 정정 총 ' + d.runtime_total_min + '분';
         if (d.runtime_min) return d.short_name + ' — ' + d.episodes + '부작 · 위키 ' + d.runtime_min + '분';
         return d.short_name + ' — ' + d.episodes + '부작 · 위키 표기(분량 미확인)';
       }

@@ -92,10 +92,11 @@
    "wiki_verified": 26,
    "wiki_partial": 32,
    "wiki_unmatched": 12,
+   "manual_corrections": 2,
    "calculable_wiki": 57,
-   "overnight_possible_wiki": 14,
-   "overnight_impossible_wiki": 43,
-   "overnight_rate_wiki_pct": 24.6,
+   "overnight_possible_wiki": 12,
+   "overnight_impossible_wiki": 45,
+   "overnight_rate_wiki_pct": 21.1,
    "overnight_possible_slugs": [
     "맨-끝줄-소년",
     "악연",
@@ -107,10 +108,8 @@
     "더-에이트쇼",
     "스캔들-netflix-historical-thriller-series",
     "킬러들의-쇼핑몰",
-    "트렁크-드라마",
     "이재-곧-죽습니다-content",
-    "약한영웅-class-1",
-    "사냥개들"
+    "약한영웅-class-1"
    ]
   },
   {
@@ -132,6 +131,7 @@
    "wiki_verified": 28,
    "wiki_partial": 11,
    "wiki_unmatched": 10,
+   "manual_corrections": 0,
    "calculable_wiki": 38,
    "overnight_possible_wiki": 0,
    "overnight_impossible_wiki": 38,
@@ -161,6 +161,7 @@
    "wiki_verified": 21,
    "wiki_partial": 25,
    "wiki_unmatched": 1,
+   "manual_corrections": 1,
    "calculable_wiki": 46,
    "overnight_possible_wiki": 15,
    "overnight_impossible_wiki": 31,
@@ -169,6 +170,7 @@
     "맨-끝줄-소년",
     "악연",
     "수리남",
+    "사냥개들-시즌-2",
     "마스크걸",
     "트랩-드라마",
     "a-killer-paradox-tv-series",
@@ -179,8 +181,7 @@
     "킬러들의-쇼핑몰",
     "블러디-플라워",
     "아무도-없는-숲속에서",
-    "지금-불륜이-문제가-아닙니다",
-    "사냥개들-시즌-2"
+    "지금-불륜이-문제가-아닙니다"
    ]
   },
   {
@@ -204,6 +205,7 @@
    "wiki_verified": 27,
    "wiki_partial": 12,
    "wiki_unmatched": 7,
+   "manual_corrections": 0,
    "calculable_wiki": 39,
    "overnight_possible_wiki": 2,
    "overnight_impossible_wiki": 37,
@@ -234,14 +236,14 @@
    "wiki_verified": 22,
    "wiki_partial": 14,
    "wiki_unmatched": 8,
+   "manual_corrections": 1,
    "calculable_wiki": 35,
-   "overnight_possible_wiki": 6,
-   "overnight_impossible_wiki": 29,
-   "overnight_rate_wiki_pct": 17.1,
+   "overnight_possible_wiki": 5,
+   "overnight_impossible_wiki": 30,
+   "overnight_rate_wiki_pct": 14.3,
    "overnight_possible_slugs": [
     "메이드-인-코리아-드라마",
     "동궁",
-    "두-번째-시그널",
     "레이디-두아",
     "킬러들의-쇼핑몰-시즌2",
     "푸른길"
@@ -268,6 +270,7 @@
    "wiki_verified": 33,
    "wiki_partial": 11,
    "wiki_unmatched": 9,
+   "manual_corrections": 0,
    "calculable_wiki": 43,
    "overnight_possible_wiki": 1,
    "overnight_impossible_wiki": 42,
@@ -295,6 +298,7 @@
    "wiki_verified": 24,
    "wiki_partial": 11,
    "wiki_unmatched": 1,
+   "manual_corrections": 0,
    "calculable_wiki": 35,
    "overnight_possible_wiki": 0,
    "overnight_impossible_wiki": 35,
@@ -322,6 +326,7 @@
    "wiki_verified": 16,
    "wiki_partial": 12,
    "wiki_unmatched": 6,
+   "manual_corrections": 0,
    "calculable_wiki": 28,
    "overnight_possible_wiki": 3,
    "overnight_impossible_wiki": 25,
@@ -357,10 +362,11 @@
    "wiki_verified": 26,
    "wiki_partial": 32,
    "wiki_unmatched": 12,
+   "manual_corrections": 2,
    "calculable_wiki": 57,
-   "overnight_possible_wiki": 14,
-   "overnight_impossible_wiki": 43,
-   "overnight_rate_wiki_pct": 24.6,
+   "overnight_possible_wiki": 12,
+   "overnight_impossible_wiki": 45,
+   "overnight_rate_wiki_pct": 21.1,
    "overnight_possible_slugs": [
     "맨-끝줄-소년",
     "악연",
@@ -372,10 +378,8 @@
     "더-에이트쇼",
     "스캔들-netflix-historical-thriller-series",
     "킬러들의-쇼핑몰",
-    "트렁크-드라마",
     "이재-곧-죽습니다-content",
-    "약한영웅-class-1",
-    "사냥개들"
+    "약한영웅-class-1"
    ]
   },
   {
@@ -397,6 +401,7 @@
    "wiki_verified": 28,
    "wiki_partial": 11,
    "wiki_unmatched": 10,
+   "manual_corrections": 0,
    "calculable_wiki": 38,
    "overnight_possible_wiki": 0,
    "overnight_impossible_wiki": 38,
@@ -426,6 +431,7 @@
    "wiki_verified": 21,
    "wiki_partial": 25,
    "wiki_unmatched": 1,
+   "manual_corrections": 1,
    "calculable_wiki": 46,
    "overnight_possible_wiki": 15,
    "overnight_impossible_wiki": 31,
@@ -434,6 +440,7 @@
     "맨-끝줄-소년",
     "악연",
     "수리남",
+    "사냥개들-시즌-2",
     "마스크걸",
     "트랩-드라마",
     "a-killer-paradox-tv-series",
@@ -444,8 +451,7 @@
     "킬러들의-쇼핑몰",
     "블러디-플라워",
     "아무도-없는-숲속에서",
-    "지금-불륜이-문제가-아닙니다",
-    "사냥개들-시즌-2"
+    "지금-불륜이-문제가-아닙니다"
    ]
   },
   {
@@ -469,6 +475,7 @@
    "wiki_verified": 27,
    "wiki_partial": 12,
    "wiki_unmatched": 7,
+   "manual_corrections": 0,
    "calculable_wiki": 39,
    "overnight_possible_wiki": 2,
    "overnight_impossible_wiki": 37,
@@ -499,14 +506,14 @@
    "wiki_verified": 22,
    "wiki_partial": 14,
    "wiki_unmatched": 8,
+   "manual_corrections": 1,
    "calculable_wiki": 35,
-   "overnight_possible_wiki": 6,
-   "overnight_impossible_wiki": 29,
-   "overnight_rate_wiki_pct": 17.1,
+   "overnight_possible_wiki": 5,
+   "overnight_impossible_wiki": 30,
+   "overnight_rate_wiki_pct": 14.3,
    "overnight_possible_slugs": [
     "메이드-인-코리아-드라마",
     "동궁",
-    "두-번째-시그널",
     "레이디-두아",
     "킬러들의-쇼핑몰-시즌2",
     "푸른길"
@@ -533,6 +540,7 @@
    "wiki_verified": 33,
    "wiki_partial": 11,
    "wiki_unmatched": 9,
+   "manual_corrections": 0,
    "calculable_wiki": 43,
    "overnight_possible_wiki": 1,
    "overnight_impossible_wiki": 42,
@@ -560,6 +568,7 @@
    "wiki_verified": 24,
    "wiki_partial": 11,
    "wiki_unmatched": 1,
+   "manual_corrections": 0,
    "calculable_wiki": 35,
    "overnight_possible_wiki": 0,
    "overnight_impossible_wiki": 35,
@@ -587,6 +596,7 @@
    "wiki_verified": 16,
    "wiki_partial": 12,
    "wiki_unmatched": 6,
+   "manual_corrections": 0,
    "calculable_wiki": 28,
    "overnight_possible_wiki": 3,
    "overnight_impossible_wiki": 25,
@@ -621,10 +631,11 @@
   "wiki_verified": 26,
   "wiki_partial": 32,
   "wiki_unmatched": 12,
+  "manual_corrections": 2,
   "calculable_wiki": 57,
-  "overnight_possible_wiki": 14,
-  "overnight_impossible_wiki": 43,
-  "overnight_rate_wiki_pct": 24.6,
+  "overnight_possible_wiki": 12,
+  "overnight_impossible_wiki": 45,
+  "overnight_rate_wiki_pct": 21.1,
   "overnight_possible_slugs": [
    "맨-끝줄-소년",
    "악연",
@@ -636,10 +647,8 @@
    "더-에이트쇼",
    "스캔들-netflix-historical-thriller-series",
    "킬러들의-쇼핑몰",
-   "트렁크-드라마",
    "이재-곧-죽습니다-content",
-   "약한영웅-class-1",
-   "사냥개들"
+   "약한영웅-class-1"
   ]
  },
  "wiki": {
@@ -653,32 +662,77 @@
   "runtime_verified": 137,
   "episodes_and_runtime": 136,
   "episodes_only": 74,
-  "runtime_only": 1
+  "runtime_only": 1,
+  "manual_corrections": 4,
+  "episodes_and_runtime_effective": 140,
+  "episodes_only_effective": 70,
+  "runtime_known_effective": 141
+ },
+ "manual_corrections": {
+  "count": 4,
+  "checked_at": "2026-12-30",
+  "file": "data/manual_corrections.json",
+  "items": [
+   {
+    "slug": "사냥개들-시즌-2",
+    "name": "사냥개들 시즌 2",
+    "episodes": 7,
+    "runtime_total_min": 414,
+    "source_label": "공개 회차 목록의 러닝타임",
+    "source_url": "https://cinephilist.com/ko/tv/sanyanggaedeul-e69bd5af/season/2"
+   },
+   {
+    "slug": "사냥개들",
+    "name": "사냥개들",
+    "episodes": 8,
+    "runtime_total_min": 483,
+    "source_label": "공개 회차 목록의 러닝타임",
+    "source_url": "https://en.namu.wiki/w/%EC%82%AC%EB%83%A5%EA%B0%9C%EB%93%A4(%EB%93%9C%EB%9D%BC%EB%A7%88%20%EC%8B%9C%EC%A6%8C%201)"
+   },
+   {
+    "slug": "트렁크-드라마",
+    "name": "트렁크",
+    "episodes": 8,
+    "runtime_total_min": 503,
+    "source_label": "공개 회차 목록의 러닝타임",
+    "source_url": "https://thewiki.kr/w/%ED%8A%B8%EB%A0%81%ED%81%AC(%EB%93%9C%EB%9D%BC%EB%A7%88)"
+   },
+   {
+    "slug": "두-번째-시그널",
+    "name": "두 번째 시그널",
+    "episodes": 8,
+    "runtime_total_min": 513,
+    "source_label": "티빙 회차별 재생시간 표기",
+    "source_url": "https://today.daonstory0704.com/2026/12/signal-2-replay-ott-rerun-schedule-2026.html"
+   }
+  ]
  },
  "episodes_known_wiki": 210,
  "episodes_known_ai_only": 2,
  "episodes_unknown": 50,
- "runtime_known": 137,
+ "runtime_known": 141,
  "badge_histogram": {
-  "wiki": 136,
-  "wiki_partial": 74,
+  "wiki": 140,
+  "wiki_partial": 70,
   "ai_only": 2,
   "unverified": 50
  },
  "episodes_source_histogram": {
-  "wiki": 210,
+  "wiki": 206,
+  "manual_correction": 4,
   "ai": 2,
   "none": 50
  },
  "overnight_calculable_default": 212,
- "overnight_possible_default": 28,
- "overnight_impossible_default": 184,
+ "overnight_possible_default": 25,
+ "overnight_impossible_default": 187,
  "overnight_possible_slugs": [
   "내-딸이-사라졌다가",
   "맨-끝줄-소년",
   "악연",
   "수리남",
   "메이드-인-코리아-드라마",
+  "사냥개들-시즌-2",
   "마스크걸",
   "트랩-드라마",
   "a-killer-paradox-tv-series",
@@ -688,23 +742,22 @@
   "더-원더풀스",
   "더-에이트쇼",
   "스캔들-netflix-historical-thriller-series",
-  "두-번째-시그널",
   "레이디-두아",
   "킬러들의-쇼핑몰",
   "블러디-플라워",
   "아무도-없는-숲속에서",
   "지금-불륜이-문제가-아닙니다",
-  "트렁크-드라마",
   "이재-곧-죽습니다-content",
   "킬러들의-쇼핑몰-시즌2",
   "푸른길",
   "약한영웅-class-1",
-  "박하경-여행기",
-  "사냥개들",
-  "사냥개들-시즌-2"
+  "박하경-여행기"
  ],
  "overnight_impossible_slugs": [
+  "사냥개들",
+  "트렁크-드라마",
   "도시남녀의-사랑법",
+  "두-번째-시그널",
   "도적-칼의-소리",
   "마이코네-행복한-밥상",
   "d-p",
@@ -890,11 +943,11 @@
   "태조-왕건"
  ],
  "wiki_overnight_calculable": 210,
- "wiki_overnight_possible": 26,
- "wiki_overnight_impossible": 184,
- "wiki_overnight_rate_pct": 12.4,
- "wiki_overnight_possible_runtime_known": 0,
- "wiki_overnight_possible_runtime_assumed": 26,
+ "wiki_overnight_possible": 23,
+ "wiki_overnight_impossible": 187,
+ "wiki_overnight_rate_pct": 11.0,
+ "wiki_overnight_possible_runtime_known": 1,
+ "wiki_overnight_possible_runtime_assumed": 22,
  "overnight_possible_ai_only": 2,
  "ai_vs_wiki": {
   "comparable": 33,
