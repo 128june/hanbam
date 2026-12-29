@@ -1,5 +1,5 @@
 /* 한 밤 (HANBAM) v2 — 밤새 정주행 시계
-   데이터: GenRank 한국어 인덱스 질문 8개 (측정 주 2026-12-27) + 한국어 위키백과 실측 · 출처: GenRank.com */
+   데이터: GenRank 한국어 인덱스 질문 8개 (측정 주 2026-12-27) + 한국어 위키백과 표기 · 출처: GenRank.com */
 (function () {
   'use strict';
 
@@ -54,7 +54,7 @@
     epMinRadios: $$('input[name="ep-min"]'), breakRadios: $$('input[name="break-min"]'),
     tabs: $$('.tab'), ottChips: $$('.ott-chip'), ottClear: byId('ott-clear'), search: byId('search'),
     genreChips: $$('.genre-chip[data-genre]'),
-    listStatus: byId('list-status'), listEmpty: byId('list-empty'),
+    listStatus: byId('list-status'), listEmpty: byId('list-empty'), cards: byId('cards'),
     savedList: byId('saved-list'), savedEmpty: byId('saved-empty'), savedCount: byId('saved-count'), savedHeadingCount: byId('saved-heading-count'),
     storageWarn: byId('storage-warning'),
     tabPossibleCount: byId('tab-possible-count'), tabOverCount: byId('tab-over-count'), tabUnknownCount: byId('tab-unknown-count'),
@@ -71,7 +71,7 @@
 
   const state = {
     startMin: DEFAULT_START, epMin: 60, breakMin: DEFAULT_BREAK,
-    runtimeMode: 'wiki',  // 'wiki' = 위키 실측 분량이 있으면 사용, 'manual' = 45/50/60/70 선택
+    runtimeMode: 'wiki',  // 'wiki' = 위키 표기 분량이 있으면 사용, 'manual' = 45/50/60/70 선택
     slug: D.default_slug || (dramas[0] && dramas[0].slug),
     genre: 'all',
     tab: 'all', ott: new Set(), query: '',
@@ -111,7 +111,7 @@
   function useWikiRuntime(d) { return state.runtimeMode === 'wiki' && !!(d && d.runtime_min); }
   function resolvedEpMin(d) { return useWikiRuntime(d) ? d.runtime_min : state.epMin; }
 
-  /* 23:00 시작 · 위키 실측 분량(없으면 1화 60분) · 쉬는 시간 0분 · 기상 07:00 기준의 결과 계산 */
+  /* 23:00 시작 · 위키 표기 분량(없으면 1화 60분) · 쉬는 시간 0분 · 기상 07:00 기준의 결과 계산 */
   function computeResult(d, start, epMin, brk, wikiRuntime) {
     if (!d || d.episodes == null) return null;
     const useWiki = !!wikiRuntime && !!d.runtime_min;
@@ -132,7 +132,7 @@
       verdict = '밤샘 실패 — 기상 07:00을 ' + fmtDuration(endAbs - WAKE_ABS) + ' 넘겨요';
     }
     let rtTag;
-    if (useWiki) rtTag = '위키 실측';
+    if (useWiki) rtTag = '위키 표기';
     else if (d.runtime_min && !wikiRuntime) rtTag = '직접 선택';
     else if (d.episodes_wiki != null) rtTag = '분량 미확인·가정';
     else rtTag = '가정';
@@ -286,7 +286,7 @@
     if (!el) return;
     if (d.episodes_wiki != null && d.wiki_url) {
       el.href = d.wiki_url;
-      el.textContent = '위키 실측' + (d.runtime_min ? ' · 회당 ' + d.runtime_min + '분' : ' · 분량 미확인');
+      el.textContent = '위키 표기' + (d.runtime_min ? ' · 회당 ' + d.runtime_min + '분' : ' · 분량 미확인');
       el.className = 'src-badge wiki result-badge';
       el.setAttribute('title', '한국어 위키백과 「' + (d.wiki_title || '') + '」 문서');
     } else if (d.badge === 'ai_only') {
@@ -307,12 +307,12 @@
         els.runtimeToggle.disabled = false;
         els.runtimeToggle.setAttribute('aria-pressed', state.runtimeMode === 'wiki' ? 'true' : 'false');
         if (els.runtimeToggleVal) els.runtimeToggleVal.textContent = '회당 ' + d.runtime_min + '분';
-        els.runtimeToggle.textContent = (state.runtimeMode === 'wiki' ? '위키 실측 분량 사용' : '위키 실측으로 되돌리기') + ' ';
+        els.runtimeToggle.textContent = (state.runtimeMode === 'wiki' ? '위키 표기 분량 사용' : '위키 표기으로 되돌리기') + ' ';
         if (els.runtimeToggleVal) els.runtimeToggle.appendChild(els.runtimeToggleVal);
       } else {
         els.runtimeToggle.disabled = true;
         els.runtimeToggle.setAttribute('aria-pressed', 'false');
-        els.runtimeToggle.textContent = '위키 실측 분량 없음 — 직접 선택';
+        els.runtimeToggle.textContent = '위키 표기 분량 없음 — 직접 선택';
         if (els.runtimeToggleVal) els.runtimeToggleVal.textContent = '';
       }
     }
@@ -449,7 +449,7 @@
   }
   function srcLine(d) {
     if (d.episodes_wiki != null) {
-      return '한국어 위키백과 실측 ' + d.episodes_wiki + '부작' + (d.runtime_min ? ' · 회당 ' + d.runtime_min + '분' : ' · 분량 미확인(60분 가정)');
+      return '한국어 위키백과 표기 ' + d.episodes_wiki + '부작' + (d.runtime_min ? ' · 회당 ' + d.runtime_min + '분' : ' · 분량 미확인(60분 가정)');
     }
     if (d.badge === 'ai_only') return 'AI 답변 원문만 ' + d.episodes_ai + '부작 · 위키백과 문서 미매칭';
     return '회차 정보 미확인';
@@ -457,7 +457,7 @@
   function cardLines(d, res) {
     const criteria = (state.epMin !== 60 || state.breakMin !== 0 || state.startMin !== DEFAULT_START || state.runtimeMode !== 'wiki')
       ? '내 기준: ' + fmtClock(state.startMin) + ' 시작 · 1화 ' + res.epMin + '분 · 쉬는 시간 ' + state.breakMin + '분'
-      : '기본 기준: 23:00 시작 · 위키 실측 분량(없으면 60분) · 쉬는 시간 0분';
+      : '기본 기준: 23:00 시작 · 위키 표기 분량(없으면 60분) · 쉬는 시간 0분';
     return [
       '한 밤 — 밤새 정주행 시계',
       d.short_name,
@@ -688,6 +688,7 @@
       card.classList.toggle('is-overnight', r.overnight);
       if (r.overnight) poss++; else over++;
     });
+    reorderCards();
     if (els.tabPossibleCount) els.tabPossibleCount.textContent = String(poss);
     if (els.tabOverCount) els.tabOverCount.textContent = String(over);
     if (els.tabUnknownCount) els.tabUnknownCount.textContent = String(unknown);
@@ -705,6 +706,27 @@
         els.calcNote.textContent = '회차 정보 미확인 — 계산할 수 없어요';
       }
     }
+  }
+
+  function reorderCards() {
+    // pipeline/build_data.py sort_dramas 와 같은 키: 가능 먼저 + 총시간 짧은 순, 미확인 뒤로
+    if (!els.cards) return;
+    const ordered = dramas.slice().sort(function (a, b) {
+      const ra = resultForList(a), rb = resultForList(b);
+      const ga = !ra ? 2 : (ra.overnight ? 0 : 1);
+      const gb = !rb ? 2 : (rb.overnight ? 0 : 1);
+      if (ga !== gb) return ga - gb;
+      const ta = ra ? ra.total : 0, tb = rb ? rb.total : 0;
+      if (ta !== tb) return ta - tb;
+      if (b.models_count !== a.models_count) return b.models_count - a.models_count;
+      if (b.ai_mention_count !== a.ai_mention_count) return b.ai_mention_count - a.ai_mention_count;
+      if ((b.mentions_4w_total || 0) !== (a.mentions_4w_total || 0)) return (b.mentions_4w_total || 0) - (a.mentions_4w_total || 0);
+      return a.name < b.name ? -1 : (a.name > b.name ? 1 : 0);
+    });
+    ordered.forEach(function (d) {
+      const card = cardsBySlug[d.slug];
+      if (card) els.cards.appendChild(card);
+    });
   }
 
   function applyFilters() {
@@ -844,6 +866,7 @@
     return dramas.filter(function (d) { return d.questions.indexOf(genre) >= 0; });
   }
   function pickQuick(genre) {
+    // build_site.py pick_quick 과 같은 규칙: 인기순 + 밤샘 가능작 최소 2개 보장
     const pool = genrePool(genre).filter(function (d) { return d.episodes != null; });
     pool.sort(function (a, b) {
       if (b.models_count !== a.models_count) return b.models_count - a.models_count;
@@ -852,13 +875,23 @@
       if ((b.mentions_4w_total || 0) !== (a.mentions_4w_total || 0)) return (b.mentions_4w_total || 0) - (a.mentions_4w_total || 0);
       return a.name < b.name ? -1 : (a.name > b.name ? 1 : 0);
     });
-    return pool.slice(0, 5);
+    const rank = Object.create(null);
+    pool.forEach(function (d, i) { rank[d.slug] = i; });
+    const picks = [];
+    pool.forEach(function (d) {
+      if (d.overnight_default && picks.length < 2) picks.push(d);
+    });
+    pool.forEach(function (d) {
+      if (picks.length < 5 && picks.indexOf(d) < 0) picks.push(d);
+    });
+    picks.sort(function (a, b) { return rank[a.slug] - rank[b.slug]; });
+    return picks.slice(0, 5);
   }
   function optionLabel(d) {
     if (d.episodes != null) {
       if (d.episodes_wiki != null) {
         if (d.runtime_min) return d.short_name + ' — ' + d.episodes + '부작 · 위키 ' + d.runtime_min + '분';
-        return d.short_name + ' — ' + d.episodes + '부작 · 위키 실측(분량 미확인)';
+        return d.short_name + ' — ' + d.episodes + '부작 · 위키 표기(분량 미확인)';
       }
       return d.short_name + ' — ' + d.episodes + '부작 · AI 원문';
     }
@@ -881,7 +914,7 @@
       });
       els.select.appendChild(g);
     }
-    addGroup('위키 실측', wiki);
+    addGroup('위키 표기', wiki);
     addGroup('AI 원문만', ai);
     addGroup('미확인', unk);
   }
