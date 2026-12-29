@@ -29,8 +29,14 @@ jobs:
       - name: Install Pillow
         run: python3 -m pip install --upgrade pip pillow
 
+      - name: Install Korean fonts (fonts-noto-cjk)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+
       - name: Validate cached snapshot (no network)
         run: python3 pipeline/fetch_genrank.py --check
+
       - name: Fetch latest GenRank snapshot (skipped when secret is unset)
         env:
           GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
@@ -64,4 +70,3 @@ jobs:
             git commit -m "chore: weekly GenRank refresh (auto)"
             git push
           fi
-
