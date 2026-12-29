@@ -178,6 +178,39 @@ def main() -> int:
     check("통계: 회차 수 말한 모델 3/6", stats["models_stating_episode_counts"] == 3, stats["models_stating_episode_counts"])
     check("통계: OTT 언급 22 / 미언급 52", stats["dramas_with_any_ott"] == 22 and stats["dramas_without_ott"] == 52)
 
+    # ---------- 심사평 보강: 주간 cron · 배지 옆 GenRank 링크 · 스냅샷 안내 ----------
+    wf = ROOT / ".github" / "workflows" / "weekly-refresh.yml"
+    wf_text = wf.read_text(encoding="utf-8") if wf.is_file() else ""
+    check("주간 자동 갱신 workflow 존재 (.github/workflows/weekly-refresh.yml)", wf.is_file(), str(wf))
+    check("workflow: cron '0 21 * * 0' (월 06:00 KST) + workflow_dispatch",
+          "cron: '0 21 * * 0'" in wf_text and "workflow_dispatch:" in wf_text)
+    check("workflow: fetch → build_data → build_site → check_static → 커밋·푸시",
+          all(x in wf_text for x in ["pipeline/fetch_genrank.py", "pipeline/build_data.py", "build_site.py",
+                                      "tests/check_static.py", "secrets.GENRANK_API_KEY", "git push"]))
+    check("workflow: 비밀값 없으면 fetch 건너뛰기 (하드 실패 방지)", "GENRANK_API_KEY secret is not set" in wf_text)
+    check("홈: 결과 배지 옆 GenRank 원문 근거 링크 + 원 질문 링크",
+          'id="result-entity-link"' in home and 'id="result-question-link"' in home and "원문 근거 →" in home)
+    check("홈: 카드 배지 옆 원문 근거·질문 원문 링크", home.count('class="gr-link"') >= 74 * 2 + 2, home.count('class="gr-link"'))
+    snap_text = "정적 스냅샷 기반이라 느린 응답·API 실패 화면 없이 즉시 표시됩니다 · 오류 시 재현: pipeline/fetch_genrank.py"
+    check("홈: 정적 스냅샷 '느린 응답·API 실패 화면 없이 즉시 표시' 안내", snap_text in home)
+    detail_gr_missing = []
+    for d in dramas:
+        p = DOCS / "d" / d["slug"] / "index.html"
+        if not p.is_file():
+            detail_gr_missing.append(d["slug"]); continue
+        s = p.read_text(encoding="utf-8")
+        if "verdict-row" not in s or 'class="gr-link"' not in s:
+            detail_gr_missing.append(d["slug"])
+    check("상세 74편: 판정 박스 옆 GenRank 직접 링크", not detail_gr_missing, detail_gr_missing[:5])
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    check("README: 빠른 실행 방법 (Quick Start) 상단 + 명령 6개",
+          "## 빠른 실행 방법 (Quick Start)" in readme
+          and all(cmd in readme for cmd in ["git clone", "python3 pipeline/build_data.py", "python3 build_site.py",
+                                             "python3 tests/check_static.py", "python3 tests/test_fetch_genrank.py",
+                                             "python3 tests/verify_site.py"]))
+    check("README: 모바일·디자인 실측 표 (390×844 · 360×740 · 1440×900 · 0px · 44px · 4.5:1)",
+          all(x in readme for x in ["390×844", "360×740", "1440×900", "가로 넘침 0px", "44px", "4.5:1", "CSS 변수"]))
+
     # ---------- 비밀값 ----------
     secret_like = []
     skip_dirs = {".git", "__pycache__", "tmp"}

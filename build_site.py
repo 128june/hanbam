@@ -36,6 +36,8 @@ WINDOW_FROM = "2026-12-06"
 WINDOW_TO = "2026-12-27"
 MEASURED_TEXT = "응답 수집 2026-12-27 01:20–01:22 KST · 방법론 7.3"
 ATTRIBUTION = "출처: GenRank.com"
+GR_LINK_LABEL = "원문 근거 →"
+SNAPSHOT_NOTE = "정적 스냅샷 기반이라 느린 응답·API 실패 화면 없이 즉시 표시됩니다 · 오류 시 재현: pipeline/fetch_genrank.py"
 BUILD_DATE = "2026-12-29"
 
 WAKE_ABS = 1860       # 시작한 날 다음 날 07:00
@@ -167,6 +169,16 @@ def icon(name: str) -> str:
     return f'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">{svgs[name]}</svg>'
 
 
+def gr_links_html(entity_url: str, entity_id: str = "", q_id: str = "") -> str:
+    """판정 배지 바로 옆에 붙는 GenRank.com 직접 링크 (원문 근거 + 원 질문)."""
+    eid = f' id="{entity_id}"' if entity_id else ""
+    qid = f' id="{q_id}"' if q_id else ""
+    return (f'<span class="gr-links">'
+            f'<a class="gr-link"{eid} href="{esc(entity_url)}" rel="noopener" target="_blank">{GR_LINK_LABEL}</a>'
+            f'<a class="gr-link"{qid} href="{GENRANK_Q_URL}" rel="noopener" target="_blank">질문 원문</a>'
+            f'</span>')
+
+
 def tabbar_html(prefix: str = "") -> str:
     """모바일 하단 고정 내비게이션 (시계 · 밤샘가능 8 · 전체 74 · 내 목록)."""
     return f'''<nav class="tabbar" aria-label="주요 섹션">
@@ -204,6 +216,7 @@ def footer_html(prefix: str = "") -> str:
   <p>측정 주 {WEEK} ({WINDOW_FROM}~{WINDOW_TO} 4주 집계) · {MEASURED_TEXT} · AI 6곳: Claude Haiku 5.5 · Gemini 3.5 Flash-Lite · GPT-6 Luna · Google AI Overviews · Naver AI Tab · Naver AI Briefing</p>
   <p>회차 수와 OTT는 각 AI 답변 원문에 적힌 것만 사용했습니다. 56편은 답변에 회차 수가 없어 ‘회차 수 미언급’으로 둡니다. 1화 길이·쉬는 시간·시작 시각은 사용자가 정하는 가정입니다. · <a href="{q_href}">질문·답변 원문</a> · <a href="{prefix}#list">전체 74편</a></p>
   <p>한 밤 (HANBAM) — 밤새 정주행 시계 · 128june.github.io/hanbam</p>
+  <p class="snapshot-note">{SNAPSHOT_NOTE}</p>
 </footer>'''
 
 
@@ -336,7 +349,10 @@ def card_html(d: dict, default_res) -> str:
     return f'''<article class="{cls}" data-slug="{esc(d["slug"])}" data-episodes="{data_ep}" data-models="{d["models_count"]}" data-models4w="{d["models_count_4w"]}" data-ott="{esc(ott_keys)}" data-overnight="{data_overnight}">
   <div class="card-top">
     <h3><a href="d/{slug_q}/">{esc(d["name"])}</a></h3>
-    {badge}
+    <div class="card-badge-col">
+      {badge}
+      {gr_links_html(d["genrank_entity_url"])}
+    </div>
   </div>
   <p class="card-result" data-role="card-result">{esc(res_txt)}</p>
   {tags}
@@ -449,6 +465,7 @@ def build_home(dramas: list[dict], stats: dict, channels: list[dict]):
             "models_count": d["models_count"], "models_count_4w": d["models_count_4w"],
             "mentions_4w_total": d["mentions_4w_total"],
             "ott": [o["key"] for o in d["ott"]], "detail_path": d["detail_path"],
+            "genrank_entity_url": d["genrank_entity_url"],
         } for d in dramas],
     }
     data_json = json.dumps(data_js, ensure_ascii=False).replace("</", "<\\/")
@@ -493,7 +510,10 @@ def build_home(dramas: list[dict], stats: dict, channels: list[dict]):
         <p class="result-main" id="result-main">{esc(res["main"])}</p>
         <p class="result-sub" id="result-sub">{esc(res["sub"])}</p>
         <p class="result-note" id="result-note" hidden></p>
-        <p class="verdict {res["kind"]}" id="verdict">{esc(res["verdict"])}</p>
+        <div class="verdict-row">
+          <p class="verdict {res["kind"]}" id="verdict">{esc(res["verdict"])}</p>
+          {gr_links_html(default["genrank_entity_url"], entity_id="result-entity-link", q_id="result-question-link")}
+        </div>
         <div class="spanbar-wrap" id="spanbar-wrap" aria-hidden="true">
           <div class="span-labels">
             <span class="l-start" id="span-start">{fmt_clock(DEFAULT_START)}</span>
@@ -513,6 +533,7 @@ def build_home(dramas: list[dict], stats: dict, channels: list[dict]):
         <button type="button" class="ghost-btn" id="btn-ics">캘린더 .ics 내려받기</button>
       </div>
       <p class="action-msg" id="action-msg" aria-live="polite"></p>
+      <p class="snapshot-note" id="snapshot-note">{SNAPSHOT_NOTE}</p>
       <div class="err-box" id="card-error" hidden></div>
       <p class="sr-only" id="live-status" aria-live="polite"></p>
       <canvas id="share-canvas" width="1080" height="1080" hidden aria-hidden="true"></canvas>
@@ -646,7 +667,10 @@ def build_drama_pages(dramas: list[dict], stats: dict):
             result_box = f'''<p class="result-kicker">{esc(res["kicker"])}</p>
       <p class="big">{esc(res["main"])}</p>
       <p class="result-sub">{esc(res["sub"])}</p>
-      <p class="verdict {res["kind"]}">{esc(res["verdict"])}</p>'''
+      <div class="verdict-row">
+        <p class="verdict {res["kind"]}">{esc(res["verdict"])}</p>
+        {gr_links_html(d["genrank_entity_url"])}
+      </div>'''
             desc = (f'{d["name"]} {d["episodes"]}부작. 23:00에 시작하면 {res["day_word"]} {res["time_text"]}에 끝납니다 — '
                     f'{res["verdict"].split(" — ")[0]}. AI 6곳 중 {d["models_count"]}곳이 꼽은 드라마. 측정 주 {WEEK} · 출처: GenRank.com')
             if d["episodes_note"]:
@@ -654,9 +678,13 @@ def build_drama_pages(dramas: list[dict], stats: dict):
         else:
             ep_badge = '<span class="badge unknown">회차 수 미언급</span>'
             v_badge = '<span class="badge unknown">계산 불가</span>'
-            result_box = '''<p class="result-kicker">AI 답변에 회차 수가 없어요</p>
+            result_box = f'''<p class="result-kicker">AI 답변에 회차 수가 없어요</p>
       <p class="big">회차 수 미언급</p>
-      <p class="result-sub">이 드라마는 6개 모델의 답변 원문 어디에도 회차 수가 적혀 있지 않아 종료 시각을 계산하지 않습니다. 회차 수가 적힌 18편을 고르거나 GenRank.com 원문에서 확인해 보세요.</p>'''
+      <p class="result-sub">이 드라마는 6개 모델의 답변 원문 어디에도 회차 수가 적혀 있지 않아 종료 시각을 계산하지 않습니다. 회차 수가 적힌 18편을 고르거나 GenRank.com 원문에서 확인해 보세요.</p>
+      <div class="verdict-row">
+        <p class="verdict unknown">계산 불가 — 회차 수 미언급</p>
+        {gr_links_html(d["genrank_entity_url"])}
+      </div>'''
             desc = f'{d["name"]} — AI 답변에 회차 수가 없어요(회차 수 미언급). AI 6곳 중 {d["models_count"]}곳이 꼽은 드라마. 측정 주 {WEEK} · 출처: GenRank.com'
 
         # AI가 꼽은 정도

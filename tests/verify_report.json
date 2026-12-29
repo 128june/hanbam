@@ -1,6 +1,6 @@
 {
- "passed": 130,
- "total": 130,
+ "passed": 135,
+ "total": 135,
  "failed": [],
  "results": [
   {
@@ -79,6 +79,21 @@
    "detail": ""
   },
   {
+   "check": "홈: 결과 배지 옆 GenRank 직접 링크(원문 근거·원 질문)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "홈: 카드 배지 옆 GenRank 직접 링크 74×2",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "홈: 정적 스냅샷 즉시 표시 안내 문구",
+   "ok": true,
+   "detail": ""
+  },
+  {
    "check": "핵심 문장 배너",
    "ok": true,
    "detail": ""
@@ -120,6 +135,11 @@
   },
   {
    "check": "마스크걸 판정 → 밤샘 가능(1시간 먼저)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "결과 배지 옆 GenRank 링크가 선택 드라마로 갱신(마스크걸)",
    "ok": true,
    "detail": ""
   },
@@ -405,6 +425,11 @@
   },
   {
    "check": "상세: GenRank 원 질문 링크",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "상세: 판정 박스 옆 GenRank 직접 링크 2개",
    "ok": true,
    "detail": ""
   },

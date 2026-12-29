@@ -132,7 +132,7 @@ CONTRAST_JS = """
 
 TAP_JS = """
 () => {
-  const sel = 'button, select, input[type="range"], .chip, .tab, .mini-link, .ghost-btn, .save-btn, .tabbar a, .si-name, .card h3 a, .seg label, .chk';
+  const sel = 'button, select, input[type="range"], .chip, .tab, .mini-link, .ghost-btn, .save-btn, .tabbar a, .si-name, .card h3 a, .seg label, .chk, .gr-link';
   const out = [];
   for (const e of Array.from(document.querySelectorAll(sel))) {
     if (e.offsetParent === null) continue;
@@ -190,6 +190,12 @@ def main() -> int:
         check("초기 kicker", text_of(page, "#result-kicker") == "23:00에 시작하면", text_of(page, "#result-kicker"))
         check("초기 부제", text_of(page, "#result-sub") == "16부작 · 1화 60분 · 쉬는 시간 0분 · 총 16시간", text_of(page, "#result-sub"))
         check("초기 판정", text_of(page, "#verdict") == "밤샘 실패 — 기상 07:00을 8시간 넘겨요", text_of(page, "#verdict"))
+        check("홈: 결과 배지 옆 GenRank 직접 링크(원문 근거·원 질문)",
+              page.locator('#result .verdict-row .gr-link[href="https://www.genrank.com/ko-kr/e/더-글로리"]').count() >= 1
+              and page.locator(f'#result .verdict-row .gr-link[href="{Q_URL}"]').count() >= 1)
+        check("홈: 카드 배지 옆 GenRank 직접 링크 74×2", page.locator('.card .card-badge-col .gr-link').count() == 148,
+              page.locator('.card .card-badge-col .gr-link').count())
+        check("홈: 정적 스냅샷 즉시 표시 안내 문구", "정적 스냅샷 기반이라 느린 응답·API 실패 화면 없이 즉시 표시됩니다 · 오류 시 재현: pipeline/fetch_genrank.py" in page.inner_text("#snapshot-note"))
         check("핵심 문장 배너", "회차 수까지 말한 건 3/6 모델" in page.inner_text(".fact-line") and "절반 이상(10편)은 밤 하나에 안 끝납니다" in page.inner_text(".fact-line"))
         check("측정 주 표기", "측정 주 2026-12-27" in page.inner_text("body"))
 
@@ -220,6 +226,8 @@ def main() -> int:
         page.wait_for_timeout(100)
         check("마스크걸 7부작 → 다음 날 아침 6:00", text_of(page, "#result-main") == "다음 날 아침 6:00에 끝납니다", text_of(page, "#result-main"))
         check("마스크걸 판정 → 밤샘 가능(1시간 먼저)", text_of(page, "#verdict") == "밤샘 가능 — 기상 07:00보다 1시간 먼저 끝나요", text_of(page, "#verdict"))
+        check("결과 배지 옆 GenRank 링크가 선택 드라마로 갱신(마스크걸)",
+              "마스크걸" in (page.locator("#result-entity-link").get_attribute("href") or ""))
         page.locator('.quick-chip[data-slug="킹덤"]').click()
         page.wait_for_timeout(100)
         check("킹덤 6부작 → 다음 날 아침 5:00", text_of(page, "#result-main") == "다음 날 아침 5:00에 끝납니다", text_of(page, "#result-main"))
@@ -398,6 +406,9 @@ def main() -> int:
         check("상세: 출처 표기", ATTR in page.content())
         check("상세: GenRank 엔티티 링크", page.locator(f'a[href="https://www.genrank.com/ko-kr/e/{detail_slug}"]').count() >= 1)
         check("상세: GenRank 원 질문 링크", page.locator(f'a[href="{Q_URL}"]').count() >= 1)
+        check("상세: 판정 박스 옆 GenRank 직접 링크 2개",
+              page.locator('.detail-result .verdict-row .gr-link').count() >= 2
+              and page.locator(f'.detail-result .verdict-row .gr-link[href="https://www.genrank.com/ko-kr/e/{detail_slug}"]').count() >= 1)
         ld_blocks = page.locator('script[type="application/ld+json"]').all_inner_texts()
         ld_ok = False
         for b in ld_blocks:

@@ -3,3 +3,6 @@ __pycache__/
 tmp/
 .cache/
 .DS_Store
+
+# large demo video stays local only (not committed to Pages)
+docs/hanbam-demo-60s.mp4

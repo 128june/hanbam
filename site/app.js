@@ -38,6 +38,7 @@
     runBtn: byId('run-btn'), runLabel: byId('run-label'), runSub: byId('run-sub'),
     result: byId('result'), resKicker: byId('result-kicker'), resMain: byId('result-main'), resSub: byId('result-sub'),
     resNote: byId('result-note'), verdict: byId('verdict'),
+    resultEntity: byId('result-entity-link'), resultQuestion: byId('result-question-link'),
     spanWrap: byId('spanbar-wrap'), spanStart: byId('span-start'), spanEnd: byId('span-end'), spanWake: byId('span-wake'),
     spanOk: byId('span-ok'), spanOver: byId('span-over'), spanBuffer: byId('span-buffer'),
     btnCard: byId('btn-card'), btnIcs: byId('btn-ics'), actionMsg: byId('action-msg'), cardError: byId('card-error'),
@@ -265,6 +266,11 @@
     document.body.dataset.sim = 'idle';
     els.result.classList.remove('is-stamped', 'is-pending');
     els.runBtn.classList.remove('is-running');
+
+    if (els.resultEntity) {
+      els.resultEntity.href = d.genrank_entity_url || ('https://www.genrank.com/ko-kr/e/' + encodeURIComponent(d.slug));
+      els.resultEntity.setAttribute('aria-label', d.short_name + ' GenRank 원문 근거');
+    }
 
     const res = computeResult(d, state.startMin, state.epMin, state.breakMin);
     state.lastRes = res;
