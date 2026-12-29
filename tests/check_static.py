@@ -107,10 +107,10 @@ def main() -> int:
           f"한국 드라마 <strong>{n_dramas}편</strong>" in home
           and f"<strong>{stats['wiki_overnight_calculable']}편</strong> 중" in home
           and f"<strong>{stats['wiki_overnight_possible']}편({stats['wiki_overnight_rate_pct']}%)</strong>" in home)
-    check("홈 히어로에 핵심 발견 + 60분 가정 명시",
+    check("홈 히어로에 핵심 발견 + 회차별 분량 확인 명시",
           'class="hero-fact"' in home
           and f"{stats['wiki_overnight_possible']}편({stats['wiki_overnight_rate_pct']}%)" in home.split('class="hero-fact"')[1].split("</p>")[0]
-          and "60분" in home.split('class="hero-fact"')[1].split("</p>")[0])
+          and "회차별 분량 합계로 확인" in home.split('class="hero-fact"')[1].split("</p>")[0])
     check("홈 목록 탭 숫자 차이 설명(AI 원문만 포함)",
           f"밤샘 가능 {stats['overnight_possible_default']}편 = 위키백과 표기 회차 기준 {stats['wiki_overnight_possible']}편"
           f" + AI 원문만으로 계산한 {stats['overnight_possible_ai_only']}편" in home)
@@ -307,7 +307,7 @@ def main() -> int:
         detail = (DOCS / "d" / slug / "index.html").read_text(encoding="utf-8")
         if "수동 정정" not in detail or correction["source_url"] not in detail:
             correction_bad.append(slug + ":detail_source")
-    check("수동 정정 4편: 회차·회차별 분량 합계·판정·상세 출처 일치", not correction_bad, correction_bad)
+    check("수동 정정 26편: 회차·회차별 분량 합계·판정·상세 출처 일치", not correction_bad, correction_bad)
 
     # ---------- 위키 감사 ----------
     items = audit["items"]
