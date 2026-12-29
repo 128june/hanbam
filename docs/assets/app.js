@@ -48,7 +48,7 @@
     resultEntity: byId('result-entity-link'), resultQuestion: byId('result-question-link'),
     spanWrap: byId('spanbar-wrap'), spanStart: byId('span-start'), spanEnd: byId('span-end'), spanWake: byId('span-wake'),
     spanOk: byId('span-ok'), spanOver: byId('span-over'), spanBuffer: byId('span-buffer'),
-    btnCard: byId('btn-card'), btnIcs: byId('btn-ics'), actionMsg: byId('action-msg'), cardError: byId('card-error'),
+    btnCard: byId('btn-card'), btnIcs: byId('btn-ics'), btnSaveCurrent: byId('btn-save-current'), btnPossible: byId('btn-possible'), actionMsg: byId('action-msg'), cardError: byId('card-error'),
     startRange: byId('start-range'), startOut: byId('start-out'), calcNote: byId('calc-note'),
     runtimeToggle: byId('runtime-toggle'), runtimeToggleVal: byId('runtime-toggle-val'), epMinSeg: byId('ep-min-seg'),
     epMinRadios: $$('input[name="ep-min"]'), breakRadios: $$('input[name="break-min"]'),
@@ -340,6 +340,7 @@
     }
     updateSourceBadge(d);
     updateRuntimeControls(d);
+    if (els.btnSaveCurrent) { els.btnSaveCurrent.dataset.save = d.slug; syncSaveButtons(); }
 
     const res = computeResult(d, state.startMin, state.epMin, state.breakMin, state.runtimeMode === 'wiki');
     state.lastRes = res;
@@ -797,7 +798,7 @@
     $$('.save-btn').forEach(function (b) {
       const on = !!state.saved.items[b.dataset.save];
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      b.textContent = on ? '담김' : '내 목록에 담기';
+      b.textContent = b.id === 'btn-save-current' ? (on ? '내 목록에 담김' : '내 목록에 넣기') : (on ? '담김' : '내 목록에 담기');
     });
   }
   function renderSaved() {
@@ -944,7 +945,7 @@
       window.history.replaceState(null, '', url.toString());
     } catch (e) { /* ignore */ }
   }
-  function setSlug(slug) {
+  function setSlug(slug, autoplay) {
     if (!bySlug[slug]) return;
     state.slug = slug;
     updateQuickChips();
@@ -952,6 +953,9 @@
     refreshListDynamics();
     renderSaved();
     syncUrl();
+    // 드라마를 바꾸면 시계가 바로 한 번 돌아 첫 화면에서 밤이 모자란지 체감된다.
+    // prefers-reduced-motion이면 runSimulation이 애니메이션 없이 결과만 확정한다.
+    if (autoplay) runSimulation();
   }
   function setGenre(genre) {
     if (genre !== 'all' && !qBySlug[genre]) return;
@@ -970,18 +974,19 @@
     renderSaved();
     applyFilters();
     syncUrl();
+    if (!inPool) runSimulation();
   }
   function setActiveNav(target) {
     $$('.tabbar a, .topnav a').forEach(function (a) { a.classList.toggle('is-active', a === target); });
   }
 
   function bindEvents() {
-    els.select.addEventListener('change', function () { setSlug(els.select.value); });
+    els.select.addEventListener('change', function () { setSlug(els.select.value, true); });
 
     if (els.quick) {
       els.quick.addEventListener('click', function (ev) {
         const b = ev.target.closest('.quick-chip');
-        if (b && b.dataset.slug) setSlug(b.dataset.slug);
+        if (b && b.dataset.slug) setSlug(b.dataset.slug, true);
       });
     }
 
@@ -1027,6 +1032,14 @@
 
     els.btnCard.addEventListener('click', downloadCard);
     els.btnIcs.addEventListener('click', downloadIcs);
+    if (els.btnPossible) {
+      els.btnPossible.addEventListener('click', function () {
+        state.tab = 'possible';
+        applyFilters();
+        const list = byId('list');
+        if (list) list.scrollIntoView({ behavior: (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth' });
+      });
+    }
 
     els.tabs.forEach(function (t) {
       t.addEventListener('click', function () { state.tab = t.dataset.tab; applyFilters(); });

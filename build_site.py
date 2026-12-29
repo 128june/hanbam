@@ -703,9 +703,12 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
         </div>
       </div>
 
-      <div class="result-actions">
-        <button type="button" class="ghost-btn" id="btn-card">결과 카드 PNG (1080×1080)</button>
-        <button type="button" class="ghost-btn" id="btn-ics">캘린더 .ics 내려받기</button>
+      <div class="result-actions" role="group" aria-label="결과를 보고 바로 할 일">
+        <p class="result-actions-label">결과를 보고 바로</p>
+        <button type="button" class="ghost-btn is-primary" id="btn-card">결과 카드 PNG 저장</button>
+        <button type="button" class="ghost-btn" id="btn-ics">캘린더에 추가 (.ics)</button>
+        <button type="button" class="ghost-btn save-btn" id="btn-save-current" data-save="{esc(default["slug"])}" aria-pressed="false">내 목록에 넣기</button>
+        <button type="button" class="ghost-btn" id="btn-possible">밤샘 가능작만 보기</button>
       </div>
       <p class="action-msg" id="action-msg" aria-live="polite"></p>
       <p class="snapshot-note" id="snapshot-note">{SNAPSHOT_NOTE}</p>
