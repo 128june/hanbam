@@ -1,5 +1,73 @@
 {
  "items": {
+  "a-killer-paradox-tv-series": {
+   "episode_runtimes_min": [
+    51,
+    53,
+    51,
+    50,
+    63,
+    46,
+    58,
+    58
+   ],
+   "episodes": 8,
+   "reason": "한국어 위키백과에 방송 분량이 없어 8부작×60분=480분으로 계산됐으나, 회차별 재생시간 합계는 430분이다.",
+   "runtime_total_min": 430,
+   "source_label": "TMDB 기준 회차 러닝타임",
+   "source_url": "https://ijuyunx.com/posts/review-killer-paradox/"
+  },
+  "기리고": {
+   "episode_runtimes_min": [
+    43,
+    37,
+    48,
+    49,
+    45,
+    52,
+    36,
+    45
+   ],
+   "episodes": 8,
+   "reason": "한국어 위키백과에 방송 분량이 없어 8부작×60분=480분으로 계산됐으나, 회차별 재생시간 합계는 355분이다.",
+   "runtime_total_min": 355,
+   "source_label": "넷플릭스 공식 페이지 기준 회차표",
+   "source_url": "https://dimecomm.tistory.com/entry/%EB%84%B7%ED%94%8C%EB%A6%AC%EC%8A%A4-%EA%B8%B0%EB%A6%AC%EA%B3%A0-%EB%AC%B4%EC%84%9C%EC%9A%B8%EA%B9%8C-%EC%B2%AB-%ED%95%9C%EA%B5%AD-YA-%ED%98%B8%EB%9F%AC-%EC%8B%9C%EC%A6%88-%EA%B4%80%EC%A0%84%ED%8F%AC%EC%9D%B8%ED%8A%B8-%EC%A0%95%EB%A6%AC"
+  },
+  "더-에이트쇼": {
+   "episode_runtimes_min": [
+    52,
+    50,
+    51,
+    55,
+    47,
+    46,
+    46,
+    68
+   ],
+   "episodes": 8,
+   "reason": "한국어 위키백과에 방송 분량이 없어 8부작×60분=480분으로 계산됐으나, 회차별 재생시간 합계는 415분이다.",
+   "runtime_total_min": 415,
+   "source_label": "공개 회차표의 러닝타임",
+   "source_url": "https://en.namu.wiki/w/The%208%20Show"
+  },
+  "동궁": {
+   "episode_runtimes_min": [
+    46,
+    53,
+    49,
+    54,
+    46,
+    50,
+    46,
+    59
+   ],
+   "episodes": 8,
+   "reason": "한국어 위키백과에 방송 분량이 없어 8부작×60분=480분으로 계산됐으나, 회차별 재생시간 합계는 403분이다.",
+   "runtime_total_min": 403,
+   "source_label": "넷플릭스 작품 페이지 확인 회차표",
+   "source_url": "https://www.opening-credit.com/2026/08/donggung-ending-explained.html"
+  },
   "두-번째-시그널": {
    "episode_runtimes_min": [
     46,
@@ -16,6 +84,120 @@
    "runtime_total_min": 513,
    "source_label": "티빙 회차별 재생시간 표기",
    "source_url": "https://today.daonstory0704.com/2026/12/signal-2-replay-ott-rerun-schedule-2026.html"
+  },
+  "레이디-두아": {
+   "episode_runtimes_min": [
+    44,
+    47,
+    51,
+    50,
+    45,
+    39,
+    39,
+    39
+   ],
+   "episodes": 8,
+   "reason": "한국어 위키백과에 방송 분량이 없어 8부작×60분=480분으로 계산됐으나, 회차별 재생시간 합계는 354분이다.",
+   "runtime_total_min": 354,
+   "source_label": "TMDB 기준 회차 목록",
+   "source_url": "http://kdrama.select-link.com/2026/11/k_01679056830.html"
+  },
+  "마스크걸": {
+   "episode_runtimes_min": [
+    50,
+    64,
+    62,
+    64,
+    51,
+    57,
+    62
+   ],
+   "episodes": 7,
+   "reason": "한국어 위키백과에 방송 분량이 없어 7부작×60분=420분으로 계산됐으나, 회차별 재생시간 합계는 410분이다.",
+   "runtime_total_min": 410,
+   "source_label": "넷플릭스 표시시간 회차표",
+   "source_url": "http://hyatt-arms.tistory.com/1975"
+  },
+  "마이-네임": {
+   "episode_runtimes_min": [
+    54,
+    46,
+    47,
+    46,
+    50,
+    49,
+    45,
+    58
+   ],
+   "episodes": 8,
+   "reason": "한국어 위키백과에 방송 분량이 없어 8부작×60분=480분으로 계산됐으나, 회차별 재생시간 합계는 395분이다.",
+   "runtime_total_min": 395,
+   "source_label": "넷플릭스 표시 길이 회차표",
+   "source_url": "https://entertainments.7moneyflow.com/96"
+  },
+  "맨-끝줄-소년": {
+   "episode_runtimes_min": [
+    70,
+    62,
+    55,
+    56,
+    64,
+    70
+   ],
+   "episodes": 6,
+   "reason": "한국어 위키백과에 방송 분량이 없어 6부작×60분=360분으로 계산됐으나, 회차별 재생시간 합계는 377분이다.",
+   "runtime_total_min": 377,
+   "source_label": "넷플릭스 회차별 재생시간 표기",
+   "source_url": "https://bangsongnote.com/program/maen-kkeutjul-sonyeon/"
+  },
+  "메이드-인-코리아-드라마": {
+   "episode_runtimes_min": [
+    53,
+    68,
+    65,
+    67,
+    61,
+    81
+   ],
+   "episodes": 6,
+   "reason": "한국어 위키백과에 방송 분량이 없어 6부작×60분=360분으로 계산됐으나, 회차별 재생시간 합계는 395분이다.",
+   "runtime_total_min": 395,
+   "source_label": "공개 회차 목록의 러닝타임",
+   "source_url": "https://cinephilist.com/ko/tv/meideu-in-koria-59694637/season/1"
+  },
+  "박하경-여행기": {
+   "episode_runtimes_min": [
+    25,
+    28,
+    25,
+    24,
+    25,
+    24,
+    24,
+    27
+   ],
+   "episodes": 8,
+   "reason": "한국어 위키백과에 방송 분량이 없어 8부작×60분=480분으로 계산됐으나, 회차별 재생시간 합계는 202분이다.",
+   "runtime_total_min": 202,
+   "source_label": "공개 회차표의 러닝타임(초 단위 합계 201분 59초를 분 단위 반올림)",
+   "source_url": "https://en.namu.wiki/w/%EB%B0%95%ED%95%98%EA%B2%BD%20%EC%97%AC%ED%96%89%EA%B8%B0"
+  },
+  "블러디-플라워": {
+   "episode_runtimes_min": [
+    59,
+    60,
+    54,
+    55,
+    53,
+    52,
+    49,
+    49
+   ],
+   "episodes": 8,
+   "reason": "한국어 위키백과에 방송 분량이 없어 8부작×60분=480분으로 계산됐으나, 회차별 재생시간 합계는 431분이다.",
+   "runtime_total_min": 431,
+   "source_label": "TMDB 회차 메타데이터",
+   "source_url": "https://www.filmnoir.app/links/tmdb/tv-series/310024/season/1"
   },
   "사냥개들": {
    "episode_runtimes_min": [
@@ -50,6 +232,171 @@
    "source_label": "공개 회차 목록의 러닝타임",
    "source_url": "https://cinephilist.com/ko/tv/sanyanggaedeul-e69bd5af/season/2"
   },
+  "수리남": {
+   "episode_runtimes_min": [
+    62,
+    62,
+    68,
+    53,
+    70,
+    64
+   ],
+   "episodes": 6,
+   "reason": "한국어 위키백과에 방송 분량이 없어 6부작×60분=360분으로 계산됐으나, 회차별 재생시간 합계는 379분이다.",
+   "runtime_total_min": 379,
+   "source_label": "넷플릭스 회차 정보 인용",
+   "source_url": "https://korea.inha.ac.kr/sites/inhakorea/upfiles/tb_kor_study/72/14.pdf"
+  },
+  "스캔들-netflix-historical-thriller-series": {
+   "episode_runtimes_min": [
+    53,
+    53,
+    49,
+    48,
+    64,
+    55,
+    60,
+    80
+   ],
+   "episodes": 8,
+   "reason": "한국어 위키백과에 방송 분량이 없어 8부작×60분=480분으로 계산됐으나, 회차별 재생시간 합계는 462분이다.",
+   "runtime_total_min": 462,
+   "source_label": "넷플릭스 공식 회차 표시시간",
+   "source_url": "https://pixeltwelve.com/articles/the-scandal-netflix-release-son-ye-jin-cast-story"
+  },
+  "아무도-없는-숲속에서": {
+   "episode_runtimes_min": [
+    50,
+    53,
+    60,
+    49,
+    64,
+    68,
+    68,
+    53
+   ],
+   "episodes": 8,
+   "reason": "한국어 위키백과에 방송 분량이 없어 8부작×60분=480분으로 계산됐으나, 회차별 재생시간 합계는 465분이다.",
+   "runtime_total_min": 465,
+   "source_label": "공개 회차표의 러닝타임",
+   "source_url": "https://thewiki.kr/w/%EC%95%84%EB%AC%B4%EB%8F%84%20%EC%97%86%EB%8A%94%20%EC%88%B2%EC%86%8D%EC%97%90%EC%84%9C?star=1"
+  },
+  "악연": {
+   "episode_runtimes_min": [
+    59,
+    47,
+    54,
+    49,
+    47,
+    61
+   ],
+   "episodes": 6,
+   "reason": "한국어 위키백과에 방송 분량이 없어 6부작×60분=360분으로 계산됐으나, 회차별 재생시간 합계는 317분이다.",
+   "runtime_total_min": 317,
+   "source_label": "TMDB 기준 회차 러닝타임",
+   "source_url": "https://ijuyunx.com/posts/review-karma/"
+  },
+  "약한영웅-class-1": {
+   "episode_runtimes_min": [
+    45,
+    43,
+    41,
+    38,
+    39,
+    41,
+    37,
+    43
+   ],
+   "episodes": 8,
+   "reason": "한국어 위키백과에 방송 분량이 없어 8부작×60분=480분으로 계산됐으나, 회차별 재생시간 합계는 327분이다.",
+   "runtime_total_min": 327,
+   "source_label": "넷플릭스 회차 목록 표시시간",
+   "source_url": "https://ijuyunx.com/posts/weak-hero-watch-guide/"
+  },
+  "이재-곧-죽습니다-content": {
+   "episode_runtimes_min": [
+    46,
+    51,
+    58,
+    65,
+    59,
+    58,
+    39,
+    41
+   ],
+   "episodes": 8,
+   "reason": "한국어 위키백과에 방송 분량이 없어 8부작×60분=480분으로 계산됐으나, 회차별 재생시간 합계는 417분이다.",
+   "runtime_total_min": 417,
+   "source_label": "TMDB 기준 회차 러닝타임",
+   "source_url": "https://ijuyunx.com/posts/tving-coupangplay-runtime/"
+  },
+  "지금-불륜이-문제가-아닙니다": {
+   "episode_runtimes_min": [
+    53,
+    48,
+    50,
+    48,
+    50,
+    57,
+    47,
+    54
+   ],
+   "episodes": 8,
+   "reason": "한국어 위키백과에 방송 분량이 없어 8부작×60분=480분으로 계산됐으나, 회차별 재생시간 합계는 407분이다.",
+   "runtime_total_min": 407,
+   "source_label": "공개 회차 목록의 러닝타임",
+   "source_url": "https://www.filmmakers.co.kr/drama/K42350"
+  },
+  "킬러들의-쇼핑몰": {
+   "episode_runtimes_min": [
+    50,
+    54,
+    45,
+    63,
+    60,
+    56,
+    61,
+    61
+   ],
+   "episodes": 8,
+   "reason": "한국어 위키백과에 방송 분량이 없어 8부작×60분=480분으로 계산됐으나, 회차별 재생시간 합계는 450분이다.",
+   "runtime_total_min": 450,
+   "source_label": "TMDB 기준 회차 러닝타임",
+   "source_url": "https://www.nabby.pro/series/215072"
+  },
+  "킬러들의-쇼핑몰-시즌2": {
+   "episode_runtimes_min": [
+    60,
+    54,
+    67,
+    56,
+    65,
+    57,
+    58,
+    61
+   ],
+   "episodes": 8,
+   "reason": "한국어 위키백과에 방송 분량이 없어 8부작×60분=480분으로 계산됐으나, 회차별 재생시간 합계는 478분이다.",
+   "runtime_total_min": 478,
+   "source_label": "TMDB 기준 회차 러닝타임",
+   "source_url": "https://www.nabby.pro/series/215072"
+  },
+  "트랩-드라마": {
+   "episode_runtimes_min": [
+    70,
+    74,
+    70,
+    65,
+    74,
+    64,
+    66
+   ],
+   "episodes": 7,
+   "reason": "한국어 위키백과에 방송 분량이 없어 7부작×60분=420분으로 밤샘 가능 판정됐으나, TVING 회차별 표시시간 합계는 483분이라 밤샘 불가다.",
+   "runtime_total_min": 483,
+   "source_label": "TVING 회차 목록 표시시간",
+   "source_url": "https://www.tving.com/contents/E002129597"
+  },
   "트렁크-드라마": {
    "episode_runtimes_min": [
     59,
@@ -66,10 +413,27 @@
    "runtime_total_min": 503,
    "source_label": "공개 회차 목록의 러닝타임",
    "source_url": "https://thewiki.kr/w/%ED%8A%B8%EB%A0%81%ED%81%AC(%EB%93%9C%EB%9D%BC%EB%A7%88)"
+  },
+  "푸른길": {
+   "episode_runtimes_min": [
+    48,
+    43,
+    49,
+    45,
+    47,
+    39,
+    35,
+    57
+   ],
+   "episodes": 8,
+   "reason": "한국어 위키백과에 방송 분량이 없어 8부작×60분=480분으로 계산됐으나, 회차별 재생시간 합계는 363분이다.",
+   "runtime_total_min": 363,
+   "source_label": "넷플릭스 공식 에피소드 목록 표시시간",
+   "source_url": "https://www.make2t.kr/2026/11/netflix-blue-road-runtime-guide.html"
   }
  },
  "meta": {
   "checked_at": "2026-12-30",
-  "note": "한국어 위키백과 정보상자만으로 회차·분량이 어긋나 60분 가정이 판정을 바꾼 작품만 회차별 공개 분량으로 정정한다. 위키 감사 원문(data/wiki_audit.json)은 바꾸지 않고, build_data.py가 이 파일을 마지막에 적용한다."
+  "note": "한국어 위키백과 정보상자에 방송 분량이 없어 60분 가정에 기대던 작품 중, 밤샘 가능 판정에 닿는 작품(기존 가능작 전부)과 판정이 뒤집힌 작품을 회차별 공개 분량으로 확인해 정정한다. 위키 감사 원문(data/wiki_audit.json)은 바꾸지 않고, build_data.py가 이 파일을 마지막에 적용한다."
  }
 }
