@@ -1,7 +1,7 @@
 # 「한 밤 (HANBAM) — 밤새 정주행 시계」 v2 GenRank 공모전 제출 문구
 
 > 마지막 갱신: 2026-12-29 · 측정 주 2026-12-27 (2026-12-06~2026-12-27 4주 집계) · GenRank 한국어 인덱스 질문 8개 · 한국어 위키백과 실측 2026-12-29T14:41:21Z
-> 최종 커밋: `1413aae0bef2df7f09d713f87e990e308aa7ca62` (https://github.com/128june/hanbam/commit/1413aae0bef2df7f09d713f87e990e308aa7ca62)
+> 최종 커밋: `f07fddc656b1992e6c556ff80807c64f2370c2da` (https://github.com/128june/hanbam/commit/f07fddc656b1992e6c556ff80807c64f2370c2da)
 
 ## 작품명 (제출용)
 
@@ -26,7 +26,7 @@
 안내 — '정적 스냅샷 기반이라 느린 응답·API 실패 화면 없이 즉시 표시됩니다 · 오류 시 재현: pipeline/fetch_genrank.py' + 빈 결과·localStorage 차단·Canvas 실패 대체 UI.
 모바일 실측 — 1440×900·390×844·360×740, 가로 넘침 0px, 터치 ≥44px, 대비 ≥4.5:1. SSR 272 HTML·og-image·공유 카드 모두 출처: GenRank.com.
 
-링크 — https://128june.github.io/hanbam/ · 질문 /q/tv-kdramas-best-general/ · 데이터 https://www.genrank.com/ko-kr/q/tv-kdramas-best-general · 커밋 https://github.com/128june/hanbam/commit/1413aae0bef2df7f09d713f87e990e308aa7ca62
+링크 — https://128june.github.io/hanbam/ · 질문 /q/tv-kdramas-best-general/ · 데이터 https://www.genrank.com/ko-kr/q/tv-kdramas-best-general · 커밋 https://github.com/128june/hanbam/commit/f07fddc656b1992e6c556ff80807c64f2370c2da
 
 한계 — 위키 회차 확인 210/262편(분량까지 137편, 나머지 74편은 60분 가정) · 위키 미매칭 49편은 회차 없으면 제외 · 범위 분량 중간값·다시즌 전체 회차 · 4주 창 이전 주 추천 포함 · OTT 원문 언급만 · 1화 길이·쉬는 시간·시작 시각은 사용자 가정 · 내 목록 localStorage.
 
@@ -44,7 +44,7 @@ AI(정준영님의 Pickle): 데이터 정제(pipeline/build_data.py)·위키백�
 - 라이브: https://128june.github.io/hanbam/
 - 질문 8개 답변 원문: https://128june.github.io/hanbam/q/tv-kdramas-best-general/ (정주행) 외 7개 `/q/{slug}/`
 - 데이터 원문: https://www.genrank.com/ko-kr/q/tv-kdramas-best-general
-- GitHub: https://github.com/128june/hanbam · 최종 커밋: https://github.com/128june/hanbam/commit/1413aae0bef2df7f09d713f87e990e308aa7ca62
+- GitHub: https://github.com/128june/hanbam · 최종 커밋: https://github.com/128june/hanbam/commit/f07fddc656b1992e6c556ff80807c64f2370c2da
 - 60초 시연 영상 (YouTube 공개, v1 기준): https://youtu.be/ezadyV99Hro
   - 제목: `한 밤 (HANBAM) — AI 추천 드라마 '밤새 정주행' 시계 (60초 시연)`
   - 공개 상태: 공개(Public) · 아동용 아님(Not made for kids)
