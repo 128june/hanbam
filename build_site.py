@@ -41,7 +41,7 @@ ATTRIBUTION = "출처: GenRank.com"
 GR_LINK_LABEL = "원문 근거 →"
 SNAPSHOT_NOTE = "정적 스냅샷 기반이라 느린 응답·API 실패 화면 없이 즉시 표시됩니다 · 오류 시 재현: pipeline/fetch_genrank.py"
 WIKI_NOTE = "위키백과 표기: 한국어 위키백과 API(pipeline/fetch_wikipedia.py)로 방송 횟수·방송 분량을 읽어 캐시 .cache/wiki/ · 감사 로그 data/wiki_audit.json"
-BUILD_DATE = "2026-12-29"
+BUILD_DATE = "2026-12-30"
 
 WAKE_ABS = 1860       # 시작한 날 다음 날 07:00
 DEFAULT_START = 1380  # 23:00
@@ -127,12 +127,15 @@ def day_word(start_abs: int, end_abs: int) -> str:
 
 def compute_result(d: dict, start=DEFAULT_START, ep_min=None, brk=DEFAULT_BREAK, wiki_runtime=True):
     """site/app.js 의 computeResult 와 같은 규칙·같은 문구.
-    wiki_runtime=True 면 위키 표기 분량이 있을 때 그 값을 쓴다(기본)."""
+    wiki_runtime=True 면 위키 표기·수동 정정 분량이 있을 때 그 값을 쓴다(기본)."""
     if d.get("episodes") is None:
         return None
     use_wiki = bool(wiki_runtime and d.get("runtime_min"))
     ep_min = d["runtime_min"] if use_wiki else (ep_min if ep_min is not None else DEFAULT_EP)
-    total = total_minutes(d["episodes"], ep_min, brk)
+    if use_wiki and d.get("runtime_total_min") is not None:
+        total = d["runtime_total_min"] + max(0, d["episodes"] - 1) * brk
+    else:
+        total = total_minutes(d["episodes"], ep_min, brk)
     end_abs = start + total
     dw = day_word(start, end_abs)
     tt = korean_time(end_abs)
@@ -145,7 +148,9 @@ def compute_result(d: dict, start=DEFAULT_START, ep_min=None, brk=DEFAULT_BREAK,
     else:
         kind = "fail"
         verdict = f"밤샘 실패 — 기상 07:00을 {fmt_duration(end_abs - WAKE_ABS)} 넘겨요"
-    if use_wiki:
+    if use_wiki and d.get("runtime_source") == "manual_correction":
+        rt_tag = "수동 정정"
+    elif use_wiki:
         rt_tag = "위키 표기"
     elif d.get("runtime_min") and not wiki_runtime:
         rt_tag = "직접 선택"
@@ -153,14 +158,21 @@ def compute_result(d: dict, start=DEFAULT_START, ep_min=None, brk=DEFAULT_BREAK,
         rt_tag = "분량 미확인·가정"
     else:
         rt_tag = "가정"
+    if use_wiki and d.get("runtime_total_min") is not None:
+        sub = (f"{d['episodes']}부작 · 회차별 분량 합계 {d['runtime_total_min']}분 ({rt_tag}) · "
+               f"쉬는 시간 {brk}분 · 총 {fmt_duration(total)}")
+    else:
+        sub = f"{d['episodes']}부작 · 1화 {ep_min}분 ({rt_tag}) · 쉬는 시간 {brk}분 · 총 {fmt_duration(total)}"
     return {
         "total": total, "end_abs": end_abs, "day_word": dw, "time_text": tt,
         "overnight": overnight, "kind": kind, "verdict": verdict,
         "kicker": f"{fmt_clock(start)}에 시작하면",
         "main": f"{dw} {tt}에 끝납니다",
-        "sub": f"{d['episodes']}부작 · 1화 {ep_min}분 ({rt_tag}) · 쉬는 시간 {brk}분 · 총 {fmt_duration(total)}",
+        "sub": sub,
         "note": d.get("episodes_note") or "",
         "start": start, "ep_min": ep_min, "use_wiki": use_wiki,
+        "runtime_total_min": d.get("runtime_total_min") if use_wiki else None,
+        "runtime_source": d.get("runtime_source") if use_wiki else None,
     }
 
 
@@ -212,7 +224,10 @@ def source_badge_html(d: dict, as_link: bool = True, extra_cls: str = "") -> str
     if extra_cls:
         cls += " " + extra_cls
     if d["episodes_wiki"] is not None and d.get("wiki_url"):
-        detail = f' · 회당 {d["runtime_min"]}분' if d.get("runtime_min") else " · 분량 미확인"
+        if d.get("manual_correction"):
+            detail = f' · 총 {d["runtime_total_min"]}분 정정'
+        else:
+            detail = f' · 회당 {d["runtime_min"]}분' if d.get("runtime_min") else " · 분량 미확인"
         if as_link:
             return (f'<a class="{cls}" href="{esc(d["wiki_url"])}" rel="noopener" target="_blank" '
                     f'title="한국어 위키백과 「{esc(d["wiki_title"])}」 문서">{esc(lbl)}{esc(detail)}</a>')
@@ -266,7 +281,7 @@ def footer_html(prefix: str, stats: dict) -> str:
     return f'''<footer class="foot">
   <p><strong>{ATTRIBUTION}</strong> — GenRank 한국어 인덱스 질문 8개(<a href="{q1_href}">‘밤새 정주행할 한국 드라마 추천해 줘’</a> 등) · <a href="https://www.genrank.com" rel="noopener" target="_blank">GenRank.com</a> · <a href="https://ko.wikipedia.org" rel="noopener" target="_blank">한국어 위키백과</a> 표기</p>
   <p>측정 주 {WEEK} ({WINDOW_FROM}~{WINDOW_TO} 4주 집계, 방법론 7.3) · AI 6곳: {esc(" · ".join(KOREAN_MODELS))}</p>
-  <p>회차 수는 한국어 위키백과 표기 {eps_wiki}편 → 없으면 AI 답변 원문 {eps_ai}편 → 둘 다 없으면 미확인 {eps_none}편. 위키 표기 분량 {stats["runtime_known"]}편은 1화 길이 기본값으로 쓰고, 나머지는 60분 가정입니다. 쉬는 시간·시작 시각은 사용자가 정합니다. · <a href="{prefix}#method">방법론</a> · <a href="{prefix}#list">전체 {stats["dramas_total"]}편</a></p>
+  <p>회차 수는 한국어 위키백과 표기 {eps_wiki}편(수동 정정 {stats["manual_corrections"]["count"]}편 포함) → 없으면 AI 답변 원문 {eps_ai}편 → 둘 다 없으면 미확인 {eps_none}편. 확인된 분량 {stats["runtime_known"]}편은 기본값으로 쓰고, 나머지는 60분 가정입니다. 쉬는 시간·시작 시각은 사용자가 정합니다. · <a href="{prefix}#method">방법론</a> · <a href="{prefix}#list">전체 {stats["dramas_total"]}편</a></p>
   <p>한 밤 (HANBAM) — 밤새 정주행 시계 · 128june.github.io/hanbam</p>
   <p class="snapshot-note">{SNAPSHOT_NOTE}</p>
 </footer>'''
@@ -344,6 +359,8 @@ HORIZON_SVG = ('<svg class="horizon" viewBox="0 0 400 34" preserveAspectRatio="n
 def option_label(d: dict) -> str:
     if d["episodes"] is not None:
         if d["episodes_wiki"] is not None:
+            if d.get("manual_correction"):
+                return f'{d["short_name"]} — {d["episodes"]}부작 · 정정 총 {d["runtime_total_min"]}분'
             if d.get("runtime_min"):
                 return f'{d["short_name"]} — {d["episodes"]}부작 · 위키 {d["runtime_min"]}분'
             return f'{d["short_name"]} — {d["episodes"]}부작 · 위키 표기(분량 미확인)'
@@ -557,7 +574,7 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
     <li><strong>GenRank 한국어 인덱스 질문 8개의 AI 6곳 추천 드라마 {stats["dramas_total"]}편</strong> — 측정 주 {WEEK} ({WINDOW_FROM}~{WINDOW_TO} 4주 집계). {ATTRIBUTION}</li>
     <li>한국어 위키백과 표기: 문서 매칭 {w["verified"] + w["partial"]}편(회차+분량 {w["verified"]}편 · 부분 {w["partial"]}편) · 미매칭 {w["unmatched"]}편.</li>
     <li>회차 수: 위키백과 {stats["episodes_known_wiki"]}편 · AI 원문만 {stats["episodes_known_ai_only"]}편 · 미확인 {stats["episodes_unknown"]}편.</li>
-    <li><strong>기본 기준(23:00 시작 · 위키 표기 분량 또는 1화 60분 · 쉬는 시간 0분 · 기상 07:00): 밤샘 가능 {stats["overnight_possible_default"]}편 / 밤샘 불가 {stats["overnight_impossible_default"]}편</strong> (위키 회차 확인 {stats["wiki_overnight_calculable"]}편 중 {stats["wiki_overnight_possible"]}편, {stats["wiki_overnight_rate_pct"]}%)</li>
+    <li><strong>기본 기준(23:00 시작 · 확인된 분량 또는 1화 60분 · 쉬는 시간 0분 · 기상 07:00): 밤샘 가능 {stats["overnight_possible_default"]}편 / 밤샘 불가 {stats["overnight_impossible_default"]}편</strong> (위키 회차 확인 {stats["wiki_overnight_calculable"]}편 중 {stats["wiki_overnight_possible"]}편, {stats["wiki_overnight_rate_pct"]}%)</li>
     <li>장르별 밤샘률: {esc(" · ".join(f'{x["chip"]} {x["overnight_possible_wiki"]}/{x["calculable_wiki"]} ({x["overnight_rate_wiki_pct"]}%)' for x in stats["questions"]))}</li>
     <li>AI vs 위키백과 회차 비교: 비교 가능 {aw["comparable"]}편 중 일치 {aw["match"]} · 불일치 {aw["mismatch"]}편({esc(", ".join(f'{m["name"]} AI {m["ai_episodes"]} vs 위키 {m["wiki_episodes"]}' for m in aw["mismatches"]))}).</li>
     <li>밤샘 가능(위키 표기 기준) {len(poss_list)}편: {esc(", ".join(d["short_name"] + " " + str(d["episodes"]) + "부작" for d in poss_list))}</li>
@@ -616,6 +633,12 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
             "episodes": d["episodes"], "episodes_wiki": d["episodes_wiki"], "episodes_ai": d["episodes_ai"],
             "episodes_source": d["episodes_source"], "episodes_note": d.get("episodes_note"),
             "runtime_min": d.get("runtime_min"), "runtime_raw": d.get("runtime_raw"),
+            "runtime_total_min": d.get("runtime_total_min"),
+            "runtime_episode_mins": d.get("runtime_episode_mins"),
+            "runtime_source": d.get("runtime_source"),
+            "runtime_source_label": d.get("runtime_source_label"),
+            "runtime_source_url": d.get("runtime_source_url"),
+            "manual_correction": bool(d.get("manual_correction")),
             "badge": d["badge"], "badge_label": d["badge_label"],
             "wiki_url": d.get("wiki_url"), "wiki_title": d.get("wiki_title"),
             "models_count": d["models_count"], "ai_mention_count": d["ai_mention_count"],
@@ -634,12 +657,14 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
     over = stats["overnight_impossible_default"]
     wiki_poss = stats["wiki_overnight_possible"]
     assumed_poss = stats.get("wiki_overnight_possible_runtime_assumed", 0)
+    known_poss = stats.get("wiki_overnight_possible_runtime_known", 0)
     if wiki_poss and assumed_poss == wiki_poss:
         assumed_txt = f"그 {wiki_poss}편도 분량이 확인되지 않아 1화 60분으로 가정한 값입니다."
     elif assumed_poss:
-        assumed_txt = f"그중 {assumed_poss}편은 분량이 확인되지 않아 1화 60분으로 가정한 값입니다."
+        assumed_txt = (f"그중 {assumed_poss}편은 분량이 확인되지 않아 1화 60분으로 가정한 값이고, "
+                       f"{known_poss}편은 확인된 분량으로 계산했습니다.")
     else:
-        assumed_txt = "분량은 위키백과 표기 값을 썼습니다."
+        assumed_txt = "분량은 확인된 값을 썼습니다."
     qs_json = json.dumps([{"slug": x["slug"], "chip": x["chip"], "label": x["label"]} for x in stats["questions"]], ensure_ascii=False)
     default_src_badge = source_badge_html(default, as_link=True, extra_cls="result-badge").replace('class="', 'id="result-source" class="', 1)
 
@@ -720,13 +745,13 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
 
   <section class="fact" aria-label="핵심 사실">
     <p class="fact-line">GenRank 8개 질문에서 AI 6곳이 추천한 한국 드라마 <strong>{stats["dramas_total"]}편</strong> — 한국어 위키백과에서 회차 수를 확인한 <strong>{stats["wiki_overnight_calculable"]}편</strong> 중 23:00 시작·기상 07:00에 밤새 끝나는 건 <strong>{stats["wiki_overnight_possible"]}편({stats["wiki_overnight_rate_pct"]}%)</strong>뿐입니다. {assumed_txt}</p>
-    <p class="fact-src">기준: 23:00 시작 · 기상 07:00(8시간) · 쉬는 시간 0분 · 1화 길이는 위키백과 표기 분량(분량 미확인 {stats["wiki"]["episodes_only"]}편은 60분 가정) · 측정 주 {WEEK} ({WINDOW_FROM}~{WINDOW_TO} 4주 집계) · GenRank 한국어 인덱스 질문 8개 · 한국어 위키백과 표기 · <strong>{ATTRIBUTION}</strong> · <a href="{GENRANK_Q_BASE + PRIMARY_Q}" rel="noopener" target="_blank">원 질문 페이지</a></p>
+    <p class="fact-src">기준: 23:00 시작 · 기상 07:00(8시간) · 쉬는 시간 0분 · 1화 길이는 위키백과 표기·수동 정정 분량(분량 미확인 {stats["wiki"]["episodes_only_effective"]}편은 60분 가정) · 측정 주 {WEEK} ({WINDOW_FROM}~{WINDOW_TO} 4주 집계) · GenRank 한국어 인덱스 질문 8개 · 한국어 위키백과 표기 · <strong>{ATTRIBUTION}</strong> · <a href="{GENRANK_Q_BASE + PRIMARY_Q}" rel="noopener" target="_blank">원 질문 페이지</a></p>
   </section>
 
   <section class="panel" id="criteria" aria-labelledby="criteria-title">
     <p class="sec-eyebrow">내 기준</p>
     <h2 class="sec-title" id="criteria-title">취침·기상 기준을 바꿔 보세요</h2>
-    <p class="hint">기상 기준은 07:00으로 고정했어요. 시작 시각·쉬는 시간을 바꾸거나, 1화 길이를 위키 표기 분량에서 직접 고른 값으로 바꾸면 끝나는 시각과 목록의 ‘밤샘 가능’이 바로 다시 계산됩니다.</p>
+    <p class="hint">기상 기준은 07:00으로 고정했어요. 시작 시각·쉬는 시간을 바꾸거나, 1화 길이를 확인된 분량에서 직접 고른 값으로 바꾸면 끝나는 시각과 목록의 ‘밤샘 가능’이 바로 다시 계산됩니다.</p>
     <div class="crit-grid">
       <div>
         <label class="field-label" for="start-range"><span>시작 시각</span> <output id="start-out" for="start-range">23:00</output></label>
@@ -735,7 +760,7 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
       </div>
       <fieldset>
         <legend>1화 길이</legend>
-        <button type="button" class="runtime-toggle" id="runtime-toggle" aria-pressed="true">위키 표기 분량 사용 <span id="runtime-toggle-val">—</span></button>
+        <button type="button" class="runtime-toggle" id="runtime-toggle" aria-pressed="true">확인된 분량 사용 <span id="runtime-toggle-val">—</span></button>
         <div class="seg" id="ep-min-seg">
           <label><input type="radio" name="ep-min" value="45"><span>45분</span></label>
           <label><input type="radio" name="ep-min" value="50"><span>50분</span></label>
@@ -758,7 +783,7 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
   <section class="panel" id="genres" aria-labelledby="genres-title">
     <p class="sec-eyebrow">장르별 밤샘률</p>
     <h2 class="sec-title" id="genres-title">8개 질문 — 어떤 장르가 밤 하나에 끝날까</h2>
-    <p class="sec-sub">23:00 시작 · 기상 07:00 · 쉬는 시간 0분 · 1화 길이는 위키백과 표기 분량(없으면 60분) · 분모는 한국어 위키백과에서 회차 수를 확인한 드라마 수입니다. 위키에서 회차를 못 찾은 드라마는 분모에서 빠집니다.</p>
+    <p class="sec-sub">23:00 시작 · 기상 07:00 · 쉬는 시간 0분 · 1화 길이는 위키백과 표기·수동 정정 분량(없으면 60분) · 분모는 한국어 위키백과에서 회차 수를 확인한 드라마 수입니다. 위키에서 회차를 못 찾은 드라마는 분모에서 빠집니다.</p>
     <ol class="genre-table" id="genre-table">
 {genre_rows_html}
     </ol>
@@ -819,10 +844,10 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
     <ul class="method-list">
       <li><strong>데이터</strong>: GenRank 한국어 인덱스 질문 8개(정주행·로코·스릴러·사극·방영중·힐링·역대·글로벌)의 측정 주 {WEEK} 응답 48건(AI 6곳 × 8질문)과 4주 셀({WINDOW_FROM}~{WINDOW_TO}). 캐시 스냅샷 data/sources/*.json 만 읽습니다. {ATTRIBUTION}</li>
       <li><strong>드라마 {stats["dramas_total"]}편</strong>: 8개 질문의 엔티티 {stats["entities_total"]}행(고유 {stats["unique_entities_before_exclusion"]}개)에서 드라마가 아닌 엔티티 {stats["excluded_total"]}개(OTT {stats["excluded_by_reason"]["ott"]} · 방송 채널 {stats["excluded_by_reason"]["network"]} · 인물 {stats["excluded_by_reason"]["person"]} · 시간대 {stats["excluded_by_reason"]["slot"]} · 시리즈 묶음 {stats["excluded_by_reason"]["series"]} · 예능 {stats["excluded_by_reason"]["variety"]})를 빼고, 질문마다 한/영 제목 등으로 갈린 같은 작품을 합친 고유 드라마 수. 감사 목록은 data/excluded_entities.json.</li>
-      <li><strong>위키백과 표기</strong>: 한국어 위키백과 API(ko.wikipedia.org/w/api.php)로 제목 조회·검색 → 문서가 TV 드라마인지 확인(방송 프로그램 정보 틀·장르/서술) → 방송 횟수·방송 분량을 읽었습니다. 회차+분량 {w["verified"]}편 · 회차만 {w["episodes_only"]}편 · 분량만 {w["runtime_only"]}편 · 미매칭 {w["unmatched"]}편. 영화·소설·웹툰·인물·동음이의 문서는 거절하고 사유를 data/wiki_audit.json 에 남겼습니다. 위키백과는 ‘방송 시간’ 칸에 방송 시간대 대신 분량(예: 32~76분)을 적는 경우가 있어 숫자+분/시간 형태일 때만 분량으로 읽었습니다.</li>
+      <li><strong>위키백과 표기</strong>: 한국어 위키백과 API(ko.wikipedia.org/w/api.php)로 제목 조회·검색 → 문서가 TV 드라마인지 확인(방송 프로그램 정보 틀·장르/서술) → 방송 횟수·방송 분량을 읽었습니다. 회차+분량 {w["verified"]}편 · 회차만 {w["episodes_only"]}편 · 분량만 {w["runtime_only"]}편 · 미매칭 {w["unmatched"]}편. 영화·소설·웹툰·인물·동음이의 문서는 거절하고 사유를 data/wiki_audit.json 에 남겼습니다. 위키백과는 ‘방송 시간’ 칸에 방송 시간대 대신 분량(예: 32~76분)을 적는 경우가 있어 숫자+분/시간 형태일 때만 분량으로 읽었습니다. 다만 60분 가정이 판정을 바꾼 {stats["manual_corrections"]["count"]}편은 회차별 공개 분량 합계로 수동 정정했고, 출처·사유를 data/manual_corrections.json에 남겼습니다.</li>
       <li><strong>분량 범위·다시즌</strong>: ‘60~70분’ 같은 범위는 중간값으로 계산하고 원문은 wiki_note 에 남겼습니다. ‘2시간 40분 (2회 분량)’은 회당으로 환산했습니다. 다시즌(킹덤 13화·더 글로리 파트 16부작·오징어 게임 22화·D.P. 12화)은 전체 회차를 기준으로 하고 시즌1 회차를 함께 적었습니다.</li>
       <li><strong>AI 회차 수</strong>: 각 모델 답변 원문의 ‘N부작’만 읽되, 같은 문장에 다른 드라마 이름도 나오면 귀속할 수 없어 세지 않습니다. 위키백과와 단일 시즌·단일 값으로 비교 가능한 {aw["comparable"]}편 중 불일치 {aw["mismatch"]}편(참교육 AI 7 vs 위키 10 · 소년심판 AI 6 vs 위키 10)만 위 교차검증 영역에 적었습니다.</li>
-      <li><strong>계산</strong>: 1화 길이는 위키 표기 분량이 있으면 그 값을 기본으로 쓰고(위 기준에서 끄고 45/50/60/70분 중 선택 가능), 없으면 60분 가정입니다. 시작 시각 기본 23:00, 쉬는 시간 0분, 기상 07:00. 플랫폼·채널은 답변 원문 같은 문장에 이름이 나온 경우만 붙였습니다(실제 시청 가능 여부 아님)({stats["dramas_with_any_ott"]}편).</li>
+      <li><strong>계산</strong>: 1화 길이는 위키 표기·수동 정정 분량이 있으면 그 값을 기본으로 쓰고(위 기준에서 끄고 45/50/60/70분 중 선택 가능), 없으면 60분 가정입니다. 시작 시각 기본 23:00, 쉬는 시간 0분, 기상 07:00. 플랫폼·채널은 답변 원문 같은 문장에 이름이 나온 경우만 붙였습니다(실제 시청 가능 여부 아님)({stats["dramas_with_any_ott"]}편).</li>
       <li><strong>공유 카드·캘린더</strong>: 결과 카드 PNG와 .ics 파일에는 {ATTRIBUTION}와 128june.github.io/hanbam 주소가 들어갑니다. {WIKI_NOTE}.</li>
     </ul>
   </section>
@@ -840,7 +865,7 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
 '''
     out = page_shell(
         title=f'한 밤 (HANBAM) — 밤새 정주행 시계 | GenRank 8개 질문 · 위키백과 표기 한국 드라마 {stats["dramas_total"]}편',
-        desc=f'GenRank 한국어 인덱스 8개 질문에서 AI 6곳이 추천한 한국 드라마 {stats["dramas_total"]}편 — 한국어 위키백과에서 회차를 확인한 {stats["wiki_overnight_calculable"]}편 중 23:00 시작·기상 07:00에 밤새 끝나는 건 {stats["wiki_overnight_possible"]}편({stats["wiki_overnight_rate_pct"]}%). 위키 표기 런타임으로 밤샘 시계를 돌려 보세요. 출처: GenRank.com',
+        desc=f'GenRank 한국어 인덱스 8개 질문에서 AI 6곳이 추천한 한국 드라마 {stats["dramas_total"]}편 — 한국어 위키백과에서 회차를 확인한 {stats["wiki_overnight_calculable"]}편 중 23:00 시작·기상 07:00에 밤새 끝나는 건 {stats["wiki_overnight_possible"]}편({stats["wiki_overnight_rate_pct"]}%). 확인된 분량으로 밤샘 시계를 돌려 보세요. 출처: GenRank.com',
         canonical=SITE + "/", css_href="assets/style.css", body=body, ld=ld,
         og_title="한 밤 — 밤새 정주행 시계 · 8개 질문 · 위키백과 표기",
     )
@@ -874,7 +899,7 @@ def wiki_section_html(d: dict) -> str:
         ("위키백과 문서", f'<a href="{esc(w["url"])}" rel="noopener" target="_blank">{esc(w["title"])} →</a>'),
         ("문서 판정", esc(status_txt)),
         ("방송 횟수 원문", f'‘{esc(w["episodes_raw"] or "없음")}’ → <strong>{d["episodes_wiki"] if d["episodes_wiki"] is not None else "읽지 못함"}</strong>'),
-        ("방송 분량 원문", f'‘{esc(w["runtime_raw"] or "없음")}’ → <strong>{str(d["runtime_min"]) + "분" if d.get("runtime_min") else "읽지 못함"}</strong>'),
+        ("방송 분량 원문", f'‘{esc(w["runtime_raw"] or "없음")}’ → <strong>{str(w["runtime_min"]) + "분" if w.get("runtime_min") else "읽지 못함"}</strong>'),
         ("방송 기간", esc(w.get("broadcast_period_raw") or "—")),
         ("방송 채널", esc(w.get("broadcast_channel_raw") or "—")),
         ("장르", esc(w.get("genre_raw") or "—")),
@@ -883,9 +908,18 @@ def wiki_section_html(d: dict) -> str:
         rows.append(("분량 출처", "‘방송 시간’ 칸에 적힌 분(分) 값을 분량으로 읽음"))
     rows_html = "".join(f'<dt>{k}</dt><dd>{v}</dd>' for k, v in rows)
     note_html = f'<p class="src-note">{esc(w["note"])}</p>' if w.get("note") else ""
+    correction = d.get("manual_correction")
+    correction_html = ""
+    if correction:
+        episode_mins = " · ".join(f'{i}화 {m}분' for i, m in enumerate(correction["episode_runtimes_min"], 1))
+        correction_html = (
+            f'<p class="src-note"><strong>수동 정정</strong> — 계산에는 {correction["episodes"]}부작 회차별 분량 합계 '
+            f'{correction["runtime_total_min"]}분을 씁니다({esc(episode_mins)}). {esc(correction["reason"])} '
+            f'<a href="{esc(correction["source_url"])}" rel="noopener" target="_blank">{esc(correction["source_label"])} →</a></p>'
+        )
     snip = WIKI_SECTION_CACHE.get(d["slug"], {}).get("infobox_snippet")
     snip_html = (f'<details class="infobox-raw"><summary>위키백과 정보상자 원문 보기 (감사용)</summary><pre>{esc(snip)}</pre></details>') if snip else ""
-    return (f'<dl class="wiki-dl">{rows_html}</dl>{note_html}'
+    return (f'<dl class="wiki-dl">{rows_html}</dl>{note_html}{correction_html}'
             f'<p class="src-note">매칭 방식: {esc(w.get("method") or "—")} · 위키백과는 편집으로 수치가 바뀔 수 있습니다.</p>{snip_html}')
 
 
@@ -928,8 +962,12 @@ def build_drama_pages(questions: list[dict], dramas: list[dict], stats: dict):
         {source_badge_html(d, as_link=True, extra_cls="result-badge")}
         {gr_links_html(d["genrank_entity_url"], prim_q)}
       </div>'''
-            src_desc = ("위키백과 표기 " + f'{d["episodes_wiki"]}부작' if d["episodes_wiki"] is not None
-                        else f'AI 원문 {d["episodes_ai"]}부작')
+            if d.get("manual_correction"):
+                src_desc = f'수동 정정 {d["episodes"]}부작·총 {d["runtime_total_min"]}분'
+            elif d["episodes_wiki"] is not None:
+                src_desc = f'위키백과 표기 {d["episodes_wiki"]}부작'
+            else:
+                src_desc = f'AI 원문 {d["episodes_ai"]}부작'
             desc = (f'{d["name"]} {src_desc}. 23:00에 시작하면 {res["day_word"]} {res["time_text"]}에 끝납니다 — '
                     f'{res["verdict"].split(" — ")[0]}. {len(d["questions"])}/8개 질문에서 AI 6곳 중 {d["models_count"]}곳이 꼽음. 측정 주 {WEEK} · 출처: GenRank.com')
         else:
@@ -1031,7 +1069,7 @@ def build_drama_pages(questions: list[dict], dramas: list[dict], stats: dict):
   </header>
   <div class="detail-result" data-known="{"true" if d["episodes"] is not None else "false"}">
       {result_box}
-      <p class="src-note">기본 기준: 23:00 시작 · 위키 표기 분량(없으면 1화 60분) · 쉬는 시간 0분 · 기상 07:00. 다른 기준으로는 <a href="../../?d={slug_q}#clock">시계 화면에서 이 드라마를 골라</a> 계산해 보세요.</p>
+      <p class="src-note">기본 기준: 23:00 시작 · 확인된 분량(없으면 1화 60분) · 쉬는 시간 0분 · 기상 07:00. 다른 기준으로는 <a href="../../?d={slug_q}#clock">시계 화면에서 이 드라마를 골라</a> 계산해 보세요.</p>
   </div>
   <div class="detail-grid">
     <section class="kv">
@@ -1173,7 +1211,7 @@ def build_question_pages(questions: list[dict], dramas: list[dict], stats: dict,
 
   <section class="fact" aria-label="핵심 사실">
     <p class="fact-line">AI 6곳은 이 질문에 한국 드라마 <strong>{qstat["dramas_total"]}편</strong>을 이름으로 꺼냈습니다. 이 중 한국어 위키백과에서 회차 수를 확인한 <strong>{qstat["calculable_wiki"]}편</strong> 가운데, 23:00 시작·기상 07:00 기준으로 밤새 끝나는 건 <strong>{qstat["overnight_possible_wiki"]}편({rate_txt})</strong>입니다.</p>
-    <p class="fact-src">기본 기준: 23:00 시작 · 위키 표기 분량(없으면 1화 60분) · 쉬는 시간 0분 · 기상 07:00 · 측정 주 {WEEK} · 위키백과 표기 · {ATTRIBUTION}</p>
+    <p class="fact-src">기본 기준: 23:00 시작 · 확인된 분량(없으면 1화 60분) · 쉬는 시간 0분 · 기상 07:00 · 측정 주 {WEEK} · 위키백과 표기 · {ATTRIBUTION}</p>
   </section>
 
   <section class="panel">
@@ -1411,19 +1449,19 @@ def build_submission_copy(stats: dict, questions: list[dict], dramas: list[dict]
 
 데이터 — GenRank 질문 8개 · 측정 주 2026-12-27(4주, 방법론 7.3) · AI 6곳 답변 48건 · 엔티티 {stats['entities_total']}행. 캐시 스냅샷 재현.
 · 드라마 {stats['dramas_total']}편 = 엔티티 {stats['entities_total']}행에서 비드라마(OTT·채널·인물·시간대·시리즈·예능) {stats['excluded_total']}개 제외·한/영 제목 병합
-· 위키백과 표기(ko.wikipedia.org): 회차+분량 {w['verified']}편·회차만 {w['episodes_only']}편·미매칭 {w['unmatched']}편 → 회차 확인 {stats['episodes_known_wiki']}편(위키)+{stats['episodes_known_ai_only']}편(AI), 미확인 {stats['episodes_unknown']}편
-· 기본 기준(23:00 시작·기상 07:00·위키 표기 분량 또는 60분·쉬는 시간 0분): 위키 회차 확인 {stats['wiki_overnight_calculable']}편 중 밤샘 가능 {stats['wiki_overnight_possible']}편({stats['wiki_overnight_rate_pct']}%)
+· 위키백과 표기(ko.wikipedia.org): 회차+분량 {w['verified']}편·회차만 {w['episodes_only']}편·미매칭 {w['unmatched']}편, 판정을 바꾼 {stats['manual_corrections']['count']}편은 회차별 분량으로 수동 정정 → 회차 확인 {stats['episodes_known_wiki']}편(위키)+{stats['episodes_known_ai_only']}편(AI), 미확인 {stats['episodes_unknown']}편
+· 기본 기준(23:00 시작·기상 07:00·확인된 분량 또는 60분·쉬는 시간 0분): 위키 회차 확인 {stats['wiki_overnight_calculable']}편 중 밤샘 가능 {stats['wiki_overnight_possible']}편({stats['wiki_overnight_rate_pct']}%)
 · 장르별 밤샘률: {per_genre}
 · AI vs 위키 회차: 비교 가능 {aw['comparable']}편 중 일치 {aw['match']} · 불일치 {aw['mismatch']}편({mism})
 
-기능 — [밤새 ▶] 시계 바늘·1화→N화·하늘 밤→일출→낮 전환(더 글로리 16부작 → 오후 3:00) · 위키 표기 분량을 기본 1화 길이로 쓰고 45/50/60/70분으로 덮어쓰기 · 장르 칩 8개로 목록·빠른 선택 필터 · 출처 배지(위키 표기 문서 링크 / AI 원문만 / 미확인) · 판정 옆 GenRank 원문 근거→·질문 원문 · 장르별 밤샘률 표·AI vs 위키 교차검증 · 내 목록 localStorage · 결과 카드 PNG 1080×1080 · .ics.
+기능 — [밤새 ▶] 시계 바늘·1화→N화·하늘 밤→일출→낮 전환(더 글로리 16부작 → 오후 3:00) · 확인된 분량을 기본값으로 쓰고 45/50/60/70분으로 덮어쓰기 · 장르 칩 8개로 목록·빠른 선택 필터 · 출처 배지(위키 표기·정정 / AI 원문만 / 미확인) · 판정 옆 GenRank 원문 근거→·질문 원문 · 장르별 밤샘률 표·AI vs 위키 교차검증 · 내 목록 localStorage · 결과 카드 PNG 1080×1080 · .ics.
 주간 자동 갱신 — .github/workflows/weekly-refresh.yml(월 06:00 KST cron+workflow_dispatch): check→fetch→build_data→build_site→check_static→변경 시 커밋·푸시.
-안내 — '정적 스냅샷 기반이라 느린 응답·API 실패 화면 없이 즉시 표시됩니다 · 오류 시 재현: pipeline/fetch_genrank.py' + 빈 결과·localStorage 차단·Canvas 실패 대체 UI.
+안내 — 정적 스냅샷이라 즉시 표시되고, 빈 결과·localStorage 차단·Canvas 실패 대체 UI가 있습니다.
 모바일 실측 — 1440×900·390×844·360×740, 가로 넘침 0px, 터치 ≥44px, 대비 ≥4.5:1. SSR {1 + len(questions) + len(dramas) + 1} HTML·og-image·공유 카드 모두 출처: GenRank.com.
 
 링크 — https://128june.github.io/hanbam/ · 질문 /q/tv-kdramas-best-general/ · 데이터 https://www.genrank.com/ko-kr/q/tv-kdramas-best-general · 커밋 {commit_url}
 
-한계 — 위키 회차 확인 {stats['episodes_known_wiki']}/{stats['dramas_total']}편(회차+분량 {w['episodes_and_runtime']}편·회차만 {w['episodes_only']}편, 밤샘 가능 {stats['wiki_overnight_possible']}편은 전부 분량 미확인·60분 가정) · 위키 미매칭 {w['unmatched']}편은 회차 없으면 제외 · 범위 분량 중간값·다시즌 전체 회차 · 4주 창 이전 주 추천 포함 · 플랫폼·채널 원문 언급만 · 1화 길이·쉬는 시간·시작 시각은 사용자 가정 · 내 목록 localStorage.
+한계 — 위키 회차 확인 {stats['episodes_known_wiki']}/{stats['dramas_total']}편(정정 후 회차+분량 {w['episodes_and_runtime_effective']}편·회차만 {w['episodes_only_effective']}편, 밤샘 가능 {stats['wiki_overnight_possible']}편 중 {stats['wiki_overnight_possible_runtime_assumed']}편은 분량 미확인·60분 가정) · 위키 미매칭 {w['unmatched']}편은 회차 없으면 제외 · 범위 분량 중간값·다시즌 전체 회차 · 4주 창 이전 주 추천 포함 · 플랫폼·채널 원문 언급만 · 1화 길이·쉬는 시간·시작 시각은 사용자 가정 · 내 목록 localStorage.
 
 쓴 도구 — AI(정준영님의 Pickle): 데이터 정제·위키백과 API 파서·빌드·시계/공유 카드/.ics 구현·주간 cron·검증·문서. 사람(정준영): 컨셉·방향·출품 결정. 외부: GenRank API v2(캐시 스냅샷만), 한국어 위키백과 API, GitHub Pages·Actions."""
 
@@ -1469,8 +1507,8 @@ def build_submission_copy(stats: dict, questions: list[dict], dramas: list[dict]
 ## v2에서 달라진 점
 
 - GenRank 질문 1개 → **8개**(정주행 · 로코 · 스릴러 · 사극 · 방영중 · 힐링 · 역대 · 글로벌), 드라마 74편 → **{stats['dramas_total']}편**(중복 병합).
-- **한국어 위키백과 API 표기 확인**: 회차+분량 {w['verified']}편 · 회차만 {w['episodes_only']}편 · 미매칭 {w['unmatched']}편. 회차 확인 {stats['episodes_known_wiki']}편(이전 18편).
-- 위키 표기 분량을 기본 1화 길이로 사용, 45/50/60/70분 선택으로 덮어쓰기. 카드·결과·상세에 출처 배지(위키 표기 문서 링크 / AI 원문만 / 미확인).
+- **한국어 위키백과 API 표기 확인**: 회차+분량 {w['verified']}편 · 회차만 {w['episodes_only']}편 · 미매칭 {w['unmatched']}편. 판정을 바꾼 {stats['manual_corrections']['count']}편은 회차별 공개 분량으로 수동 정정했습니다. 회차 확인 {stats['episodes_known_wiki']}편(이전 18편).
+- 확인된 분량을 기본값으로 사용, 45/50/60/70분 선택으로 덮어쓰기. 카드·결과·상세에 출처 배지(위키 표기·정정 / AI 원문만 / 미확인).
 - 장르별 밤샘률 표, AI vs 위키 회차 불일치 2건 교차검증 섹션, 질문 페이지 8개, 드라마 상세 {stats['dramas_total']}개.
 - `docs/submission-copy.md` 중복 표현 오타 정리(방법론 줄의 “응답 수집 2026-12-27 01:20–01:22 KST”).
 
@@ -1480,12 +1518,12 @@ def build_submission_copy(stats: dict, questions: list[dict], dramas: list[dict]
 - 드라마 {stats['dramas_total']}편: 엔티티에서 OTT {stats['excluded_by_reason']['ott']} · 채널 {stats['excluded_by_reason']['network']} · 인물 {stats['excluded_by_reason']['person']} · 시간대 {stats['excluded_by_reason']['slot']} · 시리즈 묶음 {stats['excluded_by_reason']['series']} · 예능 {stats['excluded_by_reason']['variety']} 등 {stats['excluded_total']}개 제외(data/excluded_entities.json). 질문마다 한/영 제목·부제로 갈린 같은 작품은 병합.
 - 위키백과 표기(data/wiki_audit.json): ko.wikipedia.org API로 제목 조회(50개 batch) → 검색 폴백. TV 드라마 문서인지 확인(방송 프로그램 정보 틀·장르/서술), 영화·소설·웹툰·인물·동음이의 문서는 거절. 방송 횟수·방송 분량 원문과 파싱 값 보존, 범위는 중간값, ‘(2회 분량)’은 회당 환산, 다시즌은 전체 회차와 시즌1 회차를 함께 기록.
 - AI 회차 수: 답변 원문 ‘N부작’만, 같은 문장에 다른 드라마가 있으면 제외. 위키와 비교 가능한 {aw['comparable']}편 중 {aw['match']}편 일치 · {aw['mismatch']}편 불일치({mism}) · 시즌 기준 차이 1편(킹덤).
-- 밤샘 판정: 23:00 시작 · 기상 07:00 · 쉬는 시간 0분 · 1화 길이는 위키 표기 분량(없으면 60분).
+- 밤샘 판정: 23:00 시작 · 기상 07:00 · 쉬는 시간 0분 · 1화 길이는 확인된 분량(없으면 60분). 수동 정정 {stats['manual_corrections']['count']}편은 회차별 분량 합계를 그대로 씁니다.
 
 ## 정직한 한계
 
 - 위키백과 문서가 없거나 방송 횟수 칸이 비어 회차를 못 읽은 드라마는 미확인({stats['episodes_unknown']}편)으로 두고 계산하지 않습니다.
-- 위키 회차를 확인한 {stats['episodes_known_wiki']}편 중 회차+분량까지 확인된 건 {w['episodes_and_runtime']}편, 회차만 확인된 건 {w['episodes_only']}편(1화 60분 가정)입니다. 밤샘 가능 {stats['wiki_overnight_possible']}편은 전부 분량 미확인이라 60분 가정에 기대고 있습니다.
+- 위키 회차를 확인한 {stats['episodes_known_wiki']}편 중 정정 후 회차+분량까지 확인된 건 {w['episodes_and_runtime_effective']}편, 회차만 확인된 건 {w['episodes_only_effective']}편(1화 60분 가정)입니다. 밤샘 가능 {stats['wiki_overnight_possible']}편 중 {stats['wiki_overnight_possible_runtime_assumed']}편은 분량 미확인이라 60분 가정에 기대고 있습니다.
 - ‘60~70분’ 같은 범위 분량은 중간값, 다시즌(킹덤 13화·더 글로리 16부작·오징어 게임 22화·D.P. 12화)은 전체 회차 기준입니다.
 - 드라마 {stats['dramas_total']}편에는 이번 주 응답에 이름이 없고 4주 창의 이전 주에서만 나온 작품이 포함됩니다(질문별 named_this_week 참고).
 - 플랫폼·채널 정보는 답변 원문 같은 문장에 이름이 나온 경우만({stats['dramas_with_any_ott']}편)이며 실제 시청 가능 여부와 다를 수 있습니다.
