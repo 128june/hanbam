@@ -757,7 +757,72 @@
     return !!(r && r.overnight);
   }
 
+  /* 밤 채우기 플랜: 밤샘 가능작 완주 + 다음 작품 컷오프로 기상까지 채우기 */
+  function renderCombos() {
+    const list = byId('combo-list');
+    if (!list) return;
+    const avail = wakeAbs() - state.startMin;
+    const wiki = state.runtimeMode === 'wiki';
+    const pool = [];
+    dramas.forEach(function (d) {
+      if (d.episodes == null) return;
+      const r = computeResult(d, state.startMin, state.epMin, state.breakMin, wiki);
+      if (r) pool.push({ d: d, total: r.total, res: r });
+    });
+    const firsts = pool.filter(function (x) { return x.total <= avail; });
+    const plans = [];
+    firsts.forEach(function (f) {
+      const remain = avail - f.total - state.breakMin;
+      if (remain <= 0) return;
+      pool.forEach(function (s) {
+        if (s.d.slug === f.d.slug) return;
+        if (wiki && !s.d.runtime_min && !s.d.runtime_episode_mins) return;
+        // 다음 작품을 remain 안에 몇 화까지 볼 수 있는지
+        let acc = 0, eps = 0, okAcc = 0;
+        for (let i = 0; i < s.d.episodes; i++) {
+          const m = (wiki && s.d.runtime_episode_mins && s.d.runtime_episode_mins[i] != null)
+            ? s.d.runtime_episode_mins[i]
+            : ((wiki && s.d.runtime_min) ? s.d.runtime_min : state.epMin);
+          acc += m + (i > 0 ? state.breakMin : 0);
+          if (acc <= remain) { eps = i + 1; okAcc = acc; } else break;
+        }
+        if (eps === 0) return;
+        const filled = f.total + state.breakMin + okAcc;
+        plans.push({ f: f, s: s, eps: eps, filled: Math.min(filled, avail), whole: eps >= s.d.episodes });
+      });
+    });
+    plans.sort(function (x, y) { return y.filled - x.filled; });
+    const seen = {};
+    const top = [];
+    plans.forEach(function (pl) {
+      const key = pl.f.d.slug;
+      if (seen[key]) return;
+      seen[key] = 1;
+      if (top.length < 5) top.push(pl);
+    });
+    list.innerHTML = '';
+    if (!top.length) {
+      list.innerHTML = '<li class="genre-row model-row"><span class="g-name">지금 설정으로는 플랜이 없어요</span></li>';
+      return;
+    }
+    top.forEach(function (pl) {
+      const li = document.createElement('li');
+      li.className = 'genre-row model-row';
+      const endAbs = state.startMin + pl.filled;
+      const left = avail - pl.filled;
+      li.innerHTML = '<span class="g-name"><button type="button" class="g-model-btn combo-pick" data-slug="' + pl.f.d.slug + '">' + pl.f.d.short_name + ' 완주</button>'
+        + ' → <button type="button" class="g-model-btn combo-pick" data-slug="' + pl.s.d.slug + '">' + pl.s.d.short_name + ' ' + pl.eps + '화까지</button></span>'
+        + '<span class="g-bar" aria-hidden="true"><span style="width:' + (pl.filled / avail * 100).toFixed(1) + '%"></span></span>'
+        + '<span class="g-rate"><strong>' + fmtClock(endAbs) + '까지 시청</strong> · 기상 ' + fmtClock(state.wakeMin) + '까지 ' + fmtDuration(left) + ' 남음</span>';
+      list.appendChild(li);
+    });
+    $$('.combo-pick', list).forEach(function (btn) {
+      btn.addEventListener('click', function () { setSlug(btn.dataset.slug, true); });
+    });
+  }
+
   function refreshListDynamics() {
+    renderCombos();
     let poss = 0, possWiki = 0, possAi = 0, over = 0, unknown = 0;
     dramas.forEach(function (d) {
       const card = cardsBySlug[d.slug];
