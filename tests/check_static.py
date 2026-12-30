@@ -149,7 +149,7 @@ def main() -> int:
     check("홈 noscript 안내 존재", "<noscript>" in home and "자바스크립트 없이 보는 요약" in home)
     check("홈 og:image 1200×630 지정", 'og:image:width" content="1200"' in home and 'og:image:height" content="630"' in home)
     check("홈 공유 카드 출처 문구(app.js)", ATTR in (DOCS / "assets" / "app.js").read_text(encoding="utf-8"))
-    check("홈 app.js·style.css 상대 경로", 'href="assets/style.css"' in home and 'src="assets/app.js"' in home)
+    check("홈 app.js·style.css 상대 경로", 'href="assets/style.css?v=' in home and 'src="assets/app.js?v=' in home)
     check("홈 빠른 선택 5개", home.count('class="chip quick-chip"') == 5, home.count('class="chip quick-chip"'))
     by_slug = {d["slug"]: d for d in dramas}
     quick_slugs = re.findall(r'class="chip quick-chip" data-slug="([^"]+)"', home)
