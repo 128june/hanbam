@@ -668,3 +668,8 @@ a.src-badge.wiki:hover { border-color: #9cc4ff; color: #fff; text-decoration: un
   .drama-select { flex: 1 1 44%; width: auto; min-width: 0; }
   .quick { flex: 1 1 100%; }
 }
+
+.badge.nights { background: #1d2c55; color: #bcd0ff; border: 1px solid #2c3f6f; }
+.g-model-btn { background: none; border: 0; color: inherit; font: inherit; cursor: pointer; text-align: left; padding: 0; min-height: 44px; }
+.g-model-btn:hover, .g-model-btn.is-active { color: var(--amber-soft); text-decoration: underline; }
+@media (max-width: 480px) { .g-row { flex-wrap: wrap; } .g-rate { white-space: normal; } }

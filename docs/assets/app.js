@@ -75,7 +75,7 @@
     startMin: DEFAULT_START, epMin: 60, breakMin: DEFAULT_BREAK, wakeMin: 420,
     runtimeMode: 'wiki',  // 'wiki' = 위키 표기·수동 정정 분량이 있으면 사용, 'manual' = 45/50/60/70 선택
     slug: D.default_slug || (dramas[0] && dramas[0].slug),
-    genre: 'all',
+    genre: 'all', model: null,
     tab: 'all', ott: new Set(), query: '',
     saved: { items: Object.create(null) }, storageOk: true,
     raf: 0, running: false, stripEpisodes: -1, lastRes: null
@@ -136,6 +136,24 @@
       kind = 'fail';
       verdict = '밤샘 실패 — 기상 ' + fmtClock(state.wakeMin) + '을 ' + fmtDuration(endAbs - wakeAbs()) + ' 넘겨요';
     }
+    // 밤 단위(한 밤 = 23:00~07:00, 8시간)와 기상까지 볼 수 있는 회차(컷오프)
+    const nights = total / 480;
+    let cutoffEps = d.episodes;
+    if (!overnight) {
+      const avail = wakeAbs() - start;
+      let acc = 0; cutoffEps = 0;
+      for (let i = 0; i < d.episodes; i++) {
+        const m = (useWiki && d.runtime_episode_mins && d.runtime_episode_mins[i] != null)
+          ? d.runtime_episode_mins[i] : epm;
+        acc += m + (i > 0 ? brk : 0);
+        if (acc <= avail) cutoffEps = i + 1; else break;
+      }
+    }
+    const nightsTxt = (Math.round(nights * 10) / 10).toFixed(1) + '밤짜리';
+    const cutoffTxt = overnight ? ''
+      : (cutoffEps > 0
+        ? '기상 ' + fmtClock(state.wakeMin) + '까지 ' + cutoffEps + '화까지 볼 수 있어요 · ' + (cutoffEps + 1) + '화부터는 내일 밤에'
+        : '기상 ' + fmtClock(state.wakeMin) + '까지 1화도 다 못 봐요');
     let rtTag;
     if (useWiki && d.runtime_source === 'manual_correction') rtTag = '수동 정정';
     else if (useWiki) rtTag = '위키 표기';
@@ -150,7 +168,8 @@
       sub: (useWiki && d.runtime_total_min != null)
         ? d.episodes + '부작 · 회차별 분량 합계 ' + d.runtime_total_min + '분 (' + rtTag + ') · 쉬는 시간 ' + brk + '분 · 총 ' + fmtDuration(total)
         : d.episodes + '부작 · 1화 ' + epm + '분 (' + rtTag + ') · 쉬는 시간 ' + brk + '분 · 총 ' + fmtDuration(total),
-      note: d.episodes_note || '',
+      note: [nightsTxt + ' (한 밤 = 8시간)', cutoffTxt, d.episodes_note || ''].filter(Boolean).join(' · '),
+      nights: nights, cutoffEps: cutoffEps,
       episodes: d.episodes, start: start, epMin: epm, breakMin: brk, useWiki: useWiki,
       runtimeTotalMin: useWiki ? (d.runtime_total_min || null) : null,
       runtimeSource: useWiki ? (d.runtime_source || null) : null
@@ -816,6 +835,7 @@
       if (ok && state.tab === 'possible') ok = d.episodes != null && isOvernight(d);
       else if (ok && state.tab === 'over') ok = d.episodes != null && !isOvernight(d);
       else if (ok && state.tab === 'unknown') ok = d.episodes == null;
+      if (ok && state.model) ok = (d.named_models || []).indexOf(state.model) >= 0;
       if (ok && state.ott.size > 0) ok = d.ott.some(function (k) { return state.ott.has(k); });
       if (ok && q) ok = d.name.toLowerCase().indexOf(q) >= 0 || d.short_name.toLowerCase().indexOf(q) >= 0 || d.slug.toLowerCase().indexOf(q) >= 0;
       card.hidden = !ok;
@@ -1225,11 +1245,20 @@
     if (els.search) {
       els.search.addEventListener('input', function () { state.query = els.search.value; applyFilters(); });
     }
+    $$('.g-model-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.model = state.model === b.dataset.model ? null : b.dataset.model;
+        $$('.g-model-btn').forEach(function (x) { x.classList.toggle('is-active', x.dataset.model === state.model); });
+        applyFilters();
+        const list = byId('list');
+        if (list) list.scrollIntoView({ behavior: 'smooth' });
+      });
+    });
     const listReset = byId('list-reset');
     if (listReset) {
       listReset.addEventListener('click', function () {
         state.query = ''; if (els.search) els.search.value = '';
-        state.genre = 'all'; state.tab = 'all'; if (state.ott) state.ott.clear();
+        state.genre = 'all'; state.tab = 'all'; state.model = null; if (state.ott) state.ott.clear();
         applyFilters();
       });
     }
