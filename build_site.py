@@ -14,6 +14,7 @@ docs/ 아래에 다음을 만든다:
 from __future__ import annotations
 
 import datetime as _dt
+import hashlib
 import html
 import json
 import math
@@ -38,6 +39,7 @@ WEEK = "2026-12-27"
 WINDOW_FROM = "2026-12-06"
 WINDOW_TO = "2026-12-27"
 ATTRIBUTION = "출처: GenRank.com"
+ASSET_V = hashlib.sha256((SITE_DIR / "app.js").read_bytes() + (SITE_DIR / "style.css").read_bytes()).hexdigest()[:8]
 GR_LINK_LABEL = "GenRank 원문 보기 ↗"
 SNAPSHOT_NOTE = "정적 스냅샷 기반이라 느린 응답·API 실패 화면 없이 즉시 표시됩니다 · 오류 시 재현: pipeline/fetch_genrank.py"
 WIKI_NOTE = "위키백과 표기: 한국어 위키백과 API(pipeline/fetch_wikipedia.py)로 방송 횟수·방송 분량을 읽어 캐시 .cache/wiki/ · 감사 로그 data/wiki_audit.json"
@@ -936,13 +938,13 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
 {tabbar_html("", stats)}
 
 <script id="hanbam-data" type="application/json">{data_json}</script>
-<script src="assets/app.js" defer></script>
+<script src="assets/app.js?v={ASSET_V}" defer></script>
 <div class="err-box" id="js-error" hidden role="alert"></div>
 '''
     out = page_shell(
         title=f'한 밤 (HANBAM) — 밤새 정주행 시계 | GenRank 8개 질문 · 위키백과 표기 한국 드라마 {stats["dramas_total"]}편',
         desc=f'GenRank 한국어 인덱스 8개 질문에서 AI 6곳이 추천한 한국 드라마 {stats["dramas_total"]}편 — 한국어 위키백과에서 회차를 확인한 {stats["wiki_overnight_calculable"]}편 중 23:00 시작·기상 07:00에 밤새 끝나는 건 {stats["wiki_overnight_possible"]}편({stats["wiki_overnight_rate_pct"]}%). 확인된 분량으로 밤샘 시계를 돌려 보세요. 출처: GenRank.com',
-        canonical=SITE + "/", css_href="assets/style.css", body=body, ld=ld,
+        canonical=SITE + "/", css_href=f"assets/style.css?v={ASSET_V}", body=body, ld=ld,
         og_title="한 밤 — 밤새 정주행 시계 · 8개 질문 · 위키백과 표기",
     )
     (DOCS / "index.html").write_text(out, encoding="utf-8")
@@ -1188,7 +1190,7 @@ def build_drama_pages(questions: list[dict], dramas: list[dict], stats: dict):
         title_ep = f'{d["episodes"]}부작' if d["episodes"] is not None else "회차 미확인"
         out = page_shell(
             title=f'{d["short_name"]} — {title_ep} | 한 밤 밤새 정주행 시계',
-            desc=desc, canonical=detail_url(slug), css_href="../../assets/style.css", body=body, ld=ld,
+            desc=desc, canonical=detail_url(slug), css_href=f"../../assets/style.css?v={ASSET_V}", body=body, ld=ld,
             og_title=f'{d["short_name"]} · 한 밤 — 밤새 정주행 시계',
         )
         target = DOCS / "d" / slug / "index.html"
@@ -1321,7 +1323,7 @@ def build_question_pages(questions: list[dict], dramas: list[dict], stats: dict,
         out = page_shell(
             title=f'{qq["text"]} — AI 6곳 답변 원문 | 한 밤',
             desc=f'GenRank 한국어 인덱스 질문 “{qq["text"]}”에 AI 6곳이 답한 한국 드라마 {qstat["dramas_total"]}편. 위키백과 표기 회차 {qstat["calculable_wiki"]}편 중 {qstat["overnight_possible_wiki"]}편({rate_txt})이 밤새 끝납니다. 측정 주 {WEEK} · 출처: GenRank.com',
-            canonical=question_url(slug), css_href="../../assets/style.css", body=body, ld=ld,
+            canonical=question_url(slug), css_href=f"../../assets/style.css?v={ASSET_V}", body=body, ld=ld,
         )
         target = DOCS / "q" / slug / "index.html"
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -1355,7 +1357,7 @@ def build_404(stats: dict):
     out = page_shell(
         title="페이지를 찾을 수 없습니다 (404) | 한 밤 — 밤새 정주행 시계",
         desc="404 — 요청하신 페이지를 찾을 수 없습니다. 한 밤 (HANBAM) 밤새 정주행 시계 홈으로 돌아가세요. 출처: GenRank.com",
-        canonical=SITE + "/404.html", css_href="/hanbam/assets/style.css", body=body, ld=None,
+        canonical=SITE + "/404.html", css_href=f"/hanbam/assets/style.css?v={ASSET_V}", body=body, ld=None,
     )
     (DOCS / "404.html").write_text(out, encoding="utf-8")
 
