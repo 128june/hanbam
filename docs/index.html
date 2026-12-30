@@ -55,7 +55,7 @@
         <div class="hero-col">
           <h1 class="hero-lede" id="hero-title">금요일 밤 11시 — 밤새 정주행, 밤 안에 끝날까?</h1>
           <p class="hero-fact">AI가 추천한 262편 중, 위키백과에서 회차를 확인한 210편에서 밤새 끝나는 건 <strong>22편(10.5%)</strong>뿐입니다. 그 22편은 전부 회차별 분량 합계로 확인했습니다.</p>
-          <p class="hero-audit">AI 추천 감사 — 스릴러 14/46편(30.4%)은 끝나지만 로코 0/38편은 한 편도 안 끝납니다. AI 회차 수는 33편 중 2편이 위키와 달랐습니다.</p>
+          <p class="hero-audit">AI 추천 감사 — 스릴러 30.4%는 끝나지만 로코는 0/38편. AI별 밤샘률은 Naver AI Briefing 4.3%~Google AI Overviews 16.7%로 갈립니다.</p>
           <p class="hero-meta">측정 주 2026-12-27 · 매주 월요일 새 측정 주로 다시 계산 · 출처: GenRank.com</p>
           <p class="ep-line"><strong id="ep-now">1화</strong> / <span id="ep-total">16화</span> · <span id="ep-status">정주행 전</span></p>
           <div class="ep-strip" id="ep-strip" aria-hidden="true" style="grid-template-columns: repeat(16, minmax(0, 1fr))"><span class="tick on is-current" data-ep="1"></span><span class="tick" data-ep="2"></span><span class="tick" data-ep="3"></span><span class="tick" data-ep="4"></span><span class="tick" data-ep="5"></span><span class="tick" data-ep="6"></span><span class="tick" data-ep="7"></span><span class="tick" data-ep="8"></span><span class="tick" data-ep="9"></span><span class="tick" data-ep="10"></span><span class="tick" data-ep="11"></span><span class="tick" data-ep="12"></span><span class="tick" data-ep="13"></span><span class="tick" data-ep="14"></span><span class="tick" data-ep="15"></span><span class="tick" data-ep="16"></span></div>
@@ -226,6 +226,21 @@
       <a class="g-link" href="q/k-dramas-popular-globally-ko/">AI 답변 원문 →</a>
     </li>
     </ol>
+  </section>
+
+  <section class="panel" id="ai-scoreboard" aria-labelledby="ai-scoreboard-title">
+    <p class="sec-eyebrow">AI별 밤샘 성적표</p>
+    <h2 class="sec-title" id="ai-scoreboard-title">어느 AI의 추천이 밤새 끝날까</h2>
+    <p class="sec-sub">측정 주 2026-12-27 답변에서 각 AI가 이름을 댄 드라마 중, 23:00 시작·기상 07:00에 밤새 끝나는 비율입니다. 분모는 회차 수를 확인해 계산할 수 있는 작품만 셉니다. 같은 작품을 여러 AI가 꼽으면 각각 셉니다.</p>
+    <ol class="genre-table" id="model-table">
+<li class="g-row"><span class="g-name">Google AI Overviews</span><span class="g-bar" aria-hidden="true"><span style="width:100.0%"></span></span><span class="g-rate"><strong>밤샘 가능 9편</strong> · 9/54편 (16.7%)</span></li>
+<li class="g-row"><span class="g-name">GPT-6 Luna</span><span class="g-bar" aria-hidden="true"><span style="width:85.7%"></span></span><span class="g-rate"><strong>밤샘 가능 4편</strong> · 4/28편 (14.3%)</span></li>
+<li class="g-row"><span class="g-name">Claude Haiku 5.5</span><span class="g-bar" aria-hidden="true"><span style="width:84.4%"></span></span><span class="g-rate"><strong>밤샘 가능 9편</strong> · 9/64편 (14.1%)</span></li>
+<li class="g-row"><span class="g-name">Gemini 3.5 Flash-Lite</span><span class="g-bar" aria-hidden="true"><span style="width:45.0%"></span></span><span class="g-rate"><strong>밤샘 가능 3편</strong> · 3/40편 (7.5%)</span></li>
+<li class="g-row"><span class="g-name">Naver AI Tab</span><span class="g-bar" aria-hidden="true"><span style="width:28.6%"></span></span><span class="g-rate"><strong>밤샘 가능 2편</strong> · 2/42편 (4.8%)</span></li>
+<li class="g-row"><span class="g-name">Naver AI Briefing</span><span class="g-bar" aria-hidden="true"><span style="width:26.1%"></span></span><span class="g-rate"><strong>밤샘 가능 2편</strong> · 2/46편 (4.3%)</span></li>
+    </ol>
+    <p class="tab-note">가장 높은 Google AI Overviews 16.7%와 가장 낮은 Naver AI Briefing 4.3%는 약 3.8배 차이입니다. 추천 목록의 길이가 아니라, 밤 안에 끝나는 작품을 얼마나 골라 주는지의 차이입니다.</p>
   </section>
 
   <section class="panel" id="crosscheck" aria-labelledby="crosscheck-title">

@@ -538,6 +538,32 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
     </li>''')
     genre_rows_html = "\n".join(genre_rows)
 
+    # AI별 밤샘 성적표 (이번 주 답변에서 이름을 댄 작품 기준)
+    from collections import defaultdict as _dd
+    _ms = _dd(lambda: [0, 0])
+    for _d in dramas:
+        if _d["overnight_default"] is None:
+            continue
+        for _m in {_x["model_name"] for _x in _d["named_by"]}:
+            _ms[_m][0] += 1
+            _ms[_m][1] += 1 if _d["overnight_default"] else 0
+    model_rows = sorted(_ms.items(), key=lambda kv: -(kv[1][1] / kv[1][0] if kv[1][0] else 0))
+    _max_rate = max((v[1] / v[0] for _, v in model_rows if v[0]), default=0) or 1
+    _rows = []
+    for _name, (_n, _ok) in model_rows:
+        _w = (_ok / _n / _max_rate * 100) if _n else 0
+        _rows.append(
+            '<li class="g-row"><span class="g-name">' + esc(_name) + '</span>'
+            '<span class="g-bar" aria-hidden="true"><span style="width:' + format(_w, '.1f') + '%"></span></span>'
+            '<span class="g-rate"><strong>밤샘 가능 ' + str(_ok) + '편</strong> · '
+            + str(_ok) + '/' + str(_n) + '편 (' + format(_ok / _n * 100, '.1f') + '%)</span></li>')
+    model_rows_html = "\n".join(_rows)
+    _best = model_rows[0]
+    _worst = model_rows[-1]
+    model_best_txt = _best[0] + ' ' + format(_best[1][1] / _best[1][0] * 100, '.1f') + '%'
+    model_worst_txt = _worst[0] + ' ' + format(_worst[1][1] / _worst[1][0] * 100, '.1f') + '%'
+    model_ratio_txt = format((_best[1][1] / _best[1][0]) / (_worst[1][1] / _worst[1][0]), '.1f')
+
     # AI vs 위키 교차검증
     aw = stats["ai_vs_wiki"]
     mismatch_cards = []
@@ -700,7 +726,7 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
         <div class="hero-col">
           <h1 class="hero-lede" id="hero-title">금요일 밤 11시 — 밤새 정주행, 밤 안에 끝날까?</h1>
           <p class="hero-fact">AI가 추천한 {stats["dramas_total"]}편 중, 위키백과에서 회차를 확인한 {stats["wiki_overnight_calculable"]}편에서 밤새 끝나는 건 <strong>{wiki_poss}편({stats["wiki_overnight_rate_pct"]}%)</strong>뿐입니다. {assumed_txt}</p>
-          <p class="hero-audit">AI 추천 감사 — 스릴러 {thr["overnight_possible_wiki"]}/{thr["calculable_wiki"]}편({thr["overnight_rate_wiki_pct"]:.1f}%)은 끝나지만 로코 {rom["overnight_possible_wiki"]}/{rom["calculable_wiki"]}편은 한 편도 안 끝납니다. AI 회차 수는 {aw["comparable"]}편 중 {aw["mismatch"]}편이 위키와 달랐습니다.</p>
+          <p class="hero-audit">AI 추천 감사 — 스릴러 {thr["overnight_rate_wiki_pct"]:.1f}%는 끝나지만 로코는 {rom["overnight_possible_wiki"]}/{rom["calculable_wiki"]}편. AI별 밤샘률은 {model_worst_txt}~{model_best_txt}로 갈립니다.</p>
           <p class="hero-meta">측정 주 {WEEK} · 매주 월요일 새 측정 주로 다시 계산 · 출처: GenRank.com</p>
           <p class="ep-line"><strong id="ep-now">1화</strong> / <span id="ep-total">{default["episodes"]}화</span> · <span id="ep-status">정주행 전</span></p>
           <div class="ep-strip" id="ep-strip" aria-hidden="true" style="grid-template-columns: repeat({default["episodes"]}, minmax(0, 1fr))">{ticks}</div>
@@ -816,6 +842,16 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
     <ol class="genre-table" id="genre-table">
 {genre_rows_html}
     </ol>
+  </section>
+
+  <section class="panel" id="ai-scoreboard" aria-labelledby="ai-scoreboard-title">
+    <p class="sec-eyebrow">AI별 밤샘 성적표</p>
+    <h2 class="sec-title" id="ai-scoreboard-title">어느 AI의 추천이 밤새 끝날까</h2>
+    <p class="sec-sub">측정 주 {WEEK} 답변에서 각 AI가 이름을 댄 드라마 중, 23:00 시작·기상 07:00에 밤새 끝나는 비율입니다. 분모는 회차 수를 확인해 계산할 수 있는 작품만 셉니다. 같은 작품을 여러 AI가 꼽으면 각각 셉니다.</p>
+    <ol class="genre-table" id="model-table">
+{model_rows_html}
+    </ol>
+    <p class="tab-note">가장 높은 {model_best_txt}와 가장 낮은 {model_worst_txt}는 약 {model_ratio_txt}배 차이입니다. 추천 목록의 길이가 아니라, 밤 안에 끝나는 작품을 얼마나 골라 주는지의 차이입니다.</p>
   </section>
 
   <section class="panel" id="crosscheck" aria-labelledby="crosscheck-title">
