@@ -825,7 +825,62 @@
     });
   }
 
+  /* 오늘 밤의 한 편: 날짜+장르 결정적 추천, 내 목록 제외 */
+  let tonightGenre = '전체';
+  let tonightOffset = 0;
+  function renderTonight() {
+    const wrap = byId('tonight-card');
+    const chips = byId('tonight-genres');
+    if (!wrap || !chips) return;
+    const genres = ['전체', '정주행', '스릴러', '로코', '힐링', '사극', '방영중', '역대', '글로벌'];
+    chips.innerHTML = genres.map(function (g) {
+      return '<button type="button" class="chip' + (g === tonightGenre ? ' on' : '') + '" data-genre="' + g + '" aria-pressed="' + (g === tonightGenre) + '">' + g + '</button>';
+    }).join('');
+    $$('button[data-genre]', chips).forEach(function (btn) {
+      btn.addEventListener('click', function () { tonightGenre = btn.dataset.genre; tonightOffset = 0; renderTonight(); });
+    });
+    const avail = wakeAbs() - state.startMin;
+    const wiki = state.runtimeMode === 'wiki';
+    const pool = dramas.filter(function (d) {
+      if (d.episodes == null || state.saved.items[d.slug]) return false;
+      if (tonightGenre !== '전체' && (d.question_chips || []).indexOf(tonightGenre) < 0) return false;
+      const r = computeResult(d, state.startMin, state.epMin, state.breakMin, wiki);
+      return r && r.total <= avail;
+    });
+    if (!pool.length) {
+      wrap.innerHTML = '<p class="tab-note">지금 설정과 장르로는 밤 안에 끝나는 작품이 없어요. 기상 시각을 늦추거나 장르를 바꿔 보세요.</p>';
+      return;
+    }
+    const today = new Date();
+    const seedStr = today.getFullYear() + '-' + (today.getMonth() + 1) + '-' + today.getDate() + '|' + tonightGenre;
+    let seed = 0;
+    for (let i = 0; i < seedStr.length; i++) seed = (seed * 31 + seedStr.charCodeAt(i)) >>> 0;
+    const pick = pool[(seed + tonightOffset) % pool.length];
+    const r = computeResult(pick, state.startMin, state.epMin, state.breakMin, wiki);
+    const endAbs = state.startMin + r.total;
+    wrap.innerHTML = '<div class="tonight-pick">'
+      + '<p class="tonight-name">' + pick.short_name + '</p>'
+      + '<p class="tonight-meta">' + pick.episodes + '부작 · 총 ' + fmtDuration(r.total) + ' · ' + fmtClock(state.startMin) + ' 시작 → ' + fmtClock(endAbs) + ' 종료 · 기상 ' + fmtClock(state.wakeMin) + '까지 ' + fmtDuration(avail - r.total) + ' 남음</p>'
+      + '<p class="tonight-why">' + (pick.models_count > 0 ? 'AI 6곳 중 ' + pick.models_count + '곳이 꼽았고, ' : '이번 주 답변엔 없지만 4주 창에서 추천됐고, ') + (pick.question_chips || []).join('·') + ' 질문에 나왔어요. 밤 안에 끝나는 ' + pool.length + '편 중 오늘의 한 편입니다.</p>'
+      + '<div class="chip-row">'
+      + '<button type="button" class="chip on" id="tonight-clock">시계로 보기</button>'
+      + '<button type="button" class="chip" id="tonight-next">다른 작품</button>'
+      + '<button type="button" class="chip" id="tonight-save">내 목록에 넣기</button>'
+      + '</div></div>';
+    byId('tonight-clock').addEventListener('click', function () {
+      setSlug(pick.slug, true);
+      const clock = byId('clock');
+      if (clock) clock.scrollIntoView({ behavior: 'smooth' });
+    });
+    byId('tonight-next').addEventListener('click', function () { tonightOffset += 1; renderTonight(); });
+    byId('tonight-save').addEventListener('click', function () {
+      toggleSaved(pick.slug);
+      renderTonight();
+    });
+  }
+
   function refreshListDynamics() {
+    renderTonight();
     renderCombos();
     let poss = 0, possWiki = 0, possAi = 0, over = 0, unknown = 0;
     dramas.forEach(function (d) {

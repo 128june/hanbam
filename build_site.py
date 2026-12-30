@@ -800,6 +800,14 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
     <p class="fact-src">기준: 23:00 시작 · 기상 07:00(8시간) · 쉬는 시간 0분 · 1화 길이는 위키백과 표기·수동 정정 분량(분량 미확인 {stats["wiki"]["episodes_only_effective"]}편은 60분 가정) · 측정 주 {WEEK} ({WINDOW_FROM}~{WINDOW_TO} 4주 집계) · GenRank 한국어 인덱스 질문 8개 · 한국어 위키백과 표기 · <strong>{ATTRIBUTION}</strong> · <a href="{GENRANK_Q_BASE + PRIMARY_Q}" rel="noopener" target="_blank">원 질문 페이지</a></p>
   </section>
 
+  <section class="panel" id="tonight" aria-labelledby="tonight-title">
+    <p class="sec-eyebrow">오늘 밤의 한 편</p>
+    <h2 class="sec-title" id="tonight-title">고민은 여기까지, 오늘 밤은 이거예요</h2>
+    <p class="sec-sub">지금 설정(시작·기상·쉬는 시간)으로 밤 안에 끝나는 작품 중, 날짜와 장르로 하루 한 편을 골라 드립니다. 내 목록에 넣어 둔 작품은 빼고 고릅니다.</p>
+    <div class="chip-row" id="tonight-genres" role="group" aria-label="장르 고르기"></div>
+    <div id="tonight-card"></div>
+  </section>
+
   <section class="panel" id="combo" aria-labelledby="combo-title">
     <p class="sec-eyebrow">밤 채우기 플랜</p>
     <h2 class="sec-title" id="combo-title">한 편 끝내고, 다음 편 몇 화까지</h2>
