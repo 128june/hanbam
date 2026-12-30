@@ -238,20 +238,27 @@ def source_badge_html(d: dict, as_link: bool = True, extra_cls: str = "") -> str
     return f'<span class="{cls}">{esc(lbl)}{esc(detail)}</span>'
 
 
+def poss_label(stats: dict) -> str:
+    """밤샘 가능 표기: 위키 확인 + AI 원문만 (예: 22+2). 히어로 22편과 충돌 방지."""
+    wiki = stats["wiki_overnight_possible"]
+    ai = stats.get("overnight_possible_ai_only", 0)
+    return f"{wiki}+{ai}" if ai else str(wiki)
+
+
 def tabbar_html(prefix: str, stats: dict) -> str:
     """모바일 하단 고정 내비게이션 (시계 · 밤샘가능 · 전체 · 내 목록)."""
-    poss = stats["overnight_possible_default"]
+    poss = poss_label(stats)
     total = stats["dramas_total"]
     return f'''<nav class="tabbar" aria-label="주요 섹션">
   <a href="{prefix}#clock" data-nav="clock" class="is-active">{icon("clock")}<span>시계</span></a>
-  <a href="{prefix}#list" data-nav="possible" data-tab-link="possible">{icon("moon")}<span>밤샘가능 <span id="nav-possible-count">{poss}</span></span></a>
+  <a href="{prefix}#list" data-nav="possible" data-tab-link="possible">{icon("moon")}<span>밤샘가능 <span id="nav-possible-count" title="위키 확인 {stats["wiki_overnight_possible"]}편 + AI 원문만 {stats.get("overnight_possible_ai_only", 0)}편">{poss}</span></span></a>
   <a href="{prefix}#list" data-nav="all" data-tab-link="all">{icon("list")}<span>전체 <span>{total}</span></span></a>
   <a href="{prefix}#saved" data-nav="saved">{icon("saved")}<span>내 목록</span></a>
 </nav>'''
 
 
 def masthead_html(home_href: str, stats: dict, topnav: bool = True) -> str:
-    poss = stats["overnight_possible_default"]
+    poss = poss_label(stats)
     total = stats["dramas_total"]
     nav = ""
     if topnav:
@@ -631,6 +638,7 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
                 for k in stats["ott_counts"]],
         "dramas": [{
             "slug": d["slug"], "name": d["name"], "short_name": d["short_name"],
+            "aliases": sorted(set(list((d.get("aliases") or {}).keys()) + list((d.get("aliases") or {}).values()))),
             "episodes": d["episodes"], "episodes_wiki": d["episodes_wiki"], "episodes_ai": d["episodes_ai"],
             "episodes_source": d["episodes_source"], "episodes_note": d.get("episodes_note"),
             "runtime_min": d.get("runtime_min"), "runtime_raw": d.get("runtime_raw"),
@@ -654,7 +662,7 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
     }
     data_json = json.dumps(data_js, ensure_ascii=False).replace("</", "<\\/")
 
-    poss = stats["overnight_possible_default"]
+    poss = poss_label(stats)
     over = stats["overnight_impossible_default"]
     wiki_poss = stats["wiki_overnight_possible"]
     assumed_poss = stats.get("wiki_overnight_possible_runtime_assumed", 0)
@@ -700,6 +708,10 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
 
       <div class="picker">
         <label class="picker-label" for="drama-select">드라마 고르기 <span>위키 표기 {stats["badge_histogram"]["wiki"] + stats["badge_histogram"]["wiki_partial"]}편 · AI 원문만 {stats["badge_histogram"]["ai_only"]}편 · 미확인 {stats["badge_histogram"]["unverified"]}편</span></label>
+        <div class="picker-search">
+          <input type="search" class="drama-search" id="drama-search" placeholder="제목으로 찾기 (예: 더 글로리)" aria-label="드라마 제목 검색" autocomplete="off">
+          <ul class="search-results" id="drama-search-results" hidden></ul>
+        </div>
         <select class="drama-select" id="drama-select" aria-label="드라마 고르기">{select_options(dramas, default["slug"])}</select>
         <div class="quick">
           <span class="quick-label">빠른 선택 · 인기작과 밤샘 가능작 (밤샘 가능작 최소 2개 포함)</span>
@@ -828,7 +840,7 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
         <button type="button" class="tab" data-tab="over" aria-pressed="false">밤샘 불가 <span class="n" id="tab-over-count">{over}</span></button>
         <button type="button" class="tab" data-tab="unknown" aria-pressed="false">미확인 <span class="n" id="tab-unknown-count">{stats["episodes_unknown"]}</span></button>
       </div>
-      <p class="tab-note">기본 기준 밤샘 가능 {poss}편 = 위키백과 표기 회차 기준 {wiki_poss}편 + AI 원문만으로 계산한 {stats.get("overnight_possible_ai_only", 0)}편. 목록은 밤샘 가능·총시간 짧은 순으로 정렬됩니다.</p>
+      <p class="tab-note">기본 기준 밤샘 가능 {poss}편 = 위키백과에서 회차를 확인한 {wiki_poss}편 + AI 원문만으로 계산한 {stats.get("overnight_possible_ai_only", 0)}편. 핵심 수치 22/210은 위키 확인 기준입니다. 목록은 밤샘 가능·총시간 짧은 순으로 정렬됩니다.</p>
       <div class="filters">
         <p class="f-label">AI 답변에 언급된 플랫폼·채널 <span class="f-help">실제 시청 가능 여부가 아니라, AI 답변 원문 같은 문장에 이름이 나온 경우만 표시해요 · 언급 없음 {stats["dramas_without_ott"]}편</span></p>
         <div class="ott-chips" id="ott-chips">{ott_chips_html}<button type="button" class="chip chip-small" id="ott-clear" hidden>플랫폼·채널 필터 지우기</button></div>

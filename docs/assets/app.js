@@ -42,6 +42,7 @@
     hourHand: byId('hour-hand'), minuteHand: byId('minute-hand'),
     epNow: byId('ep-now'), epTotal: byId('ep-total'), epStatus: byId('ep-status'), epStrip: byId('ep-strip'),
     select: byId('drama-select'), quick: byId('quick-picks'),
+    dramaSearch: byId('drama-search'), dramaSearchResults: byId('drama-search-results'),
     runBtn: byId('run-btn'), runLabel: byId('run-label'), runSub: byId('run-sub'),
     result: byId('result'), resKicker: byId('result-kicker'), resMain: byId('result-main'), resSub: byId('result-sub'), nowLine: byId('now-line'),
     resNote: byId('result-note'), verdict: byId('verdict'),
@@ -623,6 +624,17 @@
     showActionMsg(msg, true);
   }
 
+  function saveCardBlob(blob, fname) {
+    try {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = fname;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      showActionMsg('결과 카드 PNG(1080×1080)를 내려받았어요 — ' + ATTRIBUTION + ' 표기 포함', false);
+    } catch (err) { showCardError('이 브라우저에서는 파일을 내려받지 못했어요.'); }
+  }
+
   function downloadCard() {
     const d = bySlug[state.slug], res = state.lastRes;
     if (!d || !res) return;
@@ -631,14 +643,22 @@
       drawCard(els.canvas, d, res);
       els.canvas.toBlob(function (blob) {
         if (!blob) { showCardError('브라우저가 이미지를 만들지 못했어요. 화면을 캡처해 주세요.'); return; }
-        try {
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url; a.download = 'hanbam-' + d.slug + '.png';
-          document.body.appendChild(a); a.click(); a.remove();
-          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-          showActionMsg('결과 카드 PNG(1080×1080)를 내려받았어요 — ' + ATTRIBUTION + ' 표기 포함', false);
-        } catch (err) { showCardError('이 브라우저에서는 파일을 내려받지 못했어요.'); }
+        const fname = 'hanbam-' + d.slug + '.png';
+        const file = (typeof File !== 'undefined') ? new File([blob], fname, { type: 'image/png' }) : null;
+        if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+          navigator.share({
+            files: [file],
+            title: '한 밤 (HANBAM) — ' + d.short_name,
+            text: res.kicker + ' ' + res.main + ' · ' + ATTRIBUTION
+          }).then(function () {
+            showActionMsg('결과 카드를 공유했어요 — ' + ATTRIBUTION + ' 표기 포함', false);
+          }).catch(function (err) {
+            if (err && err.name === 'AbortError') return;  // 사용자가 공유를 취소함
+            saveCardBlob(blob, fname);
+          });
+          return;
+        }
+        saveCardBlob(blob, fname);
       }, 'image/png');
     } catch (err) {
       showCardError('이 브라우저에서는 결과 카드를 만들지 못했어요. 화면을 캡처해 주세요.');
@@ -718,7 +738,7 @@
   }
 
   function refreshListDynamics() {
-    let poss = 0, over = 0, unknown = 0;
+    let poss = 0, possWiki = 0, possAi = 0, over = 0, unknown = 0;
     dramas.forEach(function (d) {
       const card = cardsBySlug[d.slug];
       if (!card) return;
@@ -734,13 +754,14 @@
       if (t) t.textContent = fmtClock(state.startMin) + ' → ' + r.dayWord + ' ' + r.timeText + ' · ' + (r.overnight ? '밤샘 가능' : '밤샘 불가');
       card.dataset.overnight = r.overnight ? '1' : '0';
       card.classList.toggle('is-overnight', r.overnight);
-      if (r.overnight) poss++; else over++;
+      if (r.overnight) { poss++; if (d.episodes_wiki != null) possWiki++; else possAi++; } else over++;
     });
     reorderCards();
-    if (els.tabPossibleCount) els.tabPossibleCount.textContent = String(poss);
+    const possLabel = possAi > 0 ? possWiki + '+' + possAi : String(poss);
+    if (els.tabPossibleCount) els.tabPossibleCount.textContent = possLabel;
     if (els.tabOverCount) els.tabOverCount.textContent = String(over);
     if (els.tabUnknownCount) els.tabUnknownCount.textContent = String(unknown);
-    if (els.navPossibleCount) els.navPossibleCount.textContent = String(poss);
+    if (els.navPossibleCount) els.navPossibleCount.textContent = possLabel;
 
     const d = bySlug[state.slug];
     if (els.calcNote) {
@@ -1059,6 +1080,61 @@
   function bindEvents() {
     els.select.addEventListener('change', function () { setSlug(els.select.value, true); });
 
+    if (els.dramaSearch && els.dramaSearchResults) {
+      const hideSearchResults = function () {
+        els.dramaSearchResults.hidden = true;
+        els.dramaSearchResults.innerHTML = '';
+      };
+      const pickSearchResult = function (slug) {
+        hideSearchResults();
+        els.dramaSearch.value = '';
+        if (els.select) els.select.value = slug;
+        setSlug(slug, true);
+      };
+      els.dramaSearch.addEventListener('input', function () {
+        const q = els.dramaSearch.value.trim().toLowerCase();
+        if (!q) { hideSearchResults(); return; }
+        const hits = dramas.filter(function (d) {
+          if (d.name.toLowerCase().indexOf(q) >= 0 || d.short_name.toLowerCase().indexOf(q) >= 0) return true;
+          return (d.aliases || []).some(function (a) { return String(a).toLowerCase().indexOf(q) >= 0; });
+        }).slice(0, 8);
+        els.dramaSearchResults.innerHTML = '';
+        if (!hits.length) {
+          const li = document.createElement('li');
+          li.className = 'search-empty';
+          li.textContent = '찾는 드라마가 없어요';
+          els.dramaSearchResults.appendChild(li);
+        } else {
+          hits.forEach(function (d) {
+            const li = document.createElement('li');
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'search-hit';
+            b.dataset.slug = d.slug;
+            b.textContent = d.short_name + (d.episodes != null ? ' · ' + d.episodes + '부작' : ' · 회차 미확인');
+            li.appendChild(b);
+            els.dramaSearchResults.appendChild(li);
+          });
+        }
+        els.dramaSearchResults.hidden = false;
+      });
+      els.dramaSearchResults.addEventListener('click', function (ev) {
+        const b = ev.target.closest('.search-hit');
+        if (b && b.dataset.slug) pickSearchResult(b.dataset.slug);
+      });
+      els.dramaSearch.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') {
+          const first = els.dramaSearchResults.querySelector('.search-hit');
+          if (first) { ev.preventDefault(); pickSearchResult(first.dataset.slug); }
+        } else if (ev.key === 'Escape') {
+          hideSearchResults();
+        }
+      });
+      document.addEventListener('click', function (ev) {
+        if (!ev.target.closest('.picker-search')) hideSearchResults();
+      });
+    }
+
     if (els.quick) {
       els.quick.addEventListener('click', function (ev) {
         const b = ev.target.closest('.quick-chip');
@@ -1114,6 +1190,7 @@
       });
     });
 
+    if (navigator.share && navigator.canShare) els.btnCard.textContent = '결과 카드 공유';
     els.btnCard.addEventListener('click', downloadCard);
     els.btnIcs.addEventListener('click', downloadIcs);
     if (els.btnPossible) {
