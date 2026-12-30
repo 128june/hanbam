@@ -263,7 +263,8 @@ button { cursor: pointer; }
 .span-labels .l-start { position: absolute; left: 0; top: 0; }
 .span-labels .l-end { position: absolute; right: 0; top: 0; }
 .span-labels .l-wake { position: absolute; top: 0; transform: translateX(-50%); color: var(--amber-soft); white-space: nowrap; }
-@media (max-width: 480px) { .span-labels .l-wake { transform: translateX(-110%); } .span-labels .l-end { font-weight: 800; color: var(--text); } }
+@media (max-width: 480px) { .span-labels { height: 28px; margin-top: -6px; } .span-labels .l-wake { top: 14px; transform: translateX(-50%); } .span-labels .l-end { font-weight: 800; color: var(--text); } }
+button.mini-link { background: #132043; border: 1px solid #2c3f6f; color: #ffd9a0; cursor: pointer; font: inherit; }
 .spanbar { display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: #18274c; }
 .spanbar .ok { background: #6f8fe0; }
 .spanbar .over { background: var(--coral); }

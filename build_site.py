@@ -715,7 +715,7 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
         </div>
         <select class="drama-select" id="drama-select" aria-label="드라마 고르기">{select_options(dramas, default["slug"])}</select>
         <div class="quick">
-          <span class="quick-label">빠른 선택 · 인기작과 밤샘 가능작(● 표시, 최소 2개 포함)</span>
+          <span class="quick-label">빠른 선택 · ● = 23:00 시작·기상 07:00 밤샘 가능</span>
           <div class="chips" id="quick-picks">{quick_chips_html(dramas, default["slug"], "all")}</div>
         </div>
       </div>
@@ -998,7 +998,7 @@ def build_drama_pages(questions: list[dict], dramas: list[dict], stats: dict):
             else:
                 src_desc = f'AI 원문 {d["episodes_ai"]}부작'
             desc = (f'{d["name"]} {src_desc}. 23:00에 시작하면 {res["day_word"]} {res["time_text"]}에 끝납니다 — '
-                    f'{res["verdict"].split(" — ")[0]}. {len(d["questions"])}/8개 질문에서 AI 6곳 중 {d["models_count"]}곳이 꼽음. 측정 주 {WEEK} · 출처: GenRank.com')
+                    f'{res["verdict"].split(" — ")[0]}. {len(d["questions"])}/8개 질문 · ' + (f'AI 6곳 중 {d["models_count"]}곳이 꼽음' if d["models_count"] else '이번 주 답변엔 없음 · 4주 창 추천') + f'. 측정 주 {WEEK} · 출처: GenRank.com')
         else:
             ep_badge = '<span class="badge unknown">회차 미확인</span>'
             v_badge = '<span class="badge unknown">계산 불가</span>'
@@ -1010,7 +1010,7 @@ def build_drama_pages(questions: list[dict], dramas: list[dict], stats: dict):
         {source_badge_html(d, as_link=True, extra_cls="result-badge")}
         {gr_links_html(d["genrank_entity_url"], prim_q)}
       </div>'''
-            desc = f'{d["name"]} — 회차 정보 미확인(위키백과 미매칭·AI 원문 회차 없음). {len(d["questions"])}/8개 질문에서 AI 6곳 중 {d["models_count"]}곳이 꼽은 드라마. 측정 주 {WEEK} · 출처: GenRank.com'
+            desc = f'{d["name"]} — 회차 정보 미확인(위키백과 미매칭·AI 원문 회차 없음). {len(d["questions"])}/8개 질문 · ' + (f'AI 6곳 중 {d["models_count"]}곳이 꼽은 드라마' if d["models_count"] else '이번 주 답변엔 없음 · 4주 창 추천') + f'. 측정 주 {WEEK} · 출처: GenRank.com'
 
         # AI가 꼽은 정도 (질문별)
         model_names = [m["name"] for m in stats["models"]]
@@ -1109,7 +1109,7 @@ def build_drama_pages(questions: list[dict], dramas: list[dict], stats: dict):
     <section class="kv">
       <h3>AI 6곳이 꼽은 정도</h3>
       <ul>{named_html}</ul>
-      <p>8개 질문 중 {len(d["questions"])}개 질문 · AI 6곳 중 {d["models_count"]}곳 · 이번 주 (질문×모델) 멘션 {d["ai_mention_count"]}회 · 최근 4주 멘션 {d["mentions_4w_total"]}회.</p>
+      <p>8개 질문 중 {len(d["questions"])}개 질문 · {"AI 6곳 중 " + str(d["models_count"]) + "곳" if d["models_count"] else "이번 주 답변엔 없음 · 4주 창 추천"} · 이번 주 (질문×모델) 멘션 {d["ai_mention_count"]}회 · 최근 4주 멘션 {d["mentions_4w_total"]}회.</p>
     </section>
     <section class="kv">
       <h3>회차 수 근거 (AI 답변 원문)</h3>
