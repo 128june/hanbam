@@ -680,3 +680,7 @@ a.src-badge.wiki:hover { border-color: #9cc4ff; color: #fff; text-decoration: un
 
 #combo-list .g-rate { white-space: nowrap; }
 #combo-list .g-name { word-break: keep-all; }
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.tonight-pick { border: 1px solid var(--amber, #f2b04a); border-radius: 16px; padding: 16px; }
+.tonight-name { font-size: 1.6rem; font-weight: 800; margin: 0 0 6px; word-break: keep-all; }
+.tonight-meta, .tonight-why { margin: 4px 0; word-break: keep-all; }
