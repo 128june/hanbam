@@ -6,6 +6,20 @@
 >
 > 검증: 정적 검사 **94/94** · Playwright **180/180** (1440×900·390×844·360×740) · 측정 주 **2026-12-27** · 매주 월요일 06:00 KST 자동 갱신
 
+## 모바일 실측 (먼저 보기)
+
+| 첫 화면 시계 (390×844) | 일출 장면 (06:40 · 6화) | 오늘 밤 볼 목록 (장르 칩) |
+|---|---|---|
+| ![모바일 첫 화면 시계 390×844](docs/screenshots/mobile_clock_390.png) | ![모바일 일출 장면 390×844](docs/screenshots/mobile_sunrise_390.png) | ![모바일 오늘 밤 볼 목록 390×844](docs/screenshots/mobile_list_390.png) |
+
+- **실측 뷰포트**: 모바일 **390×844 · 360×740**(데스크톱 1440×900 포함 3종) — `tests/verify_site.py` 각 뷰포트 컨텍스트로 검사
+- **가로 넘침 0px**: 3종 모두 `scrollWidth == clientWidth`
+- **터치 영역 44px 이상**: 모바일 조작 요소 전부 **≥44px**(위반 0) — `.gr-link` · `a.src-badge` · 장르 칩 · 위키 분량 토글 · 펼침 요약 포함
+- **Playwright 180/180 PASS**: 시뮬레이션·장르 필터·내 목록·공유 카드·상세/질문 페이지까지 포함
+- **첫 화면**: 390×844·360×740에서 시계·드라마 선택·`[밤새 ▶]`·끝나는 시각이 스크롤 없이 한 화면(`above-the-fold` 검사)
+
+자세한 측정표는 아래 ‘모바일·디자인 실측’, 전체 스크린샷은 ‘스크린샷’ 절에 있습니다.
+
 GenRank 한국어 인덱스 질문 **8개**에서 AI 6곳이 추천한 한국 드라마 **262편**을, **한국어 위키백과에 표기된 회차 수·방송 분량(밤샘 판정에 닿는 26편은 회차별 분량으로 수동 정정)**과 아날로그 밤하늘 시계로 대조해 **23:00에 시작하면 밤 안에 끝나는지** 보여 주는 정적 웹앱입니다.
 
 - 라이브: <https://128june.github.io/hanbam/>
@@ -139,6 +153,7 @@ python3 pipeline/fetch_wikipedia.py --check   # 기존 감사 파일 검증
 ## 데이터와 방법론
 
 - **원천**: GenRank API v2 한국어 인덱스 질문 8개의 캐시 스냅샷 `data/sources/{slug}.json` (질문별 응답 6건 · 엔티티 36~81개 · 4주 셀). **추가 API 호출 없이** 이 스냅샷만으로 재현합니다.
+- **GenRank API 실제 엔드포인트**: `GET https://www.genrank.com/api/v2/questions/{slug}/results?language=ko` — `pipeline/fetch_genrank.py`의 `API_BASE = "https://www.genrank.com/api/v2"`, `LANGUAGE = "ko"`, `results_url(slug, language)`가 만드는 주소와 같습니다(`{slug}`는 질문 8개 슬러그로 치환, 쿼리 파라미터는 `language=ko` 하나). 인증 키는 환경변수로만 읽어 요청 헤더에 넣으며, 키 값은 코드·저장소에 적지 않습니다. 수집 결과는 `data/sources/{slug}.json` 스냅샷으로 저장해 쓰고, 사이트 빌드·런타임에서는 API를 다시 호출하지 않습니다.
 - **드라마 262편**: 8개 질문 엔티티 455행에서 비드라마 29개를 빼고(감사 목록 `data/excluded_entities.json`), 질문마다 한/영 제목·부제로 갈린 같은 작품(예: `Teach You a Lesson`=`참교육`, `Perfect Crown`=`퍼펙트 크라운`, `The East Palace`=`동궁`, `D.P. 시즌 1·2`=`D.P.`, `탄타라` 등 10쌍)을 병합.
 - **‘AI k/6곳’** = 이번 주 48건 응답(질문×모델)의 엔티티 배열에 이름이 들어간 서로 다른 모델 수 · **‘질문 n/8개’** = 이름이 등장한 질문 수 · **‘4주 멘션’** = `cells_4w` 의 `mentions` 합.
 - **OTT** = 답변 원문 같은 문장에 OTT 이름이 나온 경우만(71편). 되묻기 문장(`이용 중인 OTT 플랫폼…`)은 제외.
@@ -231,7 +246,7 @@ python3 pipeline/fetch_wikipedia.py --check
 |---|---|
 | AI (정준영님의 Pickle) | 데이터 정제·위키백과 API 파서·사이트 빌드·시계/공유 카드/캘린더 구현·Playwright 검증·문서 작성 |
 | 사람 (정준영) | 컨셉·방향 결정, 공모전 출품 여부 결정, GitHub 계정·공개 범위 승인 |
-| 외부 도구·데이터 | GenRank API v2 (한국어 인덱스 8개 질문 — 캐시 스냅샷만), 한국어 위키백과 API(`ko.wikipedia.org/w/api.php`, 키 없음), GitHub Pages |
+| 외부 도구·데이터 | GenRank API v2 `GET https://www.genrank.com/api/v2/questions/{slug}/results?language=ko` (한국어 인덱스 8개 질문 — 캐시 스냅샷만), 한국어 위키백과 API(`ko.wikipedia.org/w/api.php`, 키 없음), GitHub Pages |
 
 제출 문구(한 줄 소개 · 방법론 · 한계 · YouTube 설명란)는 [`docs/submission-copy.md`](docs/submission-copy.md)에 있습니다.
 

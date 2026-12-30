@@ -567,6 +567,11 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
     model_best_txt = _best[0] + ' ' + format(_best[1][1] / _best[1][0] * 100, '.1f') + '%'
     model_worst_txt = _worst[0] + ' ' + format(_worst[1][1] / _worst[1][0] * 100, '.1f') + '%'
     model_ratio_txt = format((_best[1][1] / _best[1][0]) / (_worst[1][1] / _worst[1][0]), '.1f')
+    _strip = []
+    for _i, (_name, (_n, _ok)) in enumerate(model_rows):
+        _strip.append('<a class="score-chip" href="#ai-scoreboard"><span class="score-rank">' + str(_i + 1) + '위</span> ' + esc(_name) + ' <strong>' + format(_ok / _n * 100, '.1f') + '%</strong></a>')
+    score_strip_html = ('<div class="score-strip" aria-label="AI별 밤샘 성적표 요약"><p class="score-strip-title">어느 AI의 추천을 믿고 밤을 맡길까 — AI 밤샘 성적표</p>'
+                        '<div class="score-chips">' + "".join(_strip) + '</div></div>')
 
     # AI vs 위키 교차검증
     aw = stats["ai_vs_wiki"]
@@ -786,8 +791,11 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
         <button type="button" class="ghost-btn" id="btn-ics">캘린더에 추가 (.ics)</button>
         <button type="button" class="ghost-btn save-btn" id="btn-save-current" data-save="{esc(default["slug"])}" aria-pressed="false">내 목록에 넣기</button>
         <button type="button" class="ghost-btn" id="btn-possible">밤샘 가능작만 보기</button>
+        <button type="button" class="ghost-btn" id="btn-together">같이 밤새기 링크 공유</button>
       </div>
+      <div class="together-banner" id="together-banner" hidden role="status"></div>
       <p class="action-msg" id="action-msg" aria-live="polite"></p>
+      {score_strip_html}
       <p class="snapshot-note" id="snapshot-note">{SNAPSHOT_NOTE}</p>
       <div class="err-box" id="card-error" hidden></div>
       <p class="sr-only" id="live-status" aria-live="polite"></p>

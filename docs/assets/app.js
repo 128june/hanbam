@@ -7,7 +7,7 @@
   if (!DATA_EL) return;
 
   let D = null;
-  try { D = JSON.parse(DATA_EL.textContent); } catch (e) { fatal('시계 데이터를 읽지 못했어요. 새로고침해 주세요.'); return; }
+  try { D = JSON.parse(DATA_EL.textContent); } catch (e) { fatal('데이터를 불러오지 못했어요. 이 페이지는 정적 스냅샷이라 보통 즉시 표시됩니다. 새로고침해도 같으면 잠시 뒤 다시 열어 주세요.'); return; }
   if (!D || !Array.isArray(D.dramas)) { fatal('시계 데이터 형식이 올바르지 않아요.'); return; }
 
   const C = D.constants || {};
@@ -1439,12 +1439,54 @@
     }
   }
 
+
+  /* ---------------- 같이 밤새기 링크 ---------------- */
+  let together = null;
+  function togetherUrl() {
+    const u = new URL(window.location.href);
+    u.search = '';
+    u.searchParams.set('d', state.slug);
+    u.searchParams.set('together', String(Date.now()));
+    return u.toString();
+  }
+  function renderTogether() {
+    const box = byId('together-banner');
+    if (!box || !together) return;
+    const d = bySlug[together.slug];
+    if (!d || d.episodes == null) { box.hidden = true; return; }
+    const res = computeResult(d, state.startMin, state.epMin, state.breakMin, state.runtimeMode === 'wiki');
+    const total = res ? res.total : totalMinutes(d.episodes, 60, 0);
+    const elapsed = Math.max(0, Math.floor((Date.now() - together.startTs) / 60000));
+    const pct = Math.min(100, Math.round(elapsed / total * 100));
+    const end = new Date(together.startTs + total * 60000);
+    const endTxt = pad2(end.getHours()) + ':' + pad2(end.getMinutes());
+    const ep = Math.min(d.episodes, Math.floor(elapsed / (total / d.episodes)) + 1);
+    box.hidden = false;
+    box.textContent = elapsed >= total
+      ? '같이 밤새기 · 「' + d.name + '」 완주 시각(' + endTxt + ')이 지났어요. 같은 밤을 보냈네요.'
+      : '같이 밤새기 · 「' + d.name + '」 ' + ep + '화쯤 · 진행률 ' + pct + '% · 같은 시작 시각 기준 완주 ' + endTxt;
+  }
+  function shareTogether() {
+    const d = bySlug[state.slug];
+    const url = togetherUrl();
+    const text = '같이 밤새요 — 「' + (d ? d.name : '한 밤') + '」 같은 시각에 시작해 같은 시계로 봐요.';
+    if (navigator.share) {
+      navigator.share({ title: '한 밤 — 같이 밤새기', text: text, url: url }).catch(function () {});
+    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () {
+        if (els.actionMsg) els.actionMsg.textContent = '같이 밤새기 링크를 복사했어요.';
+      }).catch(function () { if (els.actionMsg) els.actionMsg.textContent = url; });
+    } else if (els.actionMsg) { els.actionMsg.textContent = url; }
+  }
+
   /* ---------------- 초기화 ---------------- */
   function init() {
     try {
       const p = new URLSearchParams(window.location.search);
       const qd = p.get('d');
       if (qd && bySlug[qd]) state.slug = qd;
+      const qt = Number(p.get('together'));
+      if (qd && bySlug[qd] && qt > 0) together = { slug: qd, startTs: qt };
       const qg = p.get('g');
       if (qg && (qg === 'all' || qBySlug[qg])) state.genre = qg;
     } catch (e) { /* ignore */ }
@@ -1470,6 +1512,10 @@
     applyFilters();
     syncSaveButtons();
     renderSaved();
+    const btnTogether = byId('btn-together');
+    if (btnTogether) btnTogether.addEventListener('click', shareTogether);
+    renderTogether();
+    if (together) window.setInterval(renderTogether, 30000);
   }
 
   /* 테스트·미리보기용 훅 (동작에는 영향 없음) */
