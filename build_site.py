@@ -449,7 +449,7 @@ def card_html(d: dict, default_res) -> str:
     if d["episodes"] is not None:
         _nights = (default_res["total"] / 480) if default_res else None
         badge = f'<span class="badge ep">{d["episodes"]}부작</span>' + (
-            f'<span class="badge nights">{_nights:.1f}밤</span>' if _nights else '')
+            f'<span class="badge nights" title="한 밤 = 8시간, 쉬는 시간 0분 기준">{_nights:.2f}밤</span>' if _nights else '')
         res_txt = (f'{fmt_clock(DEFAULT_START)} → {default_res["day_word"]} {default_res["time_text"]} · '
                    + ("밤샘 가능" if default_res["overnight"] else "밤샘 불가"))
         data_ep = str(d["episodes"])
@@ -555,7 +555,7 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
     for _name, (_n, _ok) in model_rows:
         _w = (_ok / _n / _max_rate * 100) if _n else 0
         _rows.append(
-            '<li class="g-row"><button type="button" class="g-name g-model-btn" data-model="' + esc(_name) + '" title="이 AI가 꼽은 작품만 보기">' + esc(_name) + '</button>'
+            '<li class="genre-row model-row"><button type="button" class="g-name g-model-btn" data-model="' + esc(_name) + '" title="이 AI가 꼽은 작품만 보기">' + esc(_name) + '</button>'
             '<span class="g-bar" aria-hidden="true"><span style="width:' + format(_w, '.1f') + '%"></span></span>'
             '<span class="g-rate"><strong>밤샘 가능 ' + str(_ok) + '편</strong> · '
             + str(_ok) + '/' + str(_n) + '편 (' + format(_ok / _n * 100, '.1f') + '%)</span></li>')
@@ -854,7 +854,7 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
     <ol class="genre-table" id="model-table">
 {model_rows_html}
     </ol>
-    <p class="tab-note">가장 높은 {model_best_txt}와 가장 낮은 {model_worst_txt}는 약 {model_ratio_txt}배 차이입니다. 추천 목록의 길이가 아니라, 밤 안에 끝나는 작품을 얼마나 골라 주는지의 차이입니다. 분모 합 {sum(v[0] for _, v in model_rows)}편·분자 합 {sum(v[1] for _, v in model_rows)}편은 같은 작품을 여러 AI가 꼽으면 각각 세서 핵심 수치 210편 중 22편보다 큽니다. 목록이 4주 집계인 것과 달리 성적표는 측정 주({WEEK}) 답변만 셉니다. 표본이 28~64편으로 달라 한두 편 차이로 순위가 흔들릴 수 있습니다.</p>
+    <p class="tab-note">가장 높은 {model_best_txt}와 가장 낮은 {model_worst_txt}는 약 {model_ratio_txt}배 차이입니다. 추천 목록의 길이가 아니라, 밤 안에 끝나는 작품을 얼마나 골라 주는지의 차이입니다. 분모 합 {sum(v[0] for _, v in model_rows)}편·분자 합 {sum(v[1] for _, v in model_rows)}편은 같은 작품을 여러 AI가 꼽으면 각각 세서 핵심 수치 210편 중 22편보다 큽니다. 목록이 4주 집계인 것과 달리 성적표는 측정 주({WEEK}) 답변만 셉니다. 표본이 28~64편으로 달라 한두 편 차이로 순위가 흔들릴 수 있습니다. AI 이름을 누르면 그 AI가 꼽은 작품만 보이는데, 회차 미확인 작품도 포함돼 분모보다 많을 수 있습니다.</p>
   </section>
 
   <section class="panel" id="crosscheck" aria-labelledby="crosscheck-title">

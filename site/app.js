@@ -149,7 +149,7 @@
         if (acc <= avail) cutoffEps = i + 1; else break;
       }
     }
-    const nightsTxt = (Math.round(nights * 10) / 10).toFixed(1) + '밤짜리';
+    const nightsTxt = nights.toFixed(2) + '밤짜리';
     const cutoffTxt = overnight ? ''
       : (cutoffEps > 0
         ? '기상 ' + fmtClock(state.wakeMin) + '까지 ' + cutoffEps + '화까지 볼 수 있어요 · ' + (cutoffEps + 1) + '화부터는 내일 밤에'
@@ -845,6 +845,7 @@
     els.genreChips.forEach(function (c) { c.setAttribute('aria-pressed', c.dataset.genre === state.genre ? 'true' : 'false'); });
     const tabName = { all: '전체', possible: '밤샘 가능', over: '밤샘 불가', unknown: '미확인' }[state.tab] || '전체';
     const parts = [];
+    if (state.model) parts.push(state.model + ' 추천');
     if (state.genre !== 'all') parts.push(qLabel[state.genre] || state.genre);
     parts.push(tabName);
     if (state.ott.size) parts.push(Array.from(state.ott).map(function (k) { return OTT_LABEL[k] || k; }).join('·'));
