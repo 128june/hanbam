@@ -813,11 +813,15 @@
       li.innerHTML = '<span class="g-name"><button type="button" class="g-model-btn combo-pick" data-slug="' + pl.f.d.slug + '">' + pl.f.d.short_name + ' 완주</button>'
         + ' → <button type="button" class="g-model-btn combo-pick" data-slug="' + pl.s.d.slug + '">' + pl.s.d.short_name + ' ' + pl.eps + '화까지</button></span>'
         + '<span class="g-bar" aria-hidden="true"><span style="width:' + (pl.filled / avail * 100).toFixed(1) + '%"></span></span>'
-        + '<span class="g-rate"><strong>' + fmtClock(endAbs) + '까지 시청</strong> · 기상 ' + fmtClock(state.wakeMin) + '까지 ' + fmtDuration(left) + ' 남음</span>';
+        + '<span class="g-rate"><strong>' + fmtClock(endAbs) + ' 종료</strong> · ' + fmtDuration(left) + ' 남음</span>';
       list.appendChild(li);
     });
     $$('.combo-pick', list).forEach(function (btn) {
-      btn.addEventListener('click', function () { setSlug(btn.dataset.slug, true); });
+      btn.addEventListener('click', function () {
+        setSlug(btn.dataset.slug, true);
+        const clock = byId('clock');
+        if (clock) clock.scrollIntoView({ behavior: 'smooth' });
+      });
     });
   }
 
