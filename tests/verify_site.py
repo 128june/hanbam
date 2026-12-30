@@ -400,7 +400,7 @@ def main() -> int:
         page.select_option("#drama-select", "더-글로리")
         page.wait_for_timeout(150)
         check("더 글로리 복귀 → 다음 날 오후 3:00", text_of(page, "#result-main") == "다음 날 오후 3:00에 끝납니다", text_of(page, "#result-main"))
-        check("기본 기준 밤샘가능 24", text_of(page, "#tab-possible-count") == "24" and text_of(page, "#nav-possible-count") == "24",
+        check("기본 기준 밤샘가능 22+2", text_of(page, "#tab-possible-count") == "22+2" and text_of(page, "#nav-possible-count") == "22+2",
               f'{text_of(page, "#tab-possible-count")} / {text_of(page, "#nav-possible-count")}')
 
         # --- 장르 칩 필터 (+ 빠른 선택·드롭다운 연동) ---
@@ -677,7 +677,7 @@ def main() -> int:
         check("모바일 390: 하단 내비 화면 하단 고정", tb is not None and abs((tb["y"] + tb["height"]) - 844) <= 1, tb)
         tab_texts = mp.locator(".tabbar a").all_inner_texts()
         tab_norm = [t.replace("\n", " ").strip() for t in tab_texts]
-        check("모바일 390: 하단 내비 라벨 4종(밤샘가능 24·전체 262)", tab_norm == ["시계", "밤샘가능 24", "전체 262", "내 목록"], tab_norm)
+        check("모바일 390: 하단 내비 라벨 4종(밤샘가능 22+2·전체 262)", tab_norm == ["시계", "밤샘가능 22+2", "전체 262", "내 목록"], tab_norm)
         small_taps = mp.evaluate(TAP_JS)
         check("모바일 390: 터치 영역 ≥44px 위반 0 (첫 화면)", len(small_taps) == 0, small_taps[:5])
         mp.screenshot(path=str(SHOTS / "mobile_clock_390.png"))

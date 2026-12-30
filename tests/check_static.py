@@ -112,7 +112,7 @@ def main() -> int:
           and f"{stats['wiki_overnight_possible']}편({stats['wiki_overnight_rate_pct']}%)" in home.split('class="hero-fact"')[1].split("</p>")[0]
           and "회차별 분량 합계로 확인" in home.split('class="hero-fact"')[1].split("</p>")[0])
     check("홈 목록 탭 숫자 차이 설명(AI 원문만 포함)",
-          f"밤샘 가능 {stats['overnight_possible_default']}편 = 위키백과 표기 회차 기준 {stats['wiki_overnight_possible']}편"
+          f"밤샘 가능 {stats['wiki_overnight_possible']}+{stats['overnight_possible_ai_only']}편 = 위키백과에서 회차를 확인한 {stats['wiki_overnight_possible']}편"
           f" + AI 원문만으로 계산한 {stats['overnight_possible_ai_only']}편" in home)
     check("홈 플랫폼·채널 라벨 정직화(실제 시청 가능 여부 아님)",
           "AI 답변에 언급된 플랫폼·채널" in home and "실제 시청 가능 여부가 아니라" in home
@@ -167,7 +167,7 @@ def main() -> int:
           home.count('class="chip ott ott-chip"') == len(stats["ott_counts"]),
           home.count('class="chip ott ott-chip"'))
     check("홈 밤샘가능·전체 기본 라벨이 통계와 일치",
-          f'밤샘가능 <span id="nav-possible-count">{stats["overnight_possible_default"]}</span>' in home
+          f'밤샘가능 <span id="nav-possible-count" title="위키 확인 {stats["wiki_overnight_possible"]}편 + AI 원문만 {stats["overnight_possible_ai_only"]}편">{stats["wiki_overnight_possible"]}+{stats["overnight_possible_ai_only"]}</span>' in home
           and f'<span>전체 <span>{n_dramas}</span></span>' in home)
     check("홈 초기 결과 문구(더 글로리 16부작·60분 가정)", "다음 날 오후 3:00에 끝납니다" in home and "밤샘 실패 — 기상 07:00을 8시간 넘겨요" in home and "1화 60분 (분량 미확인·가정)" in home)
     check("홈 확인된 분량 토글 존재", 'id="runtime-toggle"' in home and 'id="runtime-toggle-val"' in home)
