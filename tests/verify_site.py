@@ -223,7 +223,7 @@ def main() -> int:
         check("초기 kicker", text_of(page, "#result-kicker") == "23:00에 시작하면", text_of(page, "#result-kicker"))
         check("초기 부제(위키 회차 16·분량 미확인 → 60분 가정)",
               text_of(page, "#result-sub") == "16부작 · 1화 60분 (분량 미확인·가정) · 쉬는 시간 0분 · 총 16시간", text_of(page, "#result-sub"))
-        check("초기 판정", text_of(page, "#verdict") == "밤샘 실패 — 기상 07:00을 8시간 넘겨요", text_of(page, "#verdict"))
+        check("초기 판정", text_of(page, "#verdict") == "23:00 시작 기준 · 밤샘 실패 — 기상 07:00을 8시간 넘겨요", text_of(page, "#verdict"))
         check("결과 출처 배지 = 위키 표기 · 분량 미확인 링크",
               text_of(page, "#result-source") == "위키 표기 · 분량 미확인"
               and "ko.wikipedia.org/wiki/" in (page.locator("#result-source").get_attribute("href") or ""),
@@ -287,7 +287,7 @@ def main() -> int:
         check("판사 이한영: 위키 표기 90분 기본 적용",
               text_of(page, "#result-sub") == "14부작 · 1화 90분 (위키 표기) · 쉬는 시간 0분 · 총 21시간", text_of(page, "#result-sub"))
         check("판사 이한영: 23:00 + 21시간 → 다음 날 밤 8:00",
-              text_of(page, "#result-main") == "다음 날 밤 8:00에 끝납니다" and text_of(page, "#verdict") == "밤샘 실패 — 기상 07:00을 13시간 넘겨요",
+              text_of(page, "#result-main") == "다음 날 밤 8:00에 끝납니다" and text_of(page, "#verdict") == "23:00 시작 기준 · 밤샘 실패 — 기상 07:00을 13시간 넘겨요",
               f'{text_of(page, "#result-main")} / {text_of(page, "#verdict")}')
         check("판사 이한영: 결과 출처 배지 '위키 표기 · 회당 90분' + 위키 문서 링크",
               text_of(page, "#result-source") == "위키 표기 · 회당 90분"
@@ -316,7 +316,7 @@ def main() -> int:
         check("45분 직접 선택 → 14화 × 45분 = 10시간 30분 → 다음 날 오전 9:30",
               text_of(page, "#result-sub") == "14부작 · 1화 45분 (직접 선택) · 쉬는 시간 0분 · 총 10시간 30분"
               and text_of(page, "#result-main") == "다음 날 오전 9:30에 끝납니다"
-              and text_of(page, "#verdict") == "밤샘 실패 — 기상 07:00을 2시간 30분 넘겨요",
+              and text_of(page, "#verdict") == "23:00 시작 기준 · 밤샘 실패 — 기상 07:00을 2시간 30분 넘겨요",
               f'{text_of(page, "#result-sub")} / {text_of(page, "#result-main")} / {text_of(page, "#verdict")}')
         check("계산식 표시(45분 수동)",
               text_of(page, "#calc-note") == "14화 × 45분 = 10시간 30분", text_of(page, "#calc-note"))
@@ -345,7 +345,7 @@ def main() -> int:
               text_of(page, "#result-sub") == "12부작 · 1화 48분 (위키 표기) · 쉬는 시간 0분 · 총 9시간 36분", text_of(page, "#result-sub"))
         check("D.P.: 23:00 + 9시간 36분 → 다음 날 아침 8:36 · 1시간 36분 초과",
               text_of(page, "#result-main") == "다음 날 아침 8:36에 끝납니다"
-              and text_of(page, "#verdict") == "밤샘 실패 — 기상 07:00을 1시간 36분 넘겨요",
+              and text_of(page, "#verdict") == "23:00 시작 기준 · 밤샘 실패 — 기상 07:00을 1시간 36분 넘겨요",
               f'{text_of(page, "#result-main")} / {text_of(page, "#verdict")}')
         check("D.P.: 결과 메모에 다시즌 안내", "다시즌" in text_of(page, "#result-note") and "시즌1 6부작" in text_of(page, "#result-note"), text_of(page, "#result-note"))
 
@@ -353,18 +353,18 @@ def main() -> int:
         page.wait_for_timeout(120)
         check("마스크걸 7부작(회차별 합계 410분) → 다음 날 아침 5:50",
               text_of(page, "#result-main") == "다음 날 아침 5:50에 끝납니다"
-              and text_of(page, "#verdict") == "밤샘 가능 — 기상 07:00보다 1시간 10분 먼저 끝나요", text_of(page, "#result-main"))
+              and text_of(page, "#verdict") == "23:00 시작 기준 · 밤샘 가능 — 기상 07:00보다 1시간 10분 먼저 끝나요", text_of(page, "#result-main"))
         check("마스크걸 출처 배지 '위키 표기·정정 · 총 410분 정정'", text_of(page, "#result-source") == "위키 표기·정정 · 총 410분 정정")
         page.select_option("#drama-select", "기리고")
         page.wait_for_timeout(120)
         check("기리고 8부작(회차별 합계 355분) → 새벽 4:55",
               text_of(page, "#result-main") == "다음 날 새벽 4:55에 끝납니다"
-              and text_of(page, "#verdict") == "밤샘 가능 — 기상 07:00보다 2시간 5분 먼저 끝나요", text_of(page, "#result-main"))
+              and text_of(page, "#verdict") == "23:00 시작 기준 · 밤샘 가능 — 기상 07:00보다 2시간 5분 먼저 끝나요", text_of(page, "#result-main"))
         page.select_option("#drama-select", "킹덤")
         page.wait_for_timeout(120)
         check("킹덤 13화(다시즌 전체) → 다음 날 낮 12:00 · 5시간 초과",
               text_of(page, "#result-main") == "다음 날 낮 12:00에 끝납니다"
-              and text_of(page, "#verdict") == "밤샘 실패 — 기상 07:00을 5시간 넘겨요", text_of(page, "#result-main"))
+              and text_of(page, "#verdict") == "23:00 시작 기준 · 밤샘 실패 — 기상 07:00을 5시간 넘겨요", text_of(page, "#result-main"))
         page.select_option("#drama-select", "더-원더풀스")
         page.wait_for_timeout(120)
         check("더 원더풀스(AI 원문만 8부작) → 아침 7:00 · 배지 'AI 원문만 · 8부작'",
@@ -423,7 +423,7 @@ def main() -> int:
               page.locator("#drama-select").input_value() == "오징어-게임"
               and text_of(page, "#result-sub") == "22부작 · 1화 54분 (위키 표기) · 쉬는 시간 0분 · 총 19시간 48분"
               and text_of(page, "#result-main") == "다음 날 밤 6:48에 끝납니다"
-              and text_of(page, "#verdict") == "밤샘 실패 — 기상 07:00을 11시간 48분 넘겨요",
+              and text_of(page, "#verdict") == "23:00 시작 기준 · 밤샘 실패 — 기상 07:00을 11시간 48분 넘겨요",
               f'{page.locator("#drama-select").input_value()} / {text_of(page, "#result-main")} / {text_of(page, "#verdict")}')
 
         page.locator('#genre-chips .genre-chip[data-genre="all"]').click()

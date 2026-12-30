@@ -276,7 +276,7 @@
     els.resSub.textContent = res.sub;
     if (res.note) { els.resNote.hidden = false; els.resNote.textContent = res.note; } else { els.resNote.hidden = true; els.resNote.textContent = ''; }
     els.verdict.hidden = false;
-    els.verdict.textContent = res.verdict;
+    els.verdict.textContent = fmtClock(state.startMin) + ' 시작 기준 · ' + res.verdict;
     els.verdict.className = 'verdict ' + res.kind;
     els.spanWrap.hidden = false;
     const span = Math.max(res.endAbs, wakeAbs()) - res.start;
@@ -349,7 +349,7 @@
     }
     const res = computeResult(d, nowMin, state.epMin, state.breakMin, state.runtimeMode === 'wiki');
     const endTxt = dayWordOf(nowMin, res.endAbs) + ' ' + koreanTime(res.endAbs);
-    els.nowLine.textContent = '지금 ' + fmtClock(nowMin) + '에 시작하면 ' + endTxt + '에 끝나요 · 기상 ' + fmtClock(state.wakeMin) + '까지 ' + fmtDuration(untilWake) + ' 남았어요'
+    els.nowLine.textContent = '실시간 기준 — 지금 ' + fmtClock(nowMin) + '에 시작하면 ' + endTxt + '에 끝나요 · 기상 ' + fmtClock(state.wakeMin) + '까지 ' + fmtDuration(untilWake) + ' 남았어요'
       + (res.total <= untilWake ? ' — 밤 안에 끝납니다.' : ' — 밤이 ' + fmtDuration(res.total - untilWake) + ' 모자라요.');
   }
 
@@ -372,6 +372,7 @@
     }
     updateSourceBadge(d);
     updateRuntimeControls(d);
+    if (els.actionMsg) els.actionMsg.textContent = '';
     updateNowLine();
     if (els.btnSaveCurrent) { els.btnSaveCurrent.dataset.save = d.slug; syncSaveButtons(); }
 
@@ -1024,7 +1025,7 @@
       b.type = 'button'; b.className = 'chip quick-chip';
       b.dataset.slug = d.slug;
       b.setAttribute('aria-pressed', d.slug === state.slug ? 'true' : 'false');
-      b.textContent = d.short_name + ' ' + d.episodes + '부작';
+      b.textContent = d.short_name + ' ' + d.episodes + '부작' + (d.overnight_default ? ' ●' : '');
       els.quick.appendChild(b);
     });
   }
@@ -1223,6 +1224,14 @@
     }
     if (els.search) {
       els.search.addEventListener('input', function () { state.query = els.search.value; applyFilters(); });
+    }
+    const listReset = byId('list-reset');
+    if (listReset) {
+      listReset.addEventListener('click', function () {
+        state.query = ''; if (els.search) els.search.value = '';
+        state.genre = 'all'; state.tab = 'all'; if (state.ott) state.ott.clear();
+        applyFilters();
+      });
     }
 
     document.addEventListener('click', function (ev) {

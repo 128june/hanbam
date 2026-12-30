@@ -263,6 +263,7 @@ button { cursor: pointer; }
 .span-labels .l-start { position: absolute; left: 0; top: 0; }
 .span-labels .l-end { position: absolute; right: 0; top: 0; }
 .span-labels .l-wake { position: absolute; top: 0; transform: translateX(-50%); color: var(--amber-soft); white-space: nowrap; }
+@media (max-width: 480px) { .span-labels .l-wake { transform: translateX(-110%); } .span-labels .l-end { font-weight: 800; color: var(--text); } }
 .spanbar { display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: #18274c; }
 .spanbar .ok { background: #6f8fe0; }
 .spanbar .over { background: var(--coral); }
@@ -551,6 +552,7 @@ a.src-badge.wiki:hover { border-color: #9cc4ff; color: #fff; text-decoration: un
 .runtime-toggle[aria-pressed="true"] span { color: #9fd0ff; font-family: var(--mono); font-size: 12.5px; }
 .runtime-toggle:disabled { opacity: 0.62; cursor: not-allowed; }
 .seg.is-disabled { opacity: 0.48; }
+.seg.is-disabled label:has(input:checked) { background: transparent; color: var(--muted); border-color: var(--line); }
 .seg input:disabled + span { cursor: not-allowed; }
 
 /* 장르별 실측 밤샘률 표 (KPI 상자 격자 없이 텍스트 표) */

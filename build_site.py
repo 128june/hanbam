@@ -429,7 +429,7 @@ def pick_quick(dramas: list[dict], genre: str = "all", n: int = 5) -> list[dict]
 def quick_chips_html(dramas: list[dict], selected: str, genre: str = "all") -> str:
     out = []
     for d in pick_quick(dramas, genre):
-        label = f'{d["short_name"]} {d["episodes"]}부작'
+        label = f'{d["short_name"]} {d["episodes"]}부작' + (' ●' if d.get('overnight_default') else '')
         pressed = "true" if d["slug"] == selected else "false"
         out.append(f'<button type="button" class="chip quick-chip" data-slug="{esc(d["slug"])}" aria-pressed="{pressed}">{esc(label)}</button>')
     return "".join(out)
@@ -458,7 +458,8 @@ def card_html(d: dict, default_res) -> str:
         data_ep = ""
         data_overnight = ""
     src = source_badge_html(d, as_link=True)
-    meta = f'AI 6곳 중 {d["models_count"]}곳 · 질문 {len(d["questions"])}/8개 · 4주 멘션 {d["mentions_4w_total"]}회'
+    ai_meta = f'AI 6곳 중 {d["models_count"]}곳' if d["models_count"] else '이번 주 답변엔 없음 · 4주 창 추천'
+    meta = f'{ai_meta} · 질문 {len(d["questions"])}/8개 · 4주 멘션 {d["mentions_4w_total"]}회'
     tags = ""
     if d["ott"]:
         tags = '<div class="card-tags">' + ''.join(
@@ -709,12 +710,12 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
       <div class="picker">
         <label class="picker-label" for="drama-select">드라마 고르기 <span>위키 표기 {stats["badge_histogram"]["wiki"] + stats["badge_histogram"]["wiki_partial"]}편 · AI 원문만 {stats["badge_histogram"]["ai_only"]}편 · 미확인 {stats["badge_histogram"]["unverified"]}편</span></label>
         <div class="picker-search">
-          <input type="search" class="drama-search" id="drama-search" placeholder="제목으로 찾기 (예: 더 글로리)" aria-label="드라마 제목 검색" autocomplete="off">
+          <input type="search" class="drama-search" id="drama-search" placeholder="제목으로 찾기" aria-label="드라마 제목 검색" autocomplete="off">
           <ul class="search-results" id="drama-search-results" hidden></ul>
         </div>
         <select class="drama-select" id="drama-select" aria-label="드라마 고르기">{select_options(dramas, default["slug"])}</select>
         <div class="quick">
-          <span class="quick-label">빠른 선택 · 인기작과 밤샘 가능작 (밤샘 가능작 최소 2개 포함)</span>
+          <span class="quick-label">빠른 선택 · 인기작과 밤샘 가능작(● 표시, 최소 2개 포함)</span>
           <div class="chips" id="quick-picks">{quick_chips_html(dramas, default["slug"], "all")}</div>
         </div>
       </div>
@@ -840,13 +841,13 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
         <button type="button" class="tab" data-tab="over" aria-pressed="false">밤샘 불가 <span class="n" id="tab-over-count">{over}</span></button>
         <button type="button" class="tab" data-tab="unknown" aria-pressed="false">미확인 <span class="n" id="tab-unknown-count">{stats["episodes_unknown"]}</span></button>
       </div>
-      <p class="tab-note">기본 기준 밤샘 가능 {poss}편 = 위키백과에서 회차를 확인한 {wiki_poss}편 + AI 원문만으로 계산한 {stats.get("overnight_possible_ai_only", 0)}편. 핵심 수치 22/210은 위키 확인 기준입니다. 목록은 밤샘 가능·총시간 짧은 순으로 정렬됩니다.</p>
+      <p class="tab-note">기본 기준 밤샘 가능 {poss}편 = 위키백과에서 회차를 확인한 {wiki_poss}편 + AI 원문만으로 계산한 {stats.get("overnight_possible_ai_only", 0)}편. 핵심 수치 22/210은 위키 확인 기준입니다. 목록은 밤샘 가능 먼저, 그 안에서 총시간 짧은 순으로 정렬됩니다.</p>
       <div class="filters">
         <p class="f-label">AI 답변에 언급된 플랫폼·채널 <span class="f-help">실제 시청 가능 여부가 아니라, AI 답변 원문 같은 문장에 이름이 나온 경우만 표시해요 · 언급 없음 {stats["dramas_without_ott"]}편</span></p>
         <div class="ott-chips" id="ott-chips">{ott_chips_html}<button type="button" class="chip chip-small" id="ott-clear" hidden>플랫폼·채널 필터 지우기</button></div>
         <div class="search-row">
           <label class="sr-only" for="search">드라마 제목 검색</label>
-          <input class="search-input" type="search" id="search" placeholder="드라마 제목 검색 (예: 더 글로리, 오징어 게임, 스릴러)" autocomplete="off">
+          <input class="search-input" type="search" id="search" placeholder="드라마 제목 검색" autocomplete="off">
         </div>
       </div>
     </div>
@@ -854,7 +855,7 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
     <div class="cards" id="cards">
 {cards_html}
     </div>
-    <p class="empty" id="list-empty" hidden>조건에 맞는 드라마가 없어요. 장르·플랫폼 필터를 지우거나 검색어를 바꿔 보세요.</p>
+    <p class="empty" id="list-empty" hidden>조건에 맞는 드라마가 없어요. <button type="button" class="mini-link" id="list-reset">필터·검색 초기화</button></p>
   </section>
 
   <section class="panel" id="saved" aria-labelledby="saved-title">
@@ -872,7 +873,7 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
     <ul class="method-list">
       <li><strong>데이터</strong>: GenRank 한국어 인덱스 질문 8개(정주행·로코·스릴러·사극·방영중·힐링·역대·글로벌)의 측정 주 {WEEK} 응답 48건(AI 6곳 × 8질문)과 4주 셀({WINDOW_FROM}~{WINDOW_TO}). 캐시 스냅샷 data/sources/*.json 만 읽습니다. {ATTRIBUTION}</li>
       <li><strong>드라마 {stats["dramas_total"]}편</strong>: 8개 질문의 엔티티 {stats["entities_total"]}행(고유 {stats["unique_entities_before_exclusion"]}개)에서 드라마가 아닌 엔티티 {stats["excluded_total"]}개(OTT {stats["excluded_by_reason"]["ott"]} · 방송 채널 {stats["excluded_by_reason"]["network"]} · 인물 {stats["excluded_by_reason"]["person"]} · 시간대 {stats["excluded_by_reason"]["slot"]} · 시리즈 묶음 {stats["excluded_by_reason"]["series"]} · 예능 {stats["excluded_by_reason"]["variety"]})를 빼고, 질문마다 한/영 제목 등으로 갈린 같은 작품을 합친 고유 드라마 수. 감사 목록은 data/excluded_entities.json.</li>
-      <li><strong>위키백과 표기</strong>: 한국어 위키백과 API(ko.wikipedia.org/w/api.php)로 제목 조회·검색 → 문서가 TV 드라마인지 확인(방송 프로그램 정보 틀·장르/서술) → 방송 횟수·방송 분량을 읽었습니다. 회차+분량 {w["verified"]}편 · 회차만 {w["episodes_only"]}편 · 분량만 {w["runtime_only"]}편 · 미매칭 {w["unmatched"]}편. 영화·소설·웹툰·인물·동음이의 문서는 거절하고 사유를 data/wiki_audit.json 에 남겼습니다. 위키백과는 ‘방송 시간’ 칸에 방송 시간대 대신 분량(예: 32~76분)을 적는 경우가 있어 숫자+분/시간 형태일 때만 분량으로 읽었습니다. 다만 밤샘 가능 판정에 닿는 {stats["manual_corrections"]["count"]}편은 회차별 공개 분량 합계로 수동 정정했고, 출처·사유를 data/manual_corrections.json에 남겼습니다.</li>
+      <li><strong>위키백과 표기</strong>: 한국어 위키백과 API(ko.wikipedia.org/w/api.php)로 제목 조회·검색 → 문서가 TV 드라마인지 확인(방송 프로그램 정보 틀·장르/서술) → 방송 횟수·방송 분량을 읽었습니다. 회차+분량 {w["verified"]}편 · 회차만 {w["episodes_only"]}편 · 분량만 {w["runtime_only"]}편 · 값 없음 2편 · 미매칭 {w["unmatched"]}편(합계 {stats["dramas_total"]}편). AI가 한국 드라마 질문에 섞어 추천한 비한국 작품도 감사 대상으로 그대로 포함했습니다. 영화·소설·웹툰·인물·동음이의 문서는 거절하고 사유를 data/wiki_audit.json 에 남겼습니다. 위키백과는 ‘방송 시간’ 칸에 방송 시간대 대신 분량(예: 32~76분)을 적는 경우가 있어 숫자+분/시간 형태일 때만 분량으로 읽었습니다. 다만 밤샘 가능 판정에 닿는 {stats["manual_corrections"]["count"]}편은 회차별 공개 분량 합계로 수동 정정했고, 출처·사유를 data/manual_corrections.json에 남겼습니다.</li>
       <li><strong>분량 범위·다시즌</strong>: ‘60~70분’ 같은 범위는 중간값으로 계산하고 원문은 wiki_note 에 남겼습니다. ‘2시간 40분 (2회 분량)’은 회당으로 환산했습니다. 다시즌(킹덤 13화·더 글로리 파트 16부작·오징어 게임 22화·D.P. 12화)은 전체 회차를 기준으로 하고 시즌1 회차를 함께 적었습니다.</li>
       <li><strong>AI 회차 수</strong>: 각 모델 답변 원문의 ‘N부작’만 읽되, 같은 문장에 다른 드라마 이름도 나오면 귀속할 수 없어 세지 않습니다. 위키백과와 단일 시즌·단일 값으로 비교 가능한 {aw["comparable"]}편 중 불일치 {aw["mismatch"]}편(참교육 AI 7 vs 위키 10 · 소년심판 AI 6 vs 위키 10)만 위 교차검증 영역에 적었습니다.</li>
       <li><strong>계산</strong>: 1화 길이는 위키 표기·수동 정정 분량이 있으면 그 값을 기본으로 쓰고(위 기준에서 끄고 45/50/60/70분 중 선택 가능), 없으면 60분 가정입니다. 시작 시각 기본 23:00, 쉬는 시간 0분, 기상 07:00. 플랫폼·채널은 답변 원문 같은 문장에 이름이 나온 경우만 붙였습니다(실제 시청 가능 여부 아님)({stats["dramas_with_any_ott"]}편).</li>
@@ -1090,7 +1091,7 @@ def build_drama_pages(questions: list[dict], dramas: list[dict], stats: dict):
       {ep_badge}
       {source_badge_html(d, as_link=True)}
       {v_badge}
-      <span class="badge unknown">AI 6곳 중 {d["models_count"]}곳</span>
+      <span class="badge unknown">{"AI 6곳 중 " + str(d["models_count"]) + "곳" if d["models_count"] else "이번 주 답변엔 없음 · 4주 창 추천"}</span>
       <span class="badge unknown">4주 멘션 {d["mentions_4w_total"]}회</span>
     </div>
     <div class="pill-row q-pills">{q_links}</div>
