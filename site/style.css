@@ -785,3 +785,14 @@ body, p, li, span, div { overflow-wrap: normal; }
 #list { background: linear-gradient(180deg, #232f56, #152140); }
 #saved { background: linear-gradient(180deg, #2c3a63, #1a294c); }
 #method { background: linear-gradient(180deg, #3d4a74, #24335c); }
+
+/* design pass 3: poster card, verdict stamp, list rhythm */
+#saved { background: linear-gradient(180deg, #33426e, #1e2e54); }
+.tonight-pick { border-radius: 22px; padding: 22px; }
+.tonight-title { font-size: clamp(30px, 8vw, 44px); line-height: 1.12; }
+.verdict { display: inline-block; transform: rotate(-1.2deg); border: 2px solid currentColor; border-radius: 10px; padding: 6px 12px; font-weight: 800; }
+.card { border-radius: 18px; transition: transform .18s ease, border-color .18s ease; }
+.card:hover { transform: translateY(-2px); }
+.genre-row .bar, .model-row .bar { height: 10px; border-radius: 999px; }
+.sec-title { font-size: clamp(24px, 5.6vw, 32px); }
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } }
