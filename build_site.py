@@ -598,6 +598,16 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
         </div>
       </div>
     </article>''')
+    import math as _math
+    _dots = []
+    for _d in dramas:
+        if _d.get("total_min_default"):
+            _nights = _d["total_min_default"] / 480
+            _x = min(98, max(1, (_math.log10(max(_nights, 0.2)) + 0.7) / 2.1 * 100))
+            _cls = "dot ok" if _d.get("overnight_default") else "dot"
+            _dots.append(f'<a class="{_cls}" style="left:{_x:.1f}%" href="d/{q(_d["slug"])}/" title="{esc(_d["short_name"])} · {_nights:.2f}밤" aria-label="{esc(_d["short_name"])} {_nights:.2f}밤"></a>')
+    nights_strip_html = ('<div class="nights-strip"><p class="nights-title">262편을 밤 단위로 펼치면 — 점 하나가 작품 하나, 왼쪽 민트 구간이 한 밤 안에 끝나는 작품입니다</p>'
+        '<div class="nights-track">' + "".join(_dots) + '<span class="nights-mark" style="left:33%">1밤</span><span class="nights-mark" style="left:66%">3밤</span><span class="nights-mark" style="left:92%">10밤+</span></div></div>')
     mismatch_html = "\n".join(mismatch_cards)
     match_chips = "".join(f'<span class="pill pin">{esc(x["name"])} {x["episodes"]}부작</span>' for x in aw["matches"])
     season_items = "".join(
@@ -891,6 +901,7 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
 {mismatch_html}
     </div>
     {season_html}
+    {nights_strip_html}
     <details class="match-details"><summary>일치한 {aw["match"]}편 보기</summary><div class="pill-row">{match_chips}</div></details>
   </section>
 
