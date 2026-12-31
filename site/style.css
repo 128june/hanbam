@@ -796,3 +796,9 @@ body, p, li, span, div { overflow-wrap: normal; }
 .genre-row .bar, .model-row .bar { height: 10px; border-radius: 999px; }
 .sec-title { font-size: clamp(24px, 5.6vw, 32px); }
 @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+
+/* design pass 4: card hierarchy, zero rows */
+.card.is-overnight { border-left: 4px solid var(--mint, #57e6b8); background: linear-gradient(180deg, rgba(87,230,184,.10), rgba(255,255,255,.02)); }
+.card.is-overnight .card-result { color: var(--mint, #57e6b8); font-weight: 800; }
+.card-result { font-family: var(--mono); }
+.genre-row .track, .model-row .track { background: repeating-linear-gradient(45deg, rgba(255,255,255,.06) 0 6px, transparent 6px 12px); border-radius: 999px; }
