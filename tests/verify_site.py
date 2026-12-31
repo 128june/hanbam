@@ -793,6 +793,7 @@ def main() -> int:
         bp.goto(base + "/index.html", wait_until="networkidle")
         bp.wait_for_timeout(250)
         check("localStorage 차단: 안내 배너 표시", bp.locator("#storage-warning").is_visible())
+        bp.evaluate("document.querySelectorAll('#list-more').forEach(b=>{for(let i=0;i<6;i++)b.click()})")
         bp.locator('.card .save-btn[data-save="더-글로리"]').scroll_into_view_if_needed()
         bp.locator('.card .save-btn[data-save="더-글로리"]').click()
         bp.wait_for_timeout(100)
