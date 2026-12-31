@@ -1546,3 +1546,17 @@
 
   init();
 })();
+
+(function () {
+  var ticking = false;
+  function update() {
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    var ratio = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+    document.body.style.setProperty('--night-progress', String(ratio));
+    ticking = false;
+  }
+  window.addEventListener('scroll', function () {
+    if (!ticking) { ticking = true; window.requestAnimationFrame(update); }
+  }, { passive: true });
+  update();
+})();
