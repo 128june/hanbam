@@ -1652,6 +1652,8 @@ def main() -> int:
     (DOCS / "assets").mkdir(exist_ok=True)
     shutil.copyfile(SITE_DIR / "style.css", DOCS / "assets" / "style.css")
     shutil.copyfile(SITE_DIR / "app.js", DOCS / "assets" / "app.js")
+    (DOCS / "assets" / "fonts").mkdir(exist_ok=True)
+    shutil.copyfile(SITE_DIR / "fonts" / "noto-serif-kr-700.woff2", DOCS / "assets" / "fonts" / "noto-serif-kr-700.woff2")
 
     # 질문 페이지·드라마 페이지의 이전 산출물 정리(드라마 수가 바뀌었을 때 묵은 페이지가 남지 않게)
     for sub in ("d", "q"):
