@@ -760,7 +760,7 @@
       if (msg && d && res) {
         const epMin = res.epMin || 60;
         const eps = Math.max(0, Math.floor((stopAbs - state.startMin) / (epMin + state.breakMin)));
-        msg.textContent = chip.textContent + ' 계약: ' + (latestStart < state.startMin ? '오늘 밤 완주는 계약 위반, ' : '늦어도 ' + fmtClock(((latestStart % 1440) + 1440) % 1440) + ' 시작, ') + ' + fmtClock(((stopAbs % 1440) + 1440) % 1440) + '에 중단 (' + Math.min(eps, d.episodes) + '화까지). .ics에 중단 알람이 들어갑니다.';
+        msg.textContent = chip.textContent + ' 계약: ' + (latestStart < state.startMin ? '오늘 밤 완주는 계약 위반, ' : '늦어도 ' + fmtClock(((latestStart % 1440) + 1440) % 1440) + ' 시작, ') + fmtClock(((stopAbs % 1440) + 1440) % 1440) + '에 중단 (' + Math.min(eps, d.episodes) + '화까지). .ics에 중단 알람이 들어갑니다.';
       }
     });
   });
