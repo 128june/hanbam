@@ -523,7 +523,7 @@ def main() -> int:
         card_size = None
         if Image and png_path.exists():
             card_size = Image.open(png_path).size
-        check("결과 카드 PNG 1080×1080", card_size == (1080, 1080), card_size)
+        check("밤의 영수증 PNG 1080×1920", card_size == (1080, 1920), card_size)
         alt = page.locator("#share-canvas").get_attribute("aria-label") or ""
         check("공유 카드 문구: 출처·주소·시각·화수·위키 표기",
               all(x in alt for x in [ATTR, "128june.github.io/hanbam", "23:00 → 다음 날 오후 3:00", "16부작", "더 글로리", "한국어 위키백과 표기 16부작"]), alt[:160])
