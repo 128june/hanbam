@@ -744,3 +744,10 @@ body { background: radial-gradient(1200px 600px at 50% -120px, #16224a 0%, var(-
   .hero-audit { display: none; }
   .skywindow { height: 72px; }
 }
+
+/* design pass fixes */
+.hero-lede { word-break: keep-all; }
+.verdict { word-break: keep-all; }
+.moon, .sun { bottom: 6px; }
+.masthead-meta { padding-right: 4px; }
+.moon, .sun { transform: translate(-50%, 0); }
