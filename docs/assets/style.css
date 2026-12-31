@@ -808,3 +808,11 @@ body, p, li, span, div { overflow-wrap: normal; }
 body::before { content: ""; position: fixed; top: 0; left: 0; height: 3px; width: calc(var(--night-progress, 0) * 100%); background: linear-gradient(90deg, #ffb057, #e89a63, #b98a9c, #ffd9a6); z-index: 60; }
 .detail-hero, .q-hero { border-top: 4px solid #ffb057; background: linear-gradient(180deg, #16224a, #0d1734); border-radius: 0 0 22px 22px; }
 @media (prefers-reduced-motion: reduce) { body::before { display: none; } }
+
+/* design pass 6: print hairlines, tabular figures, hard shadows */
+body { font-variant-numeric: tabular-nums; }
+.panel { box-shadow: none; border: 1px solid rgba(255,255,255,.14); }
+.run-btn, .primary-btn { box-shadow: 4px 4px 0 rgba(255,176,87,.35); }
+.run-btn:active, .primary-btn:active { transform: translate(2px,2px); box-shadow: 2px 2px 0 rgba(255,176,87,.35); }
+.sec-eyebrow { letter-spacing: .18em; text-transform: uppercase; }
+.card { box-shadow: none; }
