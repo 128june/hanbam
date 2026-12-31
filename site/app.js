@@ -238,14 +238,14 @@
     const sunT = (s.tod - 330) / 900;
     if (sunT >= 0 && sunT <= 1) {
       els.sun.style.left = (44 + sunT * 52) + '%';
-      els.sun.style.bottom = (10 + Math.sin(sunT * Math.PI) * 50) + '%';
+      els.sun.style.bottom = (6 + Math.sin(sunT * Math.PI) * 26) + '%';
       els.sun.style.opacity = String(Math.min(1, Math.min(sunT, 1 - sunT) * 12));
     } else { els.sun.style.opacity = '0'; }
 
     const moonT = s.tod >= 1170 ? (s.tod - 1170) / 630 : (s.tod + 270) / 630;
     if (moonT >= 0 && moonT <= 1) {
       els.moon.style.left = (10 + moonT * 80) + '%';
-      els.moon.style.bottom = (10 + Math.sin(moonT * Math.PI) * 46) + '%';
+      els.moon.style.bottom = (6 + Math.sin(moonT * Math.PI) * 26) + '%';
       els.moon.style.opacity = String(Math.min(1, Math.min(moonT, 1 - moonT) * 14));
     } else { els.moon.style.opacity = '0'; }
   }
