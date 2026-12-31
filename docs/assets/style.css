@@ -751,3 +751,21 @@ body { background: radial-gradient(1200px 600px at 50% -120px, #16224a 0%, var(-
 .moon, .sun { bottom: 6px; }
 .masthead-meta { padding-right: 4px; }
 .moon, .sun { transform: translate(-50%, 0); }
+
+/* ---------- sky system: scroll = one night passing ---------- */
+.panel { position: relative; overflow: hidden; }
+.panel::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, transparent, var(--sky-accent, #ffb057), transparent); opacity: .8; }
+.panel .sec-eyebrow::before { content: var(--sky-time, ""); margin-right: 8px; padding: 2px 8px; border: 1px solid rgba(255,176,87,.45); border-radius: 999px; color: var(--amber-soft); font-family: var(--mono); letter-spacing: .04em; }
+#tonight { --sky-accent: #ffb057; --sky-time: "23:00"; background: linear-gradient(180deg, #101a3d, #0b142c); }
+#combo { --sky-accent: #f2a65a; --sky-time: "00:00"; background: linear-gradient(180deg, #0f1938, #0a1228); }
+#criteria { --sky-accent: #e89a63; --sky-time: "01:00"; background: linear-gradient(180deg, #0e1734, #0a1126); }
+#genres { --sky-accent: #d98f72; --sky-time: "02:00"; background: linear-gradient(180deg, #0d1630, #091024); }
+#ai-scoreboard { --sky-accent: #c98a86; --sky-time: "03:00"; background: linear-gradient(180deg, #0d152e, #090f22); }
+#crosscheck { --sky-accent: #b98a9c; --sky-time: "04:00"; background: linear-gradient(180deg, #0e1530, #0a1024); }
+#list { --sky-accent: #a98fb4; --sky-time: "05:00"; background: linear-gradient(180deg, #101736, #0b122a); }
+#saved { --sky-accent: #9db3c9; --sky-time: "06:00"; background: linear-gradient(180deg, #12203e, #0d1730); }
+#method { --sky-accent: #ffd9a6; --sky-time: "07:00"; background: linear-gradient(180deg, #1a2a4e, #101c38); }
+.tonight-pick { position: relative; }
+.tonight-pick::after { content: ""; position: absolute; top: 14px; right: 16px; width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 38% 34%, #fffdf1, #e9e3c8 58%, #c8c2a6); box-shadow: 0 0 22px 5px rgba(214,224,255,.35); }
+.result-main { letter-spacing: -.01em; }
+.ghost-btn, .chip, .run-btn { cursor: pointer; }
