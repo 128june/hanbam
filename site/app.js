@@ -1375,7 +1375,7 @@
       });
     });
 
-    if (navigator.share && navigator.canShare) els.btnCard.textContent = '결과 카드 공유';
+    if (navigator.share && navigator.canShare) els.btnCard.textContent = '밤의 영수증 공유';
     els.btnCard.addEventListener('click', downloadCard);
     els.btnIcs.addEventListener('click', downloadIcs);
     if (els.btnPossible) {
