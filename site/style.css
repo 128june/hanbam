@@ -828,3 +828,9 @@ body { font-variant-numeric: tabular-nums; }
 .card.is-overnight { background: linear-gradient(180deg, rgba(87,230,184,.12), rgba(255,255,255,.03)); }
 small, .hint, .sec-sub, .g-name em { font-size: 13px; }
 .list-more[hidden] { display: none; }
+.nights-strip { margin: 22px 0 6px; }
+.nights-title { font-size: 14px; color: #dfe7fb; margin: 0 0 10px; }
+.nights-track { position: relative; height: 54px; border-bottom: 1px solid rgba(255,255,255,.25); background: linear-gradient(90deg, rgba(87,230,184,.14) 0 33%, transparent 33%); }
+.nights-track .dot { position: absolute; bottom: 14px; width: 7px; height: 7px; border-radius: 50%; background: rgba(255,176,87,.75); transform: translateX(-50%); }
+.nights-track .dot.ok { background: var(--mint, #57e6b8); width: 9px; height: 9px; }
+.nights-mark { position: absolute; bottom: -2px; transform: translateX(-50%); font-size: 12px; color: #aebadd; font-family: var(--mono); }
