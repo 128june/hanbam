@@ -692,3 +692,55 @@ a.src-badge.wiki:hover { border-color: #9cc4ff; color: #fff; text-decoration: un
 .score-chip strong { color: var(--amber-soft, #f6c177); }
 .score-rank { opacity: .75; font-size: 11px; }
 .together-banner { margin: 10px 0 0; padding: 12px 14px; border: 1px solid var(--amber, #f2b04a); border-radius: 14px; word-break: keep-all; }
+
+/* ---------- design pass 2026-12-31 ---------- */
+body { background: radial-gradient(1200px 600px at 50% -120px, #16224a 0%, var(--bg) 55%); }
+.hero { border-radius: 24px; border-color: rgba(150,172,226,.28); }
+.skywindow { height: 104px; }
+@media (min-width: 821px) { .skywindow { height: 148px; } }
+.moon { width: 54px; height: 54px; box-shadow: 0 0 44px 12px rgba(214,224,255,.34); }
+.sun { width: 54px; height: 54px; }
+.hero-body { background: linear-gradient(180deg, #0a1230 0%, #080e20 130px); }
+.dial { width: 128px; height: 128px; flex-basis: 128px; }
+@media (min-width: 821px) { .dial { width: 176px; height: 176px; flex-basis: 176px; } }
+.hero-lede { font-family: var(--serif); font-size: 19px; line-height: 1.35; margin: 10px 0 6px; }
+@media (min-width: 821px) { .hero-lede { font-size: 27px; } }
+.hero-col p { line-height: 1.6; }
+.run-btn { background: linear-gradient(180deg, #ffc274, var(--amber)); box-shadow: 0 12px 28px -12px rgba(255,176,87,.65); font-size: 17px; }
+.chip { transition: border-color .15s, background .15s; }
+.chip[aria-pressed="true"] { box-shadow: 0 6px 18px -8px rgba(255,176,87,.8); }
+.result { border-radius: 20px; background: linear-gradient(180deg, #101c3e, #0c1630); }
+.result-main { font-family: var(--serif); }
+.panel { border-radius: 20px; background: linear-gradient(180deg, #0e1836, #0b142c); padding: 20px 16px; margin: 14px 0; }
+@media (min-width: 821px) { .panel { padding: 26px 28px; } }
+.sec-eyebrow { letter-spacing: .14em; font-size: 11.5px; text-transform: none; }
+.sec-title { font-size: 24px; }
+@media (min-width: 821px) { .sec-title { font-size: 28px; } }
+.sec-sub { line-height: 1.65; max-width: 62ch; }
+.tonight-pick { background: linear-gradient(135deg, rgba(255,176,87,.16), rgba(20,32,66,.65) 55%); border-color: rgba(255,176,87,.55); border-radius: 18px; padding: 20px; box-shadow: 0 18px 40px -24px rgba(255,176,87,.55); }
+.tonight-name { font-family: var(--serif); font-size: 2rem; }
+.genre-row .g-bar { height: 8px; }
+.genre-row .g-bar span { background: linear-gradient(90deg, #3ecf9a, var(--mint)); }
+.fact { border-radius: 20px; background: linear-gradient(180deg, #0e1836, #0b142c); }
+@media (max-width: 820px) {
+  .skywindow { height: 84px; }
+  .dial { width: 112px; height: 112px; flex-basis: 112px; }
+  .hero-lede { font-size: 17px; }
+  .hero-row { margin-top: -34px; }
+}
+@media (max-width: 820px) {
+  .hero-audit { font-size: 12.5px; line-height: 1.5; }
+  .hero-col p { margin: 4px 0; }
+  .panel { padding: 16px 14px; }
+}
+@media (max-width: 820px) {
+  .hero-meta { display: none; }
+  .picker { margin-top: 8px; }
+  .quick { margin-top: 6px; }
+  .run-btn { margin-top: 8px; min-height: 52px; }
+  .hero-body { padding-bottom: 10px; }
+}
+@media (max-width: 400px) {
+  .hero-audit { display: none; }
+  .skywindow { height: 72px; }
+}
