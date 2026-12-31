@@ -827,3 +827,4 @@ body { font-variant-numeric: tabular-nums; }
 .card { background: rgba(255,255,255,.035); border-color: rgba(255,255,255,.07); }
 .card.is-overnight { background: linear-gradient(180deg, rgba(87,230,184,.12), rgba(255,255,255,.03)); }
 small, .hint, .sec-sub, .g-name em { font-size: 13px; }
+.list-more[hidden] { display: none; }
