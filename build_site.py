@@ -532,7 +532,7 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
     for qq in stats["questions"]:
         rate = qq["overnight_rate_wiki_pct"]
         rate_txt = "—" if rate is None else f'{rate:.1f}%'
-        bar_w = 0 if rate is None else max(2, min(100, rate))
+        bar_w = 0 if not rate else max(2, min(100, rate))
         genre_rows.append(f'''<li class="genre-row">
       <span class="g-chip">{esc(qq["chip"])}</span>
       <span class="g-name">{esc(qq["label"])} <em>질문 {qq["dramas_total"]}편 · 위키 회차 확인 {qq["calculable_wiki"]}편</em></span>
@@ -746,7 +746,7 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
       <div class="picker">
         <label class="picker-label" for="drama-select">드라마 고르기 <span>위키 표기 {stats["badge_histogram"]["wiki"] + stats["badge_histogram"]["wiki_partial"]}편 · AI 원문만 {stats["badge_histogram"]["ai_only"]}편 · 미확인 {stats["badge_histogram"]["unverified"]}편</span></label>
         <div class="picker-search">
-          <input type="search" class="drama-search" id="drama-search" placeholder="예: 더 글로리, 사냥개들" aria-label="드라마 제목 검색" autocomplete="off">
+          <input type="search" class="drama-search" id="drama-search" placeholder="예: 더 글로리" aria-label="드라마 제목 검색" autocomplete="off">
           <ul class="search-results" id="drama-search-results" hidden></ul>
         </div>
         <select class="drama-select" id="drama-select" aria-label="드라마 고르기">{select_options(dramas, default["slug"])}</select>
@@ -912,7 +912,7 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
         <div class="ott-chips" id="ott-chips">{ott_chips_html}<button type="button" class="chip chip-small" id="ott-clear" hidden>플랫폼·채널 필터 지우기</button></div>
         <div class="search-row">
           <label class="sr-only" for="search">드라마 제목 검색</label>
-          <input class="search-input" type="search" id="search" placeholder="예: 더 글로리, 사냥개들" autocomplete="off">
+          <input class="search-input" type="search" id="search" placeholder="예: 더 글로리" autocomplete="off">
         </div>
       </div>
     </div>
