@@ -532,7 +532,7 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
     for qq in stats["questions"]:
         rate = qq["overnight_rate_wiki_pct"]
         rate_txt = "—" if rate is None else f'{rate:.1f}%'
-        bar_w = 0 if not rate else max(2, min(100, rate))
+        bar_w = 0 if rate is None else max(2, min(100, rate))
         genre_rows.append(f'''<li class="genre-row">
       <span class="g-chip">{esc(qq["chip"])}</span>
       <span class="g-name">{esc(qq["label"])} <em>질문 {qq["dramas_total"]}편 · 위키 회차 확인 {qq["calculable_wiki"]}편</em></span>
@@ -567,11 +567,6 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
     model_best_txt = _best[0] + ' ' + format(_best[1][1] / _best[1][0] * 100, '.1f') + '%'
     model_worst_txt = _worst[0] + ' ' + format(_worst[1][1] / _worst[1][0] * 100, '.1f') + '%'
     model_ratio_txt = format((_best[1][1] / _best[1][0]) / (_worst[1][1] / _worst[1][0]), '.1f')
-    _strip = []
-    for _i, (_name, (_n, _ok)) in enumerate(model_rows):
-        _strip.append('<a class="score-chip" href="#ai-scoreboard"><span class="score-rank">' + str(_i + 1) + '위</span> ' + esc(_name) + ' <strong>' + format(_ok / _n * 100, '.1f') + '%</strong></a>')
-    score_strip_html = ('<div class="score-strip" aria-label="AI별 밤샘 성적표 요약"><p class="score-strip-title">어느 AI의 추천을 믿고 밤을 맡길까 — AI 밤샘 성적표</p>'
-                        '<div class="score-chips">' + "".join(_strip) + '</div></div>')
 
     # AI vs 위키 교차검증
     aw = stats["ai_vs_wiki"]
@@ -598,16 +593,6 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
         </div>
       </div>
     </article>''')
-    import math as _math
-    _dots = []
-    for _d in dramas:
-        if _d.get("total_min_default"):
-            _nights = _d["total_min_default"] / 480
-            _x = min(98, max(1, (_math.log10(max(_nights, 0.2)) + 0.7) / 2.1 * 100))
-            _cls = "dot ok" if _d.get("overnight_default") else "dot"
-            _dots.append(f'<a class="{_cls}" style="left:{_x:.1f}%" href="d/{q(_d["slug"])}/" title="{esc(_d["short_name"])} · {_nights:.2f}밤" aria-label="{esc(_d["short_name"])} {_nights:.2f}밤"></a>')
-    nights_strip_html = ('<div class="nights-strip"><p class="nights-title">계산 가능한 212편(위키 확인 210+AI 원문만 2, 미확인 50편 제외)을 밤 단위로 펼치면 — 점 하나가 작품 하나, 왼쪽 민트 구간이 한 밤 안에 끝나는 작품입니다. 가로축은 로그 눈금입니다</p>'
-        '<div class="nights-track">' + "".join(_dots) + '<span class="nights-mark" style="left:33%">1밤</span><span class="nights-mark" style="left:66%">3밤</span><span class="nights-mark" style="left:92%">10밤+</span></div></div>')
     mismatch_html = "\n".join(mismatch_cards)
     match_chips = "".join(f'<span class="pill pin">{esc(x["name"])} {x["episodes"]}부작</span>' for x in aw["matches"])
     season_items = "".join(
@@ -745,7 +730,7 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
         {dial_svg(hour_deg, minute_deg)}
         <div class="hero-col">
           <h1 class="hero-lede" id="hero-title">금요일 밤 11시 — 밤새 정주행, 밤 안에 끝날까?</h1>
-          <p class="hero-fact">AI가 추천한 {stats["dramas_total"]}편 중, 위키백과에서 회차를 확인한 {stats["wiki_overnight_calculable"]}편에서 밤새 끝나는 건 <strong>{wiki_poss}편({stats["wiki_overnight_rate_pct"]}%)</strong>뿐입니다. AI 답변에서 1위로 꼽힌 작품(측정 주·4주 창 기준)은 9.7%(3/31)로 전체보다 낮습니다.</p>
+          <p class="hero-fact">AI가 추천한 {stats["dramas_total"]}편 중, 위키백과에서 회차를 확인한 {stats["wiki_overnight_calculable"]}편에서 밤새 끝나는 건 <strong>{wiki_poss}편({stats["wiki_overnight_rate_pct"]}%)</strong>뿐입니다. {assumed_txt}</p>
           <p class="hero-audit">AI 추천 감사 — 스릴러 {thr["overnight_rate_wiki_pct"]:.1f}%는 끝나지만 로코는 {rom["overnight_possible_wiki"]}/{rom["calculable_wiki"]}편. AI별 밤샘률은 {model_worst_txt}~{model_best_txt}로 갈립니다.</p>
           <p class="hero-meta">측정 주 {WEEK} · 매주 월요일 새 측정 주로 다시 계산 · 출처: GenRank.com</p>
           <p class="ep-line"><strong id="ep-now">1화</strong> / <span id="ep-total">{default["episodes"]}화</span> · <span id="ep-status">정주행 전</span></p>
@@ -756,7 +741,7 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
       <div class="picker">
         <label class="picker-label" for="drama-select">드라마 고르기 <span>위키 표기 {stats["badge_histogram"]["wiki"] + stats["badge_histogram"]["wiki_partial"]}편 · AI 원문만 {stats["badge_histogram"]["ai_only"]}편 · 미확인 {stats["badge_histogram"]["unverified"]}편</span></label>
         <div class="picker-search">
-          <input type="search" class="drama-search" id="drama-search" placeholder="예: 더 글로리" aria-label="드라마 제목 검색" autocomplete="off">
+          <input type="search" class="drama-search" id="drama-search" placeholder="제목으로 찾기" aria-label="드라마 제목 검색" autocomplete="off">
           <ul class="search-results" id="drama-search-results" hidden></ul>
         </div>
         <select class="drama-select" id="drama-select" aria-label="드라마 고르기">{select_options(dramas, default["slug"])}</select>
@@ -801,20 +786,24 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
         <button type="button" class="ghost-btn" id="btn-ics">캘린더에 추가 (.ics)</button>
         <button type="button" class="ghost-btn save-btn" id="btn-save-current" data-save="{esc(default["slug"])}" aria-pressed="false">내 목록에 넣기</button>
         <button type="button" class="ghost-btn" id="btn-possible">밤샘 가능작만 보기</button>
-        <button type="button" class="ghost-btn" id="btn-together">같이 밤새기 링크 공유</button>
+        <div class="contract" aria-label="수면 계약 프리셋">
+          <span class="contract-label">수면 계약</span>
+          <button type="button" class="chip contract-chip" data-wake="420" data-sleep="300" data-prep="60">내일 출근 09:00</button>
+          <button type="button" class="chip contract-chip" data-wake="360" data-sleep="240" data-prep="30">시험 08:00</button>
+          <button type="button" class="chip contract-chip" data-wake="300" data-sleep="180" data-prep="90">비행 07:00</button>
+          <p class="contract-msg" id="contract-msg" aria-live="polite"></p>
+        </div>
       </div>
-      <div class="together-banner" id="together-banner" hidden role="status"></div>
       <p class="action-msg" id="action-msg" aria-live="polite"></p>
-      {score_strip_html}
       <p class="snapshot-note" id="snapshot-note">{SNAPSHOT_NOTE}</p>
       <div class="err-box" id="card-error" hidden></div>
       <p class="sr-only" id="live-status" aria-live="polite"></p>
-      <canvas id="share-canvas" width="1080" height="1080" hidden aria-hidden="true"></canvas>
+      <canvas id="share-canvas" width="1080" height="1920" hidden aria-hidden="true"></canvas>
     </div>
   </section>
 
   <section class="fact" aria-label="핵심 사실">
-    <p class="fact-line">GenRank 8개 질문에서 AI 6곳이 추천한 한국 드라마 <strong>{stats["dramas_total"]}편</strong> — 한국어 위키백과에서 회차 수를 확인한 <strong>{stats["wiki_overnight_calculable"]}편</strong> 중 23:00 시작·기상 07:00에 밤새 끝나는 건 <strong>{stats["wiki_overnight_possible"]}편({stats["wiki_overnight_rate_pct"]}%)</strong>뿐입니다. AI 답변에서 1위로 꼽힌 작품(측정 주·4주 창 기준)은 9.7%(3/31)로 전체보다 낮습니다.</p>
+    <p class="fact-line">GenRank 8개 질문에서 AI 6곳이 추천한 한국 드라마 <strong>{stats["dramas_total"]}편</strong> — 한국어 위키백과에서 회차 수를 확인한 <strong>{stats["wiki_overnight_calculable"]}편</strong> 중 23:00 시작·기상 07:00에 밤새 끝나는 건 <strong>{stats["wiki_overnight_possible"]}편({stats["wiki_overnight_rate_pct"]}%)</strong>뿐입니다. {assumed_txt}</p>
     <p class="fact-src">기준: 23:00 시작 · 기상 07:00(8시간) · 쉬는 시간 0분 · 1화 길이는 위키백과 표기·수동 정정 분량(분량 미확인 {stats["wiki"]["episodes_only_effective"]}편은 60분 가정) · 측정 주 {WEEK} ({WINDOW_FROM}~{WINDOW_TO} 4주 집계) · GenRank 한국어 인덱스 질문 8개 · 한국어 위키백과 표기 · <strong>{ATTRIBUTION}</strong> · <a href="{GENRANK_Q_BASE + PRIMARY_Q}" rel="noopener" target="_blank">원 질문 페이지</a></p>
   </section>
 
@@ -901,7 +890,6 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
 {mismatch_html}
     </div>
     {season_html}
-    {nights_strip_html}
     <details class="match-details"><summary>일치한 {aw["match"]}편 보기</summary><div class="pill-row">{match_chips}</div></details>
   </section>
 
@@ -923,7 +911,7 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
         <div class="ott-chips" id="ott-chips">{ott_chips_html}<button type="button" class="chip chip-small" id="ott-clear" hidden>플랫폼·채널 필터 지우기</button></div>
         <div class="search-row">
           <label class="sr-only" for="search">드라마 제목 검색</label>
-          <input class="search-input" type="search" id="search" placeholder="예: 더 글로리" autocomplete="off">
+          <input class="search-input" type="search" id="search" placeholder="드라마 제목 검색" autocomplete="off">
         </div>
       </div>
     </div>
@@ -954,6 +942,7 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
       <li><strong>분량 범위·다시즌</strong>: ‘60~70분’ 같은 범위는 중간값으로 계산하고 원문은 wiki_note 에 남겼습니다. ‘2시간 40분 (2회 분량)’은 회당으로 환산했습니다. 다시즌(킹덤 13화·더 글로리 파트 16부작·오징어 게임 22화·D.P. 12화)은 전체 회차를 기준으로 하고 시즌1 회차를 함께 적었습니다.</li>
       <li><strong>AI 회차 수</strong>: 각 모델 답변 원문의 ‘N부작’만 읽되, 같은 문장에 다른 드라마 이름도 나오면 귀속할 수 없어 세지 않습니다. 위키백과와 단일 시즌·단일 값으로 비교 가능한 {aw["comparable"]}편 중 불일치 {aw["mismatch"]}편(참교육 AI 7 vs 위키 10 · 소년심판 AI 6 vs 위키 10)만 위 교차검증 영역에 적었습니다.</li>
       <li><strong>계산</strong>: 1화 길이는 위키 표기·수동 정정 분량이 있으면 그 값을 기본으로 쓰고(위 기준에서 끄고 45/50/60/70분 중 선택 가능), 없으면 60분 가정입니다. 시작 시각 기본 23:00, 쉬는 시간 0분, 기상 07:00. 플랫폼·채널은 답변 원문 같은 문장에 이름이 나온 경우만 붙였습니다(실제 시청 가능 여부 아님)({stats["dramas_with_any_ott"]}편).</li>
+      <li><strong>실패 상태 매트릭스</strong>: 오프라인·네트워크 차단 시 정적 스냅샷으로 즉시 표시 · 저장 차단 시 안내 후 메모리로만 동작 · 폰트 실패 시 시스템 세리프 폴백 · Canvas 실패 시 텍스트 대체 안내 · 빈 검색 결과 안내 · 잘못된 주소는 404 페이지에서 홈으로 안내. 측정 주 {WEEK}와 캐시 버전을 화면에 표시합니다.</li>
       <li><strong>공유 카드·캘린더</strong>: 결과 카드 PNG와 .ics 파일에는 {ATTRIBUTION}와 128june.github.io/hanbam 주소가 들어갑니다. {WIKI_NOTE}.</li>
     </ul>
   </section>
@@ -1664,8 +1653,6 @@ def main() -> int:
     (DOCS / "assets").mkdir(exist_ok=True)
     shutil.copyfile(SITE_DIR / "style.css", DOCS / "assets" / "style.css")
     shutil.copyfile(SITE_DIR / "app.js", DOCS / "assets" / "app.js")
-    (DOCS / "assets" / "fonts").mkdir(exist_ok=True)
-    shutil.copyfile(SITE_DIR / "fonts" / "noto-serif-kr-700.woff2", DOCS / "assets" / "fonts" / "noto-serif-kr-700.woff2")
 
     # 질문 페이지·드라마 페이지의 이전 산출물 정리(드라마 수가 바뀌었을 때 묵은 페이지가 남지 않게)
     for sub in ("d", "q"):

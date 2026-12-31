@@ -538,7 +538,7 @@
   }
 
   function drawCard(canvas, d, res) {
-    const W = 1080, H = 1080;
+    const W = 1080, H = 1920;
     canvas.width = W; canvas.height = H;
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('canvas 2d context unavailable');
@@ -621,14 +621,31 @@
     ctx.fillText(crit, 64, 930);
     ctx.fillText(srcLine(d), 64, 962);
 
+    ctx.fillStyle = '#ffd9a6'; ctx.font = '800 34px ' + SANS;
+    ctx.fillText('— 밤의 영수증 —', 64, 1060);
+    ctx.fillStyle = '#dfe7fb'; ctx.font = '500 32px ' + SANS;
+    const nights = (res.total / 480).toFixed(2);
+    const debt = Math.max(0, Math.round((res.endAbs - (state.wakeMin + 1440)) / 60 * 10) / 10);
+    const rows = [
+      ['작품', d.short_name + ' ' + d.episodes + '부작'],
+      ['AI 추천', '6곳 중 ' + d.models_count + '곳'],
+      ['필요한 밤', nights + '밤 (한 밤 = 8시간)'],
+      ['수면 부채', debt > 0 ? debt + '시간' : '없음'],
+      ['환불', '불가 — 내일 일정은 그대로']
+    ];
+    rows.forEach(function (r, i) {
+      const y = 1140 + i * 76;
+      ctx.fillStyle = '#93a2c4'; ctx.fillText(r[0], 64, y);
+      ctx.fillStyle = '#ffffff'; ctx.textAlign = 'right'; ctx.fillText(r[1], W - 64, y); ctx.textAlign = 'left';
+    });
     ctx.strokeStyle = 'rgba(150,172,226,0.25)'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(64, 984); ctx.lineTo(W - 64, 984); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(64, 1560); ctx.lineTo(W - 64, 1560); ctx.stroke();
 
     ctx.fillStyle = '#ffd9a6'; ctx.font = '800 32px ' + SANS;
-    ctx.fillText(ATTRIBUTION, 64, 1034);
+    ctx.fillText(ATTRIBUTION, 64, 1640);
     ctx.fillStyle = '#aebbd9'; ctx.font = '600 26px ' + SANS;
     ctx.textAlign = 'right';
-    ctx.fillText('128june.github.io/hanbam', W - 64, 1034);
+    ctx.fillText('128june.github.io/hanbam', W - 64, 1640);
     ctx.textAlign = 'left';
 
     canvas.setAttribute('aria-label', cardLines(d, res).join(' / '));
@@ -651,7 +668,7 @@
       a.href = url; a.download = fname;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-      showActionMsg('결과 카드 PNG(1080×1080)를 내려받았어요 — ' + ATTRIBUTION + ' 표기 포함', false);
+      showActionMsg('밤의 영수증 PNG(1080×1920)를 내려받았어요 — ' + ATTRIBUTION + ' 표기 포함', false);
     } catch (err) { showCardError('이 브라우저에서는 파일을 내려받지 못했어요.'); }
   }
 
@@ -727,10 +744,26 @@
       'URL:' + detailUrl,
       'LOCATION:128june.github.io/hanbam',
       'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEscape('밤샘 정주행 시작: ' + d.short_name + ' ' + d.episodes + '부작'), 'TRIGGER:PT0M', 'END:VALARM',
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEscape('수면 계약: 여기서 끊고 자세요 — ' + d.short_name), 'TRIGGER;RELATED=END:PT0M', 'END:VALARM',
       'END:VEVENT', 'END:VCALENDAR'
     ];
     return lines.map(foldIcsLine).join('\r\n') + '\r\n';
   }
+
+  document.querySelectorAll('.contract-chip').forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      const wake = +chip.dataset.wake, sleep = +chip.dataset.sleep, prep = +chip.dataset.prep;
+      const d = bySlug[state.slug], res = state.lastRes;
+      const stopAbs = wake + 1440 - sleep - prep;
+      const latestStart = stopAbs - (res ? res.total : 0);
+      const msg = document.getElementById('contract-msg');
+      if (msg && d && res) {
+        const epMin = res.epMin || 60;
+        const eps = Math.max(0, Math.floor((stopAbs - state.startMin) / (epMin + state.breakMin)));
+        msg.textContent = chip.textContent + ' 계약: ' + (latestStart < state.startMin ? '오늘 밤 완주는 계약 위반, ' : '늦어도 ' + fmtClock(((latestStart % 1440) + 1440) % 1440) + ' 시작, ') + ' + fmtClock(((stopAbs % 1440) + 1440) % 1440) + '에 중단 (' + Math.min(eps, d.episodes) + '화까지). .ics에 중단 알람이 들어갑니다.';
+      }
+    });
+  });
 
   function downloadIcs() {
     const d = bySlug[state.slug], res = state.lastRes;
