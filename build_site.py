@@ -745,8 +745,8 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
         {dial_svg(hour_deg, minute_deg)}
         <div class="hero-col">
           <h1 class="hero-lede" id="hero-title">금요일 밤 11시 — 밤새 정주행, 밤 안에 끝날까?</h1>
-          <p class="hero-fact">AI가 추천한 {stats["dramas_total"]}편 중, 위키백과에서 회차를 확인한 {stats["wiki_overnight_calculable"]}편에서 밤새 끝나는 건 <strong>{wiki_poss}편({stats["wiki_overnight_rate_pct"]}%)</strong>뿐입니다. {assumed_txt}</p>
-          <p class="hero-audit">AI 추천 감사 — 스릴러 {thr["overnight_rate_wiki_pct"]:.1f}%는 끝나지만 로코는 {rom["overnight_possible_wiki"]}/{rom["calculable_wiki"]}편. AI별 밤샘률은 {model_worst_txt}~{model_best_txt}로 갈리고, AI 답변에서 1위로 꼽힌 작품(측정 주·4주 창 기준)의 밤샘률은 9.7%(3/31)로 전체 10.5%보다 낮습니다.</p>
+          <p class="hero-fact">AI가 추천한 {stats["dramas_total"]}편 중, 위키백과에서 회차를 확인한 {stats["wiki_overnight_calculable"]}편에서 밤새 끝나는 건 <strong>{wiki_poss}편({stats["wiki_overnight_rate_pct"]}%)</strong>뿐입니다. AI 답변에서 1위로 꼽힌 작품(측정 주·4주 창 기준)은 9.7%(3/31)로 전체보다 낮습니다.</p>
+          <p class="hero-audit">AI 추천 감사 — 스릴러 {thr["overnight_rate_wiki_pct"]:.1f}%는 끝나지만 로코는 {rom["overnight_possible_wiki"]}/{rom["calculable_wiki"]}편. AI별 밤샘률은 {model_worst_txt}~{model_best_txt}로 갈립니다.</p>
           <p class="hero-meta">측정 주 {WEEK} · 매주 월요일 새 측정 주로 다시 계산 · 출처: GenRank.com</p>
           <p class="ep-line"><strong id="ep-now">1화</strong> / <span id="ep-total">{default["episodes"]}화</span> · <span id="ep-status">정주행 전</span></p>
           <div class="ep-strip" id="ep-strip" aria-hidden="true" style="grid-template-columns: repeat({default["episodes"]}, minmax(0, 1fr))">{ticks}</div>
@@ -814,7 +814,7 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
   </section>
 
   <section class="fact" aria-label="핵심 사실">
-    <p class="fact-line">GenRank 8개 질문에서 AI 6곳이 추천한 한국 드라마 <strong>{stats["dramas_total"]}편</strong> — 한국어 위키백과에서 회차 수를 확인한 <strong>{stats["wiki_overnight_calculable"]}편</strong> 중 23:00 시작·기상 07:00에 밤새 끝나는 건 <strong>{stats["wiki_overnight_possible"]}편({stats["wiki_overnight_rate_pct"]}%)</strong>뿐입니다. {assumed_txt}</p>
+    <p class="fact-line">GenRank 8개 질문에서 AI 6곳이 추천한 한국 드라마 <strong>{stats["dramas_total"]}편</strong> — 한국어 위키백과에서 회차 수를 확인한 <strong>{stats["wiki_overnight_calculable"]}편</strong> 중 23:00 시작·기상 07:00에 밤새 끝나는 건 <strong>{stats["wiki_overnight_possible"]}편({stats["wiki_overnight_rate_pct"]}%)</strong>뿐입니다. AI 답변에서 1위로 꼽힌 작품(측정 주·4주 창 기준)은 9.7%(3/31)로 전체보다 낮습니다.</p>
     <p class="fact-src">기준: 23:00 시작 · 기상 07:00(8시간) · 쉬는 시간 0분 · 1화 길이는 위키백과 표기·수동 정정 분량(분량 미확인 {stats["wiki"]["episodes_only_effective"]}편은 60분 가정) · 측정 주 {WEEK} ({WINDOW_FROM}~{WINDOW_TO} 4주 집계) · GenRank 한국어 인덱스 질문 8개 · 한국어 위키백과 표기 · <strong>{ATTRIBUTION}</strong> · <a href="{GENRANK_Q_BASE + PRIMARY_Q}" rel="noopener" target="_blank">원 질문 페이지</a></p>
   </section>
 
