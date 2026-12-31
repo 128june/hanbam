@@ -816,3 +816,14 @@ body { font-variant-numeric: tabular-nums; }
 .run-btn:active, .primary-btn:active { transform: translate(2px,2px); box-shadow: 2px 2px 0 rgba(255,176,87,.35); }
 .sec-eyebrow { letter-spacing: .18em; text-transform: uppercase; }
 .card { box-shadow: none; }
+
+/* design pass 7: list cap, min type, flat analysis sections */
+.list-more { display: block; margin: 18px auto 4px; padding: 12px 28px; font-size: 15px; }
+.card-meta, .card-tags, .src-badge, .card-links a { font-size: 13px; }
+#genres, #ai-scoreboard, #crosscheck { border: none; border-radius: 0; }
+
+/* design pass 8: elevation by surface lightness */
+.panel { border-color: rgba(255,255,255,.08); }
+.card { background: rgba(255,255,255,.035); border-color: rgba(255,255,255,.07); }
+.card.is-overnight { background: linear-gradient(180deg, rgba(87,230,184,.12), rgba(255,255,255,.03)); }
+small, .hint, .sec-sub, .g-name em { font-size: 13px; }

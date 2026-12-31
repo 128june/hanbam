@@ -920,6 +920,7 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
     <div class="cards" id="cards">
 {cards_html}
     </div>
+    <button type="button" class="ghost-btn list-more" id="list-more">더 보기</button>
     <p class="empty" id="list-empty" hidden>조건에 맞는 드라마가 없어요. <button type="button" class="mini-link" id="list-reset">필터·검색 초기화</button></p>
   </section>
 

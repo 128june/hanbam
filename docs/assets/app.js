@@ -76,7 +76,7 @@
     runtimeMode: 'wiki',  // 'wiki' = 위키 표기·수동 정정 분량이 있으면 사용, 'manual' = 45/50/60/70 선택
     slug: D.default_slug || (dramas[0] && dramas[0].slug),
     genre: 'all', model: null,
-    tab: 'all', ott: new Set(), query: '',
+    tab: 'all', ott: new Set(), query: '', limit: 24,
     saved: { items: Object.create(null) }, storageOk: true,
     raf: 0, running: false, stripEpisodes: -1, lastRes: null
   };
@@ -951,6 +951,7 @@
 
   function applyFilters() {
     let shown = 0;
+    let matched = 0;
     const q = state.query.trim().toLowerCase();
     dramas.forEach(function (d) {
       const card = cardsBySlug[d.slug];
@@ -963,6 +964,8 @@
       if (ok && state.model) ok = (d.named_models || []).indexOf(state.model) >= 0;
       if (ok && state.ott.size > 0) ok = d.ott.some(function (k) { return state.ott.has(k); });
       if (ok && q) ok = d.name.toLowerCase().indexOf(q) >= 0 || d.short_name.toLowerCase().indexOf(q) >= 0 || d.slug.toLowerCase().indexOf(q) >= 0;
+      if (ok) matched++;
+      if (ok && state.limit && matched > state.limit) ok = false;
       card.hidden = !ok;
       if (ok) shown++;
     });
@@ -976,6 +979,8 @@
     if (state.ott.size) parts.push(Array.from(state.ott).map(function (k) { return OTT_LABEL[k] || k; }).join('·'));
     if (q) parts.push("'" + state.query.trim() + "'");
     if (els.listStatus) els.listStatus.textContent = parts.join(' · ') + ' — ' + shown + '편 표시 중 (전체 ' + dramas.length + '편)';
+    var moreBtn = byId('list-more');
+    if (moreBtn) { moreBtn.hidden = !(state.limit && matched > shown); moreBtn.textContent = '더 보기 (' + shown + '/' + matched + '편)'; }
     if (els.listEmpty) els.listEmpty.hidden = shown !== 0;
     if (els.ottClear) els.ottClear.hidden = state.ott.size === 0;
   }
@@ -1290,7 +1295,7 @@
     }
 
     els.genreChips.forEach(function (c) {
-      c.addEventListener('click', function () { setGenre(c.dataset.genre); });
+      c.addEventListener('click', function () { state.limit = 0; setGenre(c.dataset.genre); });
     });
 
     els.runBtn.addEventListener('click', function () {
@@ -1350,7 +1355,7 @@
     }
 
     els.tabs.forEach(function (t) {
-      t.addEventListener('click', function () { state.tab = t.dataset.tab; applyFilters(); });
+      t.addEventListener('click', function () { state.limit = 0; state.tab = t.dataset.tab; applyFilters(); });
     });
 
     els.ottChips.forEach(function (c) {
@@ -1369,7 +1374,7 @@
       });
     }
     if (els.search) {
-      els.search.addEventListener('input', function () { state.query = els.search.value; applyFilters(); });
+      els.search.addEventListener('input', function () { state.limit = 0; state.query = els.search.value; applyFilters(); });
     }
     $$('.g-model-btn').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -1544,6 +1549,8 @@
     }
   };
 
+  var moreBtn0 = byId('list-more');
+  if (moreBtn0) moreBtn0.addEventListener('click', function () { state.limit = (state.limit || 24) + 48; applyFilters(); });
   init();
 })();
 
