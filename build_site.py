@@ -732,7 +732,7 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
           <h1 class="hero-lede" id="hero-title">금요일 밤 11시 — 밤새 정주행, 밤 안에 끝날까?</h1>
           <p class="hero-fact">AI가 추천한 {stats["dramas_total"]}편 중, 위키백과에서 회차를 확인한 {stats["wiki_overnight_calculable"]}편에서 밤새 끝나는 건 <strong>{wiki_poss}편({stats["wiki_overnight_rate_pct"]}%)</strong>뿐입니다. {assumed_txt}</p>
           <p class="hero-audit">AI 추천 감사 — 스릴러 {thr["overnight_rate_wiki_pct"]:.1f}%는 끝나지만 로코는 {rom["overnight_possible_wiki"]}/{rom["calculable_wiki"]}편. AI별 밤샘률은 {model_worst_txt}~{model_best_txt}로 갈립니다.</p>
-          <p class="hero-meta">측정 주 {WEEK} · 매주 월요일 새 측정 주로 다시 계산 · 출처: GenRank.com</p>
+          <p class="hero-meta">정적 스냅샷 · 런타임 API 호출 없음 · 측정 주 {WEEK} · 출처: GenRank.com</p>
           <p class="ep-line"><strong id="ep-now">1화</strong> / <span id="ep-total">{default["episodes"]}화</span> · <span id="ep-status">정주행 전</span></p>
           <div class="ep-strip" id="ep-strip" aria-hidden="true" style="grid-template-columns: repeat({default["episodes"]}, minmax(0, 1fr))">{ticks}</div>
         </div>
