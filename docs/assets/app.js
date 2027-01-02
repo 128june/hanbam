@@ -3,34 +3,62 @@
 (function () {
   'use strict';
 
-  const DATA_EL = document.getElementById('hanbam-data');
+  const DATA_EL = document.getElementById('hanbam-fallback') || document.getElementById('hanbam-data');
   if (!DATA_EL) return;
 
   let D = null;
-  try { D = JSON.parse(DATA_EL.textContent); } catch (e) { fatal('데이터를 불러오지 못했어요. 이 페이지는 정적 스냅샷이라 보통 즉시 표시됩니다. 새로고침해도 같으면 잠시 뒤 다시 열어 주세요.'); return; }
+  try { D = JSON.parse(DATA_EL.textContent); } catch (e) { fatal('초기 시계 데이터를 불러오지 못했어요. 새로고침해도 같으면 잠시 뒤 다시 열어 주세요.'); return; }
   if (!D || !Array.isArray(D.dramas)) { fatal('시계 데이터 형식이 올바르지 않아요.'); return; }
 
-  const C = D.constants || {};
+  const FALLBACK_PAYLOAD = D;
+  const CATALOG_URL = './data/dramas.json';
+  const FETCH_SLOW_MS = 3000;
+  const FETCH_TIMEOUT_MS = 5000;
+
+  let C = D.constants || {};
   const WAKE_ABS = Number(C.wake_abs) || 1860;         // 시작한 날 다음 날 07:00
   const DEFAULT_START = Number(C.default_start) || 1380; // 23:00
   const DEFAULT_BREAK = 0;
+  const DEFAULT_MIN_SLEEP = 240;                       // 기본 최소 확보 수면 4시간
   const ATTRIBUTION = C.attribution || '출처: GenRank.com';
   const SITE = C.site || 'https://128june.github.io/hanbam';
   const STORAGE_KEY = 'hanbam.saved.v1';
   const PROFILE_KEY = 'hanbam.profile.v1';
+  const LIVE_TIMER_KEY = 'hanbam_live_timer_v1';
   const WIKI_BASE = 'https://ko.wikipedia.org/wiki/';
 
-  const dramas = D.dramas;
-  const questions = D.questions || [];
+  let dramas = D.dramas;
+  let questions = D.questions || [];
   const qBySlug = Object.create(null);
   const qLabel = Object.create(null);
-  questions.forEach(function (x) { qBySlug[x.slug] = x; qLabel[x.slug] = x.chip; });
-
   const bySlug = Object.create(null);
   const cardsBySlug = Object.create(null);
   const OTT_LABEL = Object.create(null);
-  (D.ott || []).forEach(function (o) { OTT_LABEL[o.key] = o.label; });
-  dramas.forEach(function (d) { bySlug[d.slug] = d; });
+
+  function safeHttpUrl(raw) {
+    if (!raw || typeof raw !== 'string') return '#';
+    const trimmed = raw.trim();
+    try {
+      const u = new URL(trimmed, window.location.href);
+      if (u.protocol === 'https:' || u.protocol === 'http:') return trimmed;
+    } catch (e) { /* ignore */ }
+    return '#';
+  }
+
+  function indexPayload(payload) {
+    D = payload;
+    C = payload.constants || C || {};
+    dramas = Array.isArray(payload.dramas) ? payload.dramas : [];
+    questions = Array.isArray(payload.questions) ? payload.questions : [];
+    Object.keys(qBySlug).forEach(function (k) { delete qBySlug[k]; });
+    Object.keys(qLabel).forEach(function (k) { delete qLabel[k]; });
+    Object.keys(bySlug).forEach(function (k) { delete bySlug[k]; });
+    Object.keys(OTT_LABEL).forEach(function (k) { delete OTT_LABEL[k]; });
+    questions.forEach(function (x) { qBySlug[x.slug] = x; qLabel[x.slug] = x.chip; });
+    (payload.ott || []).forEach(function (o) { OTT_LABEL[o.key] = o.label; });
+    dramas.forEach(function (d) { bySlug[d.slug] = d; });
+  }
+  indexPayload(D);
 
   const $ = function (sel, root) { return (root || document).querySelector(sel); };
   const $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
@@ -50,6 +78,11 @@
     resultEntity: byId('result-entity-link'), resultQuestion: byId('result-question-link'),
     spanWrap: byId('spanbar-wrap'), spanStart: byId('span-start'), spanEnd: byId('span-end'), spanWake: byId('span-wake'),
     spanOk: byId('span-ok'), spanOver: byId('span-over'), spanBuffer: byId('span-buffer'),
+    mnPlan: byId('multinight-plan'), mnBadge: byId('mn-nights-badge'), mnSafeLine: byId('mn-safe-line'),
+    mnPeakLine: byId('mn-peak-line'), mnContinueLine: byId('mn-continue-line'), mnDays: byId('mn-days'),
+    mnEntityLink: byId('mn-entity-link'), mnQuestionLink: byId('mn-question-link'),
+    markDay1Btn: byId('mark-day1-done'), btnSafeIcs: byId('btn-safe-ics'),
+    liveTimerBtn: byId('live-timer-btn'), liveTimerStatus: byId('live-timer-status'),
     btnCard: byId('btn-card'), btnIcs: byId('btn-ics'), btnSaveCurrent: byId('btn-save-current'), btnPossible: byId('btn-possible'), actionMsg: byId('action-msg'), cardError: byId('card-error'),
     startRange: byId('start-range'), startOut: byId('start-out'), calcNote: byId('calc-note'),
     runtimeToggle: byId('runtime-toggle'), runtimeToggleVal: byId('runtime-toggle-val'), epMinSeg: byId('ep-min-seg'),
@@ -57,6 +90,9 @@
     tabs: $$('.tab'), ottChips: $$('.ott-chip'), ottClear: byId('ott-clear'), search: byId('search'),
     genreChips: $$('.genre-chip[data-genre]'),
     listStatus: byId('list-status'), listEmpty: byId('list-empty'), cards: byId('cards'),
+    loadingSkeleton: byId('loading-skeleton'), slowNotice: byId('slow-notice'),
+    errorBanner: byId('error-banner'), errorBannerMsg: byId('error-banner-msg'), retryFetchBtn: byId('retry-fetch-btn'),
+    corruptedBanner: byId('corrupted-url-banner'), corruptedMsg: byId('corrupted-url-msg'), resetCorruptedBtn: byId('reset-corrupted-btn'),
     savedList: byId('saved-list'), savedEmpty: byId('saved-empty'), savedCount: byId('saved-count'), savedHeadingCount: byId('saved-heading-count'),
     storageWarn: byId('storage-warning'),
     tabPossibleCount: byId('tab-possible-count'), tabOverCount: byId('tab-over-count'), tabUnknownCount: byId('tab-unknown-count'),
@@ -73,12 +109,15 @@
 
   const state = {
     startMin: DEFAULT_START, epMin: 60, breakMin: DEFAULT_BREAK, wakeMin: 420,
+    minSleepMin: DEFAULT_MIN_SLEEP, sleepContract: null,
     runtimeMode: 'wiki',  // 'wiki' = 위키 표기·수동 정정 분량이 있으면 사용, 'manual' = 45/50/60/70 선택
     slug: D.default_slug || (dramas[0] && dramas[0].slug),
     genre: 'all', model: null,
     tab: 'all', ott: new Set(), query: '', limit: 24,
     saved: { items: Object.create(null) }, storageOk: true,
-    raf: 0, running: false, stripEpisodes: -1, lastRes: null
+    catalogMode: 'loading', // 'loading' | 'full' | 'fallback'
+    urlCorrupted: false,
+    raf: 0, running: false, stripEpisodes: -1, lastRes: null, lastPlan: null, liveTimer: null
   };
 
   /* ---------------- 시간 계산 ---------------- */
@@ -238,14 +277,14 @@
     const sunT = (s.tod - 330) / 900;
     if (sunT >= 0 && sunT <= 1) {
       els.sun.style.left = (44 + sunT * 52) + '%';
-      els.sun.style.bottom = (6 + Math.sin(sunT * Math.PI) * 26) + '%';
+      els.sun.style.bottom = (14 + Math.sin(sunT * Math.PI) * 20) + '%';
       els.sun.style.opacity = String(Math.min(1, Math.min(sunT, 1 - sunT) * 12));
     } else { els.sun.style.opacity = '0'; }
 
     const moonT = s.tod >= 1170 ? (s.tod - 1170) / 630 : (s.tod + 270) / 630;
     if (moonT >= 0 && moonT <= 1) {
       els.moon.style.left = (10 + moonT * 80) + '%';
-      els.moon.style.bottom = (6 + Math.sin(moonT * Math.PI) * 26) + '%';
+      els.moon.style.bottom = (14 + Math.sin(moonT * Math.PI) * 20) + '%';
       els.moon.style.opacity = String(Math.min(1, Math.min(moonT, 1 - moonT) * 14));
     } else { els.moon.style.opacity = '0'; }
   }
@@ -315,7 +354,7 @@
     const el = els.resultSource;
     if (!el) return;
     if (d.episodes_wiki != null && d.wiki_url) {
-      el.href = d.wiki_url;
+      el.href = safeHttpUrl(d.wiki_url);
       el.textContent = d.manual_correction
         ? '위키 표기·정정 · 총 ' + d.runtime_total_min + '분 정정'
         : '위키 표기' + (d.runtime_min ? ' · 회당 ' + d.runtime_min + '분' : ' · 분량 미확인');
@@ -382,11 +421,11 @@
     els.runBtn.classList.remove('is-running');
 
     if (els.resultEntity) {
-      els.resultEntity.href = d.genrank_entity_url || ('https://www.genrank.com/ko-kr/e/' + encodeURIComponent(d.slug));
+      els.resultEntity.href = safeHttpUrl(d.genrank_entity_url || ('https://www.genrank.com/ko-kr/e/' + encodeURIComponent(d.slug)));
       els.resultEntity.setAttribute('aria-label', d.short_name + ' GenRank 원문 보기');
     }
     if (els.resultQuestion) {
-      els.resultQuestion.href = d.question_url || (C.question_url || '');
+      els.resultQuestion.href = safeHttpUrl(d.question_url || (C.question_url || ''));
       els.resultQuestion.setAttribute('aria-label', (qLabel[d.question_slug] || '질문') + ' 원 질문');
     }
     updateSourceBadge(d);
@@ -416,6 +455,7 @@
       els.runSub.textContent = '회차 정보가 없어 계산할 수 없어요';
       els.btnCard.disabled = true; els.btnIcs.disabled = true;
       setView(state.startMin, null);
+      renderMultinightPlan(d, null);
       return;
     }
 
@@ -428,8 +468,361 @@
     els.epStrip.hidden = false;
     buildStrip(d.episodes);
     fillResult(res);
+    renderMultinightPlan(d, res);
     setEpLine(1, d.episodes, '정주행 전');
     setView(state.startMin, 1, '정주행 전');
+  }
+
+  /* ---------------- P1: 밤샘 불가 89.5% 전용 안전 하차 + N박 분할 완주 플랜 ---------------- */
+  function episodeDur(d, res, idx) {
+    if (res && res.useWiki && Array.isArray(d.runtime_episode_mins) && d.runtime_episode_mins[idx] != null) {
+      return d.runtime_episode_mins[idx];
+    }
+    return res ? res.epMin : state.epMin;
+  }
+
+  function computeMultinightPlan(d, res) {
+    if (!d || !res || res.overnight || d.episodes == null) return null;
+    const contract = state.sleepContract;
+    const targetWakeMin = contract ? contract.wake : state.wakeMin;
+    const targetWakeAbs = 1440 + targetWakeMin;
+    const requiredRest = contract ? (contract.sleep + contract.prep) : state.minSleepMin;
+    const stopAbs = targetWakeAbs - requiredRest;
+    const nightlyBudget = Math.max(0, stopAbs - state.startMin);
+    const savedItem = state.saved.items[d.slug];
+    const doneEps = Math.min(d.episodes, Math.max(0, (savedItem && savedItem.progress) || 0));
+
+    const days = [];
+    let idx = doneEps;
+    let canWatchTonight = true;
+    let safetyGuard = 0;
+
+    while (idx < d.episodes && safetyGuard < d.episodes + 2) {
+      safetyGuard++;
+      const firstDur = episodeDur(d, res, idx);
+      let acc = 0;
+      let count = 0;
+      if (nightlyBudget >= firstDur) {
+        while (idx + count < d.episodes) {
+          const dur = episodeDur(d, res, idx + count);
+          const nextAcc = acc + dur + (count > 0 ? state.breakMin : 0);
+          if (nextAcc <= nightlyBudget) {
+            acc = nextAcc;
+            count++;
+          } else {
+            break;
+          }
+        }
+      } else {
+        if (days.length === 0) canWatchTonight = false;
+        acc = firstDur;
+        count = 1;
+      }
+      const fromEp = idx + 1;
+      const toEp = idx + count;
+      const endAbs = state.startMin + acc;
+      const sleepLeftMin = Math.max(0, targetWakeAbs - endAbs);
+      days.push({
+        day: days.length + 1,
+        fromEp: fromEp,
+        toEp: toEp,
+        usedMin: acc,
+        endAbs: endAbs,
+        sleepLeftMin: sleepLeftMin,
+        isFinal: toEp >= d.episodes
+      });
+      idx = toEp;
+    }
+
+    let remEps = Math.max(0, d.episodes - doneEps);
+    let remTotalMin = 0;
+    for (let i = doneEps; i < d.episodes; i++) {
+      remTotalMin += episodeDur(d, res, i) + (i > doneEps ? state.breakMin : 0);
+    }
+    const remEndAbs = state.startMin + remTotalMin;
+    const remOvernightOk = remEps > 0 && remEndAbs <= wakeAbs();
+
+    return {
+      slug: d.slug,
+      totalEps: d.episodes,
+      doneEps: doneEps,
+      remEps: remEps,
+      remTotalMin: remTotalMin,
+      remEndAbs: remEndAbs,
+      remOvernightOk: remOvernightOk,
+      targetWakeMin: targetWakeMin,
+      targetWakeAbs: targetWakeAbs,
+      stopAbs: stopAbs,
+      requiredRest: requiredRest,
+      nightlyBudget: nightlyBudget,
+      canWatchTonight: canWatchTonight,
+      contractLabel: contract ? contract.label : null,
+      days: days,
+      day1: days[0] || null
+    };
+  }
+
+  function renderMultinightPlan(d, res) {
+    if (!els.mnPlan) return;
+    const plan = computeMultinightPlan(d, res);
+    state.lastPlan = plan;
+    if (!plan) {
+      els.mnPlan.hidden = true;
+      return;
+    }
+    els.mnPlan.hidden = false;
+
+    const wakeStr = fmtClock(plan.targetWakeMin);
+    const completed = plan.doneEps >= plan.totalEps;
+
+    if (els.mnBadge) {
+      if (completed) {
+        els.mnBadge.textContent = '완주 완료';
+      } else {
+        els.mnBadge.textContent = (plan.doneEps > 0 ? '남은 ' : '') + plan.days.length + '박 분할'
+          + (plan.contractLabel ? ' · ' + plan.contractLabel : '');
+      }
+    }
+
+    if (els.mnSafeLine) {
+      els.mnSafeLine.textContent = '';
+      if (completed) {
+        els.mnSafeLine.textContent = '완주 완료! ' + d.short_name + ' ' + plan.totalEps + '화를 모두 기록했어요.';
+      } else if (!plan.canWatchTonight && plan.day1) {
+        els.mnSafeLine.textContent = fmtClock(state.startMin) + ' 시작 기준으로는 1화만 봐도 취침 한계('
+          + fmtClock(plan.stopAbs) + ')를 넘겨요. 내일 ' + fmtClock(DEFAULT_START) + ' 시작을 추천합니다.';
+      } else if (plan.day1) {
+        const strong = document.createElement('strong');
+        strong.textContent = plan.day1.toEp + '화 끝(' + fmtClock(plan.day1.endAbs) + ')';
+        els.mnSafeLine.appendChild(document.createTextNode('오늘 밤 '));
+        els.mnSafeLine.appendChild(strong);
+        els.mnSafeLine.appendChild(document.createTextNode(
+          '에서 하차해야 ' + wakeStr + ' 기상 사수 (남은 수면 ' + fmtDuration(plan.day1.sleepLeftMin) + ')'
+        ));
+      }
+    }
+
+    if (els.mnEntityLink) {
+      els.mnEntityLink.href = safeHttpUrl(d.genrank_entity_url || ('https://www.genrank.com/ko-kr/e/' + encodeURIComponent(d.slug)));
+      els.mnEntityLink.setAttribute('aria-label', d.short_name + ' GenRank 원문 보기');
+    }
+    if (els.mnQuestionLink) {
+      els.mnQuestionLink.href = safeHttpUrl(d.question_url || (C.question_url || ''));
+      els.mnQuestionLink.setAttribute('aria-label', (qLabel[d.question_slug] || '질문') + ' 원 질문 보기');
+    }
+
+    if (els.mnPeakLine) {
+      if (res && res.useWiki && Array.isArray(d.runtime_episode_mins) && d.runtime_episode_mins.length > 0) {
+        let maxMin = -1, peakEp = 1, minMin = Infinity, minEp = 1;
+        d.runtime_episode_mins.forEach(function (m, i) {
+          if (m > maxMin) { maxMin = m; peakEp = i + 1; }
+          if (m < minMin) { minMin = m; minEp = i + 1; }
+        });
+        const diffTxt = maxMin > minMin ? (' (최단 ' + minEp + '화 ' + minMin + '분 대비 +' + (maxMin - minMin) + '분)') : '';
+        els.mnPeakLine.textContent = '지뢰 회차 경고 · 최장 회차: ' + peakEp + '화 ' + maxMin + '분' + diffTxt;
+        els.mnPeakLine.hidden = false;
+      } else {
+        els.mnPeakLine.hidden = true;
+        els.mnPeakLine.textContent = '';
+      }
+    }
+
+    if (els.mnContinueLine) {
+      if (plan.doneEps > 0 && !completed) {
+        els.mnContinueLine.hidden = false;
+        els.mnContinueLine.classList.toggle('is-multi', !plan.remOvernightOk);
+        if (plan.remOvernightOk) {
+          els.mnContinueLine.textContent = '이어달리기 (' + plan.doneEps + '화 완료) · 내일 밤 남은 ' + plan.remEps + '화: '
+            + fmtClock(state.startMin) + '→' + fmtClock(plan.remEndAbs) + ' (기상 ' + fmtClock(state.wakeMin) + ' 전 1박 완주 가능!)';
+        } else {
+          els.mnContinueLine.textContent = '이어달리기 (' + plan.doneEps + '화 완료) · 내일 밤 남은 ' + plan.remEps + '화: '
+            + fmtClock(state.startMin) + '→' + dayWordOf(state.startMin, plan.remEndAbs) + ' ' + koreanTime(plan.remEndAbs)
+            + ' (1박 완주 불가 · 남은 ' + plan.days.length + '박 분할)';
+        }
+      } else {
+        els.mnContinueLine.hidden = true;
+        els.mnContinueLine.textContent = '';
+      }
+    }
+
+    if (els.mnDays) {
+      els.mnDays.innerHTML = '';
+      const maxVisible = 6;
+      const showDays = plan.days.length > maxVisible
+        ? plan.days.slice(0, maxVisible - 1).concat([plan.days[plan.days.length - 1]])
+        : plan.days;
+      showDays.forEach(function (day, idx) {
+        if (plan.days.length > maxVisible && idx === maxVisible - 1) {
+          const gap = document.createElement('li');
+          gap.className = 'mn-day is-gap';
+          gap.textContent = '… 중간 ' + (plan.days.length - maxVisible) + '박 동일 패턴';
+          els.mnDays.appendChild(gap);
+        }
+        const li = document.createElement('li');
+        li.className = 'mn-day' + (day.day === 1 ? ' is-today' : '') + (day.isFinal ? ' is-final' : '');
+        const lbl = document.createElement('span');
+        lbl.className = 'mn-d-lbl';
+        lbl.textContent = day.day + '일차';
+        const eps = document.createElement('span');
+        eps.className = 'mn-d-eps';
+        eps.textContent = day.fromEp === day.toEp ? (day.fromEp + '화') : (day.fromEp + '~' + day.toEp + '화');
+        const tm = document.createElement('span');
+        tm.className = 'mn-d-time';
+        tm.textContent = fmtClock(state.startMin) + '→' + fmtClock(day.endAbs) + (day.isFinal ? ' · 완주' : '');
+        li.appendChild(lbl); li.appendChild(eps); li.appendChild(tm);
+        els.mnDays.appendChild(li);
+      });
+    }
+
+    if (els.markDay1Btn) {
+      if (completed) {
+        els.markDay1Btn.textContent = '진도 초기화 (0화부터)';
+        els.markDay1Btn.dataset.nextProgress = '0';
+      } else if (plan.day1) {
+        els.markDay1Btn.textContent = plan.doneEps === 0
+          ? ('1일차 ' + plan.day1.toEp + '화 완료 표시')
+          : ('다음 일차 ' + plan.day1.toEp + '화 완료 표시');
+        els.markDay1Btn.dataset.nextProgress = String(plan.day1.toEp);
+      }
+    }
+    if (els.btnSafeIcs) {
+      els.btnSafeIcs.disabled = completed || !plan.day1;
+    }
+    if (els.liveTimerBtn) {
+      els.liveTimerBtn.disabled = completed || !plan.day1;
+    }
+    renderLiveTimer();
+  }
+
+  function readLiveTimer() {
+    try {
+      const raw = window.localStorage.getItem(LIVE_TIMER_KEY);
+      if (!raw) return null;
+      const obj = JSON.parse(raw);
+      if (!obj || typeof obj !== 'object' || !obj.slug || !isFinite(Number(obj.startedAt)) || !isFinite(Number(obj.stopAbsMin))) return null;
+      return {
+        slug: String(obj.slug),
+        startedAt: Number(obj.startedAt),
+        safeEp: Math.max(1, Math.floor(Number(obj.safeEp) || 1)),
+        stopAbsMin: Number(obj.stopAbsMin)
+      };
+    } catch (e) {
+      markStorageBlocked();
+      return null;
+    }
+  }
+
+  function persistLiveTimer(timer) {
+    if (!state.storageOk) return;
+    try {
+      if (!timer) window.localStorage.removeItem(LIVE_TIMER_KEY);
+      else window.localStorage.setItem(LIVE_TIMER_KEY, JSON.stringify(timer));
+    } catch (e) {
+      markStorageBlocked();
+    }
+  }
+
+  function renderLiveTimer() {
+    const btn = els.liveTimerBtn;
+    const box = els.liveTimerStatus;
+    if (!btn || !box) return;
+    const t = state.liveTimer;
+    const active = !!(t && t.slug === state.slug);
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    btn.textContent = active ? '하차 타이머 끄기' : '지금 1화 시작 · 하차 타이머';
+    if (!active) {
+      box.hidden = true;
+      box.textContent = '';
+      box.classList.remove('is-over');
+      return;
+    }
+    const stopTod = wrapDay(t.stopAbsMin);
+    const startDt = new Date(t.startedAt);
+    const target = new Date(startDt.getFullYear(), startDt.getMonth(), startDt.getDate(), Math.floor(stopTod / 60), stopTod % 60, 0, 0);
+    if (target.getTime() <= t.startedAt) target.setDate(target.getDate() + 1);
+    const diffMs = target.getTime() - Date.now();
+    box.hidden = false;
+    if (diffMs <= 0) {
+      box.classList.add('is-over');
+      box.textContent = '안전 하차 시각을 지났어요 — 이번 화 끝나면 멈추세요';
+    } else {
+      const remMin = Math.max(1, Math.ceil(diffMs / 60000));
+      box.classList.remove('is-over');
+      box.textContent = '지금 시청 중 · 안전 하차 ' + fmtClock(t.stopAbsMin) + ' (' + t.safeEp + '화 끝)까지 ' + fmtDuration(remMin) + ' 남음';
+    }
+  }
+
+  function toggleLiveTimer() {
+    const d = bySlug[state.slug], plan = state.lastPlan;
+    if (state.liveTimer && state.liveTimer.slug === state.slug) {
+      state.liveTimer = null;
+      persistLiveTimer(null);
+      renderLiveTimer();
+      showActionMsg('실시간 안전 하차 타이머를 껐어요.', false);
+      return;
+    }
+    if (!d || !plan || !plan.day1) return;
+    state.liveTimer = {
+      slug: d.slug,
+      startedAt: Date.now(),
+      safeEp: plan.day1.toEp,
+      stopAbsMin: plan.day1.endAbs
+    };
+    persistLiveTimer(state.liveTimer);
+    renderLiveTimer();
+    showActionMsg('실시간 안전 하차 타이머를 켰어요 — ' + fmtClock(plan.day1.endAbs) + ' (' + plan.day1.toEp + '화 끝) 기준', false);
+  }
+
+  function buildSafeStopIcs(d, res, plan) {
+    if (!d || !res || !plan || !plan.day1) return '';
+    const day1 = plan.day1;
+    const now = new Date();
+    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+    const startDt = new Date(midnight.getTime() + state.startMin * 60000);
+    const endDt = new Date(startDt.getTime() + day1.usedMin * 60000);
+    const detailUrl = SITE + d.detail_path;
+    const epRange = day1.fromEp === day1.toEp ? (day1.fromEp + '화') : (day1.fromEp + '~' + day1.toEp + '화');
+    const summary = '안전 하차 알람: ' + d.short_name + ' ' + epRange + ' (' + fmtClock(day1.endAbs) + ' 취침)';
+    const desc = [
+      '오늘 밤 ' + day1.toEp + '화 끝(' + fmtClock(day1.endAbs) + ')에서 하차 — 기상 ' + fmtClock(plan.targetWakeMin) + ' 사수 (남은 수면 ' + fmtDuration(day1.sleepLeftMin) + ')',
+      '전체 ' + plan.days.length + '박 분할 플랜 중 1일차 (' + epRange + ' / 총 ' + d.episodes + '부작)',
+      srcLine(d),
+      ATTRIBUTION + ' · ' + detailUrl,
+      '원 질문: ' + (d.question_url || C.question_url || 'https://www.genrank.com/ko-kr/q/tv-kdramas-best-general')
+    ].join('\n');
+    const lines = [
+      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//HANBAM//안전 하차 플래너//KO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+      'BEGIN:VTIMEZONE', 'TZID:Asia/Seoul', 'BEGIN:STANDARD', 'DTSTART:19500101T000000', 'TZOFFSETFROM:+0900', 'TZOFFSETTO:+0900', 'TZNAME:KST', 'END:STANDARD', 'END:VTIMEZONE',
+      'BEGIN:VEVENT',
+      'UID:hanbam-safe-' + encodeURIComponent(d.slug) + '-' + toIcsUtc(startDt) + '@128june.github.io',
+      'DTSTAMP:' + toIcsUtc(new Date()),
+      'DTSTART:' + toIcsUtc(startDt),
+      'DTEND:' + toIcsUtc(endDt),
+      'SUMMARY:' + icsEscape(summary),
+      'DESCRIPTION:' + icsEscape(desc),
+      'URL:' + detailUrl,
+      'LOCATION:128june.github.io/hanbam',
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEscape('안전 하차 시각: ' + d.short_name + ' ' + day1.toEp + '화 끝! 지금 자야 ' + fmtClock(plan.targetWakeMin) + ' 기상 사수'), 'TRIGGER;RELATED=END:PT0M', 'END:VALARM',
+      'END:VEVENT', 'END:VCALENDAR'
+    ];
+    return lines.map(foldIcsLine).join('\r\n') + '\r\n';
+  }
+
+  function downloadSafeStopIcs() {
+    const d = bySlug[state.slug], res = state.lastRes, plan = state.lastPlan;
+    if (!d || !res || !plan || !plan.day1) return;
+    try {
+      const ics = buildSafeStopIcs(d, res, plan);
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'hanbam-safe-stop-' + d.slug + '.ics';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      showActionMsg('안전 하차 알람(.ics)을 내려받았어요 — 오늘 밤 ' + plan.day1.toEp + '화 끝(' + fmtClock(plan.day1.endAbs) + ') 취침 알람 포함', false);
+    } catch (err) {
+      showActionMsg('이 브라우저에서는 안전 하차 알람 파일을 만들지 못했어요.', true);
+    }
   }
 
   /* ---------------- 시뮬레이션 ---------------- */
@@ -496,7 +889,7 @@
     state.raf = requestAnimationFrame(frame);
   }
 
-  /* ---------------- 공유 결과 카드 (1080×1080 PNG) ---------------- */
+  /* ---------------- 공유 결과 카드 (1080×1920 PNG) ---------------- */
   function fitFont(ctx, text, weight, family, size, maxWidth) {
     let s = size;
     while (s > 20) {
@@ -682,7 +1075,8 @@
         if (!blob) { showCardError('브라우저가 이미지를 만들지 못했어요. 화면을 캡처해 주세요.'); return; }
         const fname = 'hanbam-' + d.slug + '.png';
         const file = (typeof File !== 'undefined') ? new File([blob], fname, { type: 'image/png' }) : null;
-        if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        const isCoarsePointer = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+        if (isCoarsePointer && file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
           navigator.share({
             files: [file],
             title: '한 밤 (HANBAM) — ' + d.short_name,
@@ -753,14 +1147,25 @@
   document.querySelectorAll('.contract-chip').forEach(function (chip) {
     chip.addEventListener('click', function () {
       const wake = +chip.dataset.wake, sleep = +chip.dataset.sleep, prep = +chip.dataset.prep;
+      const label = chip.textContent.trim();
+      const same = state.sleepContract && state.sleepContract.label === label;
+      state.sleepContract = same ? null : { label: label, wake: wake, sleep: sleep, prep: prep };
+      document.querySelectorAll('.contract-chip').forEach(function (c) {
+        c.setAttribute('aria-pressed', (!same && c === chip) ? 'true' : 'false');
+      });
       const d = bySlug[state.slug], res = state.lastRes;
+      if (d && res) renderMultinightPlan(d, res);
       const stopAbs = wake + 1440 - sleep - prep;
       const latestStart = stopAbs - (res ? res.total : 0);
       const msg = document.getElementById('contract-msg');
       if (msg && d && res) {
-        const epMin = res.epMin || 60;
-        const eps = Math.max(0, Math.floor((stopAbs - state.startMin) / (epMin + state.breakMin)));
-        msg.textContent = chip.textContent + ' 계약: ' + (latestStart < state.startMin ? '오늘 밤 완주는 계약 위반, ' : '늦어도 ' + fmtClock(((latestStart % 1440) + 1440) % 1440) + ' 시작, ') + fmtClock(((stopAbs % 1440) + 1440) % 1440) + '에 중단 (' + Math.min(eps, d.episodes) + '화까지). .ics에 중단 알람이 들어갑니다.';
+        if (same) {
+          msg.textContent = '수면 계약 프리셋을 해제하고 기본 기상(' + fmtClock(state.wakeMin) + ' · 최소 수면 4시간)으로 돌아왔어요.';
+        } else {
+          const plan = state.lastPlan;
+          const eps = (plan && plan.day1) ? plan.day1.toEp : Math.max(0, Math.floor((stopAbs - state.startMin) / ((res.epMin || 60) + state.breakMin)));
+          msg.textContent = label + ' 계약: ' + (latestStart < state.startMin ? '오늘 밤 완주는 계약 위반, ' : '늦어도 ' + fmtClock(((latestStart % 1440) + 1440) % 1440) + ' 시작, ') + fmtClock(((stopAbs % 1440) + 1440) % 1440) + '에 중단 (' + Math.min(eps, d.episodes) + '화까지). .ics에 중단 알람이 들어갑니다.';
+        }
       }
     });
   });
@@ -833,9 +1238,15 @@
       seen[key] = 1;
       if (top.length < 5) top.push(pl);
     });
-    list.innerHTML = '';
+    list.textContent = '';
     if (!top.length) {
-      list.innerHTML = '<li class="genre-row model-row"><span class="g-name">지금 설정으로는 플랜이 없어요</span></li>';
+      const emptyLi = document.createElement('li');
+      emptyLi.className = 'genre-row model-row';
+      const emptySp = document.createElement('span');
+      emptySp.className = 'g-name';
+      emptySp.textContent = '지금 설정으로는 플랜이 없어요';
+      emptyLi.appendChild(emptySp);
+      list.appendChild(emptyLi);
       return;
     }
     top.forEach(function (pl) {
@@ -843,10 +1254,35 @@
       li.className = 'genre-row model-row';
       const endAbs = state.startMin + pl.filled;
       const left = avail - pl.filled;
-      li.innerHTML = '<span class="g-name"><button type="button" class="g-model-btn combo-pick" data-slug="' + pl.f.d.slug + '">' + pl.f.d.short_name + ' 완주</button>'
-        + ' → <button type="button" class="g-model-btn combo-pick" data-slug="' + pl.s.d.slug + '">' + pl.s.d.short_name + ' ' + pl.eps + '화까지</button></span>'
-        + '<span class="g-bar" aria-hidden="true"><span style="width:' + (pl.filled / avail * 100).toFixed(1) + '%"></span></span>'
-        + '<span class="g-rate"><strong>' + fmtClock(endAbs) + ' 종료</strong> · ' + fmtDuration(left) + ' 남음</span>';
+
+      const nameSp = document.createElement('span');
+      nameSp.className = 'g-name';
+      const btn1 = document.createElement('button');
+      btn1.type = 'button'; btn1.className = 'g-model-btn combo-pick';
+      btn1.dataset.slug = pl.f.d.slug;
+      btn1.textContent = pl.f.d.short_name + ' 완주';
+      const btn2 = document.createElement('button');
+      btn2.type = 'button'; btn2.className = 'g-model-btn combo-pick';
+      btn2.dataset.slug = pl.s.d.slug;
+      btn2.textContent = pl.s.d.short_name + ' ' + pl.eps + '화까지';
+      nameSp.appendChild(btn1);
+      nameSp.appendChild(document.createTextNode(' → '));
+      nameSp.appendChild(btn2);
+
+      const barSp = document.createElement('span');
+      barSp.className = 'g-bar'; barSp.setAttribute('aria-hidden', 'true');
+      const barFill = document.createElement('span');
+      barFill.style.width = (pl.filled / avail * 100).toFixed(1) + '%';
+      barSp.appendChild(barFill);
+
+      const rateSp = document.createElement('span');
+      rateSp.className = 'g-rate';
+      const strong = document.createElement('strong');
+      strong.textContent = fmtClock(endAbs) + ' 종료';
+      rateSp.appendChild(strong);
+      rateSp.appendChild(document.createTextNode(' · ' + fmtDuration(left) + ' 남음'));
+
+      li.appendChild(nameSp); li.appendChild(barSp); li.appendChild(rateSp);
       list.appendChild(li);
     });
     $$('.combo-pick', list).forEach(function (btn) {
@@ -866,11 +1302,16 @@
     const chips = byId('tonight-genres');
     if (!wrap || !chips) return;
     const genres = ['전체', '정주행', '스릴러', '로코', '힐링', '사극', '방영중', '역대', '글로벌'];
-    chips.innerHTML = genres.map(function (g) {
-      return '<button type="button" class="chip' + (g === tonightGenre ? ' on' : '') + '" data-genre="' + g + '" aria-pressed="' + (g === tonightGenre) + '">' + g + '</button>';
-    }).join('');
-    $$('button[data-genre]', chips).forEach(function (btn) {
-      btn.addEventListener('click', function () { tonightGenre = btn.dataset.genre; tonightOffset = 0; renderTonight(); });
+    chips.textContent = '';
+    genres.forEach(function (g) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip' + (g === tonightGenre ? ' on' : '');
+      btn.dataset.genre = g;
+      btn.setAttribute('aria-pressed', g === tonightGenre ? 'true' : 'false');
+      btn.textContent = g;
+      btn.addEventListener('click', function () { tonightGenre = g; tonightOffset = 0; renderTonight(); });
+      chips.appendChild(btn);
     });
     const avail = wakeAbs() - state.startMin;
     const wiki = state.runtimeMode === 'wiki';
@@ -880,8 +1321,12 @@
       const r = computeResult(d, state.startMin, state.epMin, state.breakMin, wiki);
       return r && r.total <= avail;
     });
+    wrap.textContent = '';
     if (!pool.length) {
-      wrap.innerHTML = '<p class="tab-note">지금 설정과 장르로는 밤 안에 끝나는 작품이 없어요. 기상 시각을 늦추거나 장르를 바꿔 보세요.</p>';
+      const emptyP = document.createElement('p');
+      emptyP.className = 'tab-note';
+      emptyP.textContent = '지금 설정과 장르로는 밤 안에 끝나는 작품이 없어요. 기상 시각을 늦추거나 장르를 바꿔 보세요.';
+      wrap.appendChild(emptyP);
       return;
     }
     const today = new Date();
@@ -891,26 +1336,45 @@
     const pick = pool[(seed + tonightOffset) % pool.length];
     const r = computeResult(pick, state.startMin, state.epMin, state.breakMin, wiki);
     const endAbs = state.startMin + r.total;
-    wrap.innerHTML = '<div class="tonight-pick">'
-      + '<p class="tonight-name">' + pick.short_name + '</p>'
-      + '<p class="tonight-meta">' + pick.episodes + '부작 · 총 ' + fmtDuration(r.total) + ' · ' + fmtClock(state.startMin) + ' 시작 → ' + fmtClock(endAbs) + ' 종료 · 기상 ' + fmtClock(state.wakeMin) + '까지 ' + fmtDuration(avail - r.total) + ' 남음</p>'
-      + '<p class="tonight-why">' + (pick.models_count > 0 ? 'AI 6곳 중 ' + pick.models_count + '곳이 꼽았고, ' : '이번 주 답변엔 없지만 4주 창에서 추천됐고, ') + (pick.question_chips || []).join('·') + ' 질문에 나왔어요. 밤 안에 끝나는 ' + pool.length + '편(위키 확인 ' + pool.filter(function (x) { return x.badge !== 'ai_only'; }).length + '편 + AI 원문만 ' + pool.filter(function (x) { return x.badge === 'ai_only'; }).length + '편) 중 오늘의 한 편입니다.'
-      + (pick.badge === 'ai_only' ? ' 이 작품은 AI 원문만이라 분량은 60분 가정입니다.' : '') + '</p>'
-      + '<div class="chip-row">'
-      + '<button type="button" class="chip on" id="tonight-clock">시계로 보기</button>'
-      + '<button type="button" class="chip" id="tonight-next">다른 작품</button>'
-      + '<button type="button" class="chip" id="tonight-save">내 목록에 넣기</button>'
-      + '</div></div>';
-    byId('tonight-clock').addEventListener('click', function () {
+
+    const card = document.createElement('div');
+    card.className = 'tonight-pick';
+    const pName = document.createElement('p');
+    pName.className = 'tonight-name';
+    pName.textContent = pick.short_name;
+    const pMeta = document.createElement('p');
+    pMeta.className = 'tonight-meta';
+    pMeta.textContent = pick.episodes + '부작 · 총 ' + fmtDuration(r.total) + ' · ' + fmtClock(state.startMin) + ' 시작 → ' + fmtClock(endAbs) + ' 종료 · 기상 ' + fmtClock(state.wakeMin) + '까지 ' + fmtDuration(avail - r.total) + ' 남음';
+    const pWhy = document.createElement('p');
+    pWhy.className = 'tonight-why';
+    pWhy.textContent = (pick.models_count > 0 ? 'AI 6곳 중 ' + pick.models_count + '곳이 꼽았고, ' : '이번 주 답변엔 없지만 4주 창에서 추천됐고, ')
+      + (pick.question_chips || []).join('·') + ' 질문에 나왔어요. 밤 안에 끝나는 ' + pool.length
+      + '편(위키 확인 ' + pool.filter(function (x) { return x.badge !== 'ai_only'; }).length
+      + '편 + AI 원문만 ' + pool.filter(function (x) { return x.badge === 'ai_only'; }).length
+      + '편) 중 오늘의 한 편입니다.'
+      + (pick.badge === 'ai_only' ? ' 이 작품은 AI 원문만이라 분량은 60분 가정입니다.' : '');
+
+    const actions = document.createElement('div');
+    actions.className = 'chip-row';
+    const bClock = document.createElement('button');
+    bClock.type = 'button'; bClock.className = 'chip on'; bClock.id = 'tonight-clock'; bClock.textContent = '시계로 보기';
+    bClock.addEventListener('click', function () {
       setSlug(pick.slug, true);
       const clock = byId('clock');
       if (clock) clock.scrollIntoView({ behavior: 'smooth' });
     });
-    byId('tonight-next').addEventListener('click', function () { tonightOffset += 1; renderTonight(); });
-    byId('tonight-save').addEventListener('click', function () {
+    const bNext = document.createElement('button');
+    bNext.type = 'button'; bNext.className = 'chip'; bNext.id = 'tonight-next'; bNext.textContent = '다른 작품';
+    bNext.addEventListener('click', function () { tonightOffset += 1; renderTonight(); });
+    const bSave = document.createElement('button');
+    bSave.type = 'button'; bSave.className = 'chip'; bSave.id = 'tonight-save'; bSave.textContent = '내 목록에 넣기';
+    bSave.addEventListener('click', function () {
       toggleSaved(pick.slug);
       renderTonight();
     });
+    actions.appendChild(bClock); actions.appendChild(bNext); actions.appendChild(bSave);
+    card.appendChild(pName); card.appendChild(pMeta); card.appendChild(pWhy); card.appendChild(actions);
+    wrap.appendChild(card);
   }
 
   function refreshListDynamics() {
@@ -1011,7 +1475,11 @@
     parts.push(tabName);
     if (state.ott.size) parts.push(Array.from(state.ott).map(function (k) { return OTT_LABEL[k] || k; }).join('·'));
     if (q) parts.push("'" + state.query.trim() + "'");
-    if (els.listStatus) els.listStatus.textContent = parts.join(' · ') + ' — ' + shown + '편 표시 중 (전체 ' + dramas.length + '편)';
+    const totalCount = Number(D.total_catalog_count) || dramas.length;
+    if (els.listStatus) {
+      const prefix = state.catalogMode === 'fallback' ? '비상 스냅샷 · ' : '';
+      els.listStatus.textContent = prefix + parts.join(' · ') + ' — ' + shown + '편 표시 중 (전체 ' + (state.catalogMode === 'fallback' ? (totalCount + '편 중 ' + dramas.length + '편') : (dramas.length + '편')) + ')';
+    }
     var moreBtn = byId('list-more');
     if (moreBtn) { moreBtn.hidden = !(state.limit && matched > shown); moreBtn.textContent = '더 보기 (' + shown + '/' + matched + '편)'; }
     if (els.listEmpty) els.listEmpty.hidden = shown !== 0;
@@ -1375,7 +1843,7 @@
       });
     });
 
-    if (navigator.share && navigator.canShare) els.btnCard.textContent = '밤의 영수증 공유';
+    if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches && navigator.share && navigator.canShare) els.btnCard.textContent = '밤의 영수증 공유';
     els.btnCard.addEventListener('click', downloadCard);
     els.btnIcs.addEventListener('click', downloadIcs);
     if (els.btnPossible) {
@@ -1422,9 +1890,44 @@
     if (listReset) {
       listReset.addEventListener('click', function () {
         state.query = ''; if (els.search) els.search.value = '';
-        state.genre = 'all'; state.tab = 'all'; state.model = null; if (state.ott) state.ott.clear();
+        state.genre = 'all'; state.tab = 'all'; state.model = null; state.limit = 0;
+        if (state.ott) state.ott.clear();
+        els.ottChips.forEach(function (c) { c.setAttribute('aria-pressed', 'false'); });
+        $$('.g-model-btn').forEach(function (x) { x.classList.remove('is-active'); });
+        rebuildSelect(); rebuildQuickChips();
         applyFilters();
       });
+    }
+    if (els.markDay1Btn) {
+      els.markDay1Btn.addEventListener('click', function () {
+        const d = bySlug[state.slug];
+        if (!d || d.episodes == null) return;
+        const nextP = Math.max(0, Math.min(d.episodes, Number(els.markDay1Btn.dataset.nextProgress) || 0));
+        if (!state.saved.items[d.slug]) {
+          state.saved.items[d.slug] = { addedAt: Date.now(), watched: false, progress: 0 };
+        }
+        state.saved.items[d.slug].progress = nextP;
+        state.saved.items[d.slug].watched = nextP >= d.episodes;
+        persistSaved();
+        syncSaveButtons();
+        renderSaved();
+        renderMultinightPlan(d, state.lastRes);
+        showActionMsg(nextP === 0
+          ? (d.short_name + ' 진도를 0화로 초기화했어요.')
+          : (d.short_name + ' ' + nextP + '화 완료를 내 목록에 기록했어요 — 남은 회차를 다시 계산했습니다.'), false);
+      });
+    }
+    if (els.btnSafeIcs) {
+      els.btnSafeIcs.addEventListener('click', downloadSafeStopIcs);
+    }
+    if (els.liveTimerBtn) {
+      els.liveTimerBtn.addEventListener('click', toggleLiveTimer);
+    }
+    if (els.retryFetchBtn) {
+      els.retryFetchBtn.addEventListener('click', function () { loadCatalog(); });
+    }
+    if (els.resetCorruptedBtn) {
+      els.resetCorruptedBtn.addEventListener('click', resetCorruptedUrl);
     }
 
     document.addEventListener('click', function (ev) {
@@ -1463,6 +1966,7 @@
           delete state.saved.items[slug];
         } else { return; }
         persistSaved(); renderSaved(); syncSaveButtons();
+        if (slug === state.slug) renderMultinightPlan(d, state.lastRes);
       });
       els.savedList.addEventListener('change', function (ev) {
         const chk = ev.target.closest('[data-act="watched"]');
@@ -1473,6 +1977,7 @@
         it.watched = chk.checked;
         if (chk.checked && d.episodes != null) it.progress = d.episodes;
         persistSaved(); renderSaved();
+        if (slug === state.slug) renderMultinightPlan(d, state.lastRes);
       });
     }
   }
@@ -1517,49 +2022,377 @@
     } else if (els.actionMsg) { els.actionMsg.textContent = url; }
   }
 
-  /* ---------------- 초기화 ---------------- */
-  function init() {
+  /* ---------------- 카드 동적 생성 & 비동기 카탈로그 로드 (P0 안정성 10.0) ---------------- */
+  function createCardEl(d) {
+    const r = resultForList(d);
+    const article = document.createElement('article');
+    const isOver = !!(r && r.overnight);
+    article.className = isOver ? 'card is-overnight' : 'card';
+    article.dataset.slug = d.slug;
+    article.dataset.episodes = d.episodes != null ? String(d.episodes) : '';
+    article.dataset.models = String(d.models_count || 0);
+    article.dataset.models4w = String(d.models_count_4w || 0);
+    article.dataset.ott = (d.ott || []).join(' ');
+    article.dataset.overnight = r ? (r.overnight ? '1' : '0') : '';
+    article.dataset.questions = (d.questions || []).join(' ');
+    article.dataset.badge = d.badge || '';
+    article.dataset.modelsNames = (d.named_models || []).join(' ');
+
+    const hrefDetail = detailHref(d.slug);
+    const entityHref = safeHttpUrl(d.genrank_entity_url || ('https://www.genrank.com/ko-kr/e/' + encodeURIComponent(d.slug)));
+    const questionHref = safeHttpUrl(d.question_url || (C.question_url || 'https://www.genrank.com/ko-kr/q/tv-kdramas-best-general'));
+
+    const top = document.createElement('div');
+    top.className = 'card-top';
+    const h3 = document.createElement('h3');
+    const titleA = document.createElement('a');
+    titleA.href = hrefDetail;
+    titleA.textContent = d.name;
+    h3.appendChild(titleA);
+
+    const badgeCol = document.createElement('div');
+    badgeCol.className = 'card-badge-col';
+    if (d.episodes != null) {
+      const epB = document.createElement('span');
+      epB.className = 'badge ep';
+      epB.textContent = d.episodes + '부작';
+      badgeCol.appendChild(epB);
+      if (r) {
+        const nB = document.createElement('span');
+        nB.className = 'badge nights';
+        nB.title = '한 밤 = 8시간, 쉬는 시간 0분 기준';
+        nB.textContent = (r.total / 480).toFixed(2) + '밤';
+        badgeCol.appendChild(nB);
+      }
+    } else {
+      const unkB = document.createElement('span');
+      unkB.className = 'badge unknown';
+      unkB.textContent = '회차 미확인';
+      badgeCol.appendChild(unkB);
+    }
+
+    // 출처 배지 (위키 표기 / AI 원문만 / 미확인)
+    if (d.episodes_wiki != null && d.wiki_url) {
+      const srcA = document.createElement('a');
+      srcA.className = 'src-badge wiki';
+      srcA.href = safeHttpUrl(d.wiki_url);
+      srcA.rel = 'noopener';
+      srcA.target = '_blank';
+      srcA.title = '한국어 위키백과 「' + (d.wiki_title || '') + '」 문서';
+      const detail = d.manual_correction
+        ? (' · 총 ' + d.runtime_total_min + '분 정정')
+        : (d.runtime_min ? (' · 회당 ' + d.runtime_min + '분') : ' · 분량 미확인');
+      srcA.textContent = (d.badge_label || '위키 표기') + detail;
+      badgeCol.appendChild(srcA);
+    } else {
+      const srcSp = document.createElement('span');
+      srcSp.className = 'src-badge ' + (d.badge === 'ai_only' ? 'ai' : 'none');
+      srcSp.textContent = d.badge === 'ai_only'
+        ? ((d.badge_label || 'AI 원문만') + ' · ' + d.episodes_ai + '부작')
+        : (d.badge_label || '미확인');
+      badgeCol.appendChild(srcSp);
+    }
+
+    // 판정 배지 바로 옆 직접 GenRank 원문 링크 (2개)
+    const grSpan = document.createElement('span');
+    grSpan.className = 'gr-links';
+    const grE = document.createElement('a');
+    grE.className = 'gr-link'; grE.href = entityHref; grE.rel = 'noopener'; grE.target = '_blank';
+    grE.textContent = 'GenRank 원문 보기 ↗';
+    const grQ = document.createElement('a');
+    grQ.className = 'gr-link'; grQ.href = questionHref; grQ.rel = 'noopener'; grQ.target = '_blank';
+    grQ.textContent = '질문 원문';
+    grSpan.appendChild(grE); grSpan.appendChild(grQ);
+    badgeCol.appendChild(grSpan);
+
+    top.appendChild(h3); top.appendChild(badgeCol);
+    article.appendChild(top);
+
+    const resP = document.createElement('p');
+    resP.className = 'card-result';
+    resP.dataset.role = 'card-result';
+    resP.textContent = r
+      ? (fmtClock(state.startMin) + ' → ' + r.dayWord + ' ' + r.timeText + ' · ' + (r.overnight ? '밤샘 가능' : '밤샘 불가'))
+      : '회차 정보 없음 — 계산할 수 없어요';
+    article.appendChild(resP);
+
+    const genreDiv = document.createElement('div');
+    genreDiv.className = 'card-genres';
+    (d.question_chips || []).forEach(function (chip) {
+      const sp = document.createElement('span');
+      sp.className = 'g-chip small';
+      sp.textContent = chip;
+      genreDiv.appendChild(sp);
+    });
+    article.appendChild(genreDiv);
+
+    if (d.ott && d.ott.length) {
+      const tagDiv = document.createElement('div');
+      tagDiv.className = 'card-tags';
+      d.ott.forEach(function (k) {
+        const sp = document.createElement('span');
+        sp.className = 'tag';
+        sp.textContent = OTT_LABEL[k] || k;
+        tagDiv.appendChild(sp);
+      });
+      article.appendChild(tagDiv);
+    }
+
+    const metaP = document.createElement('p');
+    metaP.className = 'card-meta';
+    const aiMeta = d.models_count ? ('AI 6곳 중 ' + d.models_count + '곳') : '이번 주 답변엔 없음 · 4주 창 추천';
+    metaP.textContent = aiMeta + ' · 질문 ' + (d.questions ? d.questions.length : 0) + '/8개 · 4주 멘션 ' + (d.mentions_4w_total || 0) + '회';
+    article.appendChild(metaP);
+
+    const linksDiv = document.createElement('div');
+    linksDiv.className = 'card-links';
+    const lDetail = document.createElement('a');
+    lDetail.className = 'mini-link'; lDetail.href = hrefDetail; lDetail.textContent = '상세 보기';
+    const lEntity = document.createElement('a');
+    lEntity.className = 'mini-link'; lEntity.href = entityHref; lEntity.rel = 'noopener'; lEntity.target = '_blank'; lEntity.textContent = 'GenRank 엔티티';
+    const lQ = document.createElement('a');
+    lQ.className = 'mini-link'; lQ.href = questionHref; lQ.rel = 'noopener'; lQ.target = '_blank'; lQ.textContent = '원 질문';
+    const saveB = document.createElement('button');
+    saveB.type = 'button'; saveB.className = 'save-btn';
+    saveB.dataset.save = d.slug;
+    const isSaved = !!state.saved.items[d.slug];
+    saveB.setAttribute('aria-pressed', isSaved ? 'true' : 'false');
+    saveB.textContent = isSaved ? '담김' : '내 목록에 담기';
+    linksDiv.appendChild(lDetail); linksDiv.appendChild(lEntity); linksDiv.appendChild(lQ); linksDiv.appendChild(saveB);
+    article.appendChild(linksDiv);
+
+    return article;
+  }
+
+  function mountCards() {
+    if (!els.cards) return;
+    Object.keys(cardsBySlug).forEach(function (k) { delete cardsBySlug[k]; });
+    const frag = document.createDocumentFragment();
+    dramas.forEach(function (d) {
+      const card = createCardEl(d);
+      cardsBySlug[d.slug] = card;
+      frag.appendChild(card);
+    });
+    els.cards.innerHTML = '';
+    els.cards.appendChild(frag);
+  }
+
+  let initialUrlChecked = false;
+  let initialSearch = '';
+  try { initialSearch = window.location.search || ''; } catch (e) { initialSearch = ''; }
+
+  function validateUrlParams(strict) {
+    if (!initialSearch) return;
     try {
-      const p = new URLSearchParams(window.location.search);
+      const p = new URLSearchParams(initialSearch);
+      const hasD = p.has('d');
+      const hasG = p.has('g');
+      const hasT = p.has('together');
       const qd = p.get('d');
-      if (qd && bySlug[qd]) state.slug = qd;
-      const qt = Number(p.get('together'));
-      if (qd && bySlug[qd] && qt > 0) together = { slug: qd, startTs: qt };
       const qg = p.get('g');
-      if (qg && (qg === 'all' || qBySlug[qg])) state.genre = qg;
+      const rawT = p.get('together');
+
+      let corrupted = false;
+      let reason = '공유 주소가 깨졌거나 목록에 없는 작품이에요. 기본 시계로 되돌릴 수 있어요.';
+
+      if (hasD) {
+        if (!qd || /[!@#$%^&*<>\\]/.test(qd)) {
+          corrupted = true;
+          reason = '공유 주소가 깨졌거나 목록에 없는 작품이에요(?d=' + qd.slice(0, 24) + '). 기본 시계로 되돌릴 수 있어요.';
+        } else if (bySlug[qd]) {
+          state.slug = qd;
+        } else if (strict) {
+          corrupted = true;
+          reason = '공유 주소가 깨졌거나 목록에 없는 작품이에요(‘' + qd.slice(0, 24) + '’). 기본 시계로 되돌릴 수 있어요.';
+        }
+      }
+      if (hasG) {
+        if (!qg || (qg !== 'all' && !qBySlug[qg])) {
+          corrupted = true;
+          reason = '공유 링크의 장르 필터(?g=' + (qg || '').slice(0, 24) + ')가 올바르지 않아요. 기본 화면으로 복구할 수 있어요.';
+        } else {
+          state.genre = qg;
+        }
+      }
+      if (hasT) {
+        const qt = Number(rawT);
+        if (!rawT || !/^\d+$/.test(rawT) || !isFinite(qt) || qt <= 0 || !qd || !bySlug[qd]) {
+          if (strict || !rawT || !/^\d+$/.test(rawT)) {
+            corrupted = true;
+            reason = '같이 밤새기 링크의 시각 파라미터가 손상됐어요. 기본 화면으로 복구해 주세요.';
+            together = null;
+          }
+        } else {
+          together = { slug: qd, startTs: qt };
+        }
+      }
+
+      if (corrupted) {
+        state.urlCorrupted = true;
+        if (els.corruptedMsg) els.corruptedMsg.textContent = reason;
+        if (els.corruptedBanner) els.corruptedBanner.hidden = false;
+      } else if (strict) {
+        state.urlCorrupted = false;
+        if (els.corruptedBanner) els.corruptedBanner.hidden = true;
+      }
+    } catch (e) {
+      state.urlCorrupted = true;
+      if (els.corruptedBanner) els.corruptedBanner.hidden = false;
+    }
+  }
+
+  function resetCorruptedUrl() {
+    state.urlCorrupted = false;
+    together = null;
+    initialSearch = '';
+    state.genre = 'all';
+    state.slug = D.default_slug || (dramas[0] && dramas[0].slug);
+    if (els.corruptedBanner) els.corruptedBanner.hidden = true;
+    const tBox = byId('together-banner');
+    if (tBox) tBox.hidden = true;
+    try {
+      window.history.replaceState(null, '', window.location.pathname + window.location.hash);
     } catch (e) { /* ignore */ }
-
-    $$('.card').forEach(function (c) { if (c.dataset.slug) cardsBySlug[c.dataset.slug] = c; });
-
-    state.saved = readSaved();
-    readProfile();
-    els.wakeRadios.forEach(function (r) { r.checked = Number(r.value) === state.wakeMin; });
-    els.breakRadios.forEach(function (r) { r.checked = Number(r.value) === state.breakMin; });
-    els.epMinRadios.forEach(function (r) { r.checked = Number(r.value) === state.epMin; });
-    window.setInterval(updateNowLine, 60000);
-
-    if (els.startRange) els.startRange.value = String(state.startMin);
-    if (els.startOut) els.startOut.textContent = fmtClock(state.startMin);
-
     rebuildSelect();
     rebuildQuickChips();
-    bindEvents();
     updateQuickChips();
     renderHero();
     refreshListDynamics();
     applyFilters();
     syncSaveButtons();
     renderSaved();
+  }
+
+  let fetchSeq = 0;
+  let activeController = null;
+  let togetherTimer = 0;
+
+  function hydrateCatalog(payload, isFallback) {
+    indexPayload(payload);
+    state.catalogMode = isFallback ? 'fallback' : 'full';
+    if (!bySlug[state.slug]) state.slug = D.default_slug || (dramas[0] && dramas[0].slug);
+
+    // localStorage에서 저장 항목을 전체 카탈로그 기준으로 다시 복원
+    const stored = readSaved();
+    Object.keys(stored.items).forEach(function (k) {
+      if (!state.saved.items[k]) state.saved.items[k] = stored.items[k];
+    });
+
+    if (!initialUrlChecked || !isFallback) {
+      validateUrlParams(true);
+      initialUrlChecked = true;
+    }
+
+    mountCards();
+    rebuildSelect();
+    rebuildQuickChips();
+    updateQuickChips();
+    renderHero();
+    refreshListDynamics();
+    applyFilters();
+    syncSaveButtons();
+    renderSaved();
+    renderTogether();
+    if (together && !togetherTimer) {
+      togetherTimer = window.setInterval(renderTogether, 30000);
+    }
+  }
+
+  function loadCatalog() {
+    const mySeq = ++fetchSeq;
+    if (activeController) {
+      try { activeController.abort(); } catch (e) { /* ignore */ }
+    }
+    const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    activeController = controller;
+
+    state.catalogMode = 'loading';
+    if (els.loadingSkeleton) els.loadingSkeleton.hidden = false;
+    if (els.slowNotice) els.slowNotice.hidden = true;
+    if (els.errorBanner) els.errorBanner.hidden = true;
+    if (els.listStatus) els.listStatus.textContent = '전체 카탈로그를 불러오는 중…';
+
+    const slowTimer = window.setTimeout(function () {
+      if (mySeq !== fetchSeq) return;
+      if (els.slowNotice) els.slowNotice.hidden = false;
+    }, FETCH_SLOW_MS);
+
+    const abortTimer = window.setTimeout(function () {
+      if (mySeq !== fetchSeq) return;
+      if (controller) {
+        try { controller.abort(); } catch (e) { /* ignore */ }
+      }
+    }, FETCH_TIMEOUT_MS);
+
+    function clearTimers() {
+      window.clearTimeout(slowTimer);
+      window.clearTimeout(abortTimer);
+    }
+
+    const fetchOpts = { cache: 'no-cache' };
+    if (controller) fetchOpts.signal = controller.signal;
+
+    return fetch(CATALOG_URL, fetchOpts).then(function (resp) {
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      return resp.json();
+    }).then(function (json) {
+      if (mySeq !== fetchSeq) return;
+      clearTimers();
+      if (!json || !Array.isArray(json.dramas) || !json.dramas.length) {
+        throw new Error('INVALID_PAYLOAD');
+      }
+      if (els.loadingSkeleton) els.loadingSkeleton.hidden = true;
+      if (els.slowNotice) els.slowNotice.hidden = true;
+      if (els.errorBanner) els.errorBanner.hidden = true;
+      hydrateCatalog(json, false);
+    }).catch(function (err) {
+      if (mySeq !== fetchSeq) return;
+      clearTimers();
+      if (els.loadingSkeleton) els.loadingSkeleton.hidden = true;
+      if (els.slowNotice) els.slowNotice.hidden = true;
+      if (els.errorBannerMsg) {
+        const isTimeout = err && err.name === 'AbortError';
+        const totalN = Number(FALLBACK_PAYLOAD.total_catalog_count) || 262;
+        els.errorBannerMsg.textContent = isTimeout
+          ? ('응답이 5초를 넘어 전체 ' + totalN + '편 목록을 못 불러왔어요. 내장된 밤샘 가능 22편으로 먼저 시계를 띄웠어요.')
+          : ('전체 ' + totalN + '편 목록을 못 불러왔어요. 내장된 밤샘 가능 22편으로 먼저 시계를 띄웠어요.');
+      }
+      if (els.errorBanner) els.errorBanner.hidden = false;
+      hydrateCatalog(FALLBACK_PAYLOAD, true);
+    });
+  }
+
+  /* ---------------- 초기화 ---------------- */
+  function init() {
+    validateUrlParams(false);
+    state.saved = readSaved();
+    state.liveTimer = readLiveTimer();
+    readProfile();
+    els.wakeRadios.forEach(function (r) { r.checked = Number(r.value) === state.wakeMin; });
+    els.breakRadios.forEach(function (r) { r.checked = Number(r.value) === state.breakMin; });
+    els.epMinRadios.forEach(function (r) { r.checked = Number(r.value) === state.epMin; });
+    window.setInterval(updateNowLine, 60000);
+    window.setInterval(renderLiveTimer, 30000);
+
+    if (els.startRange) els.startRange.value = String(state.startMin);
+    if (els.startOut) els.startOut.textContent = fmtClock(state.startMin);
+
+    bindEvents();
+    updateQuickChips();
+    renderHero();
+    syncSaveButtons();
+    renderSaved();
     const btnTogether = byId('btn-together');
     if (btnTogether) btnTogether.addEventListener('click', shareTogether);
-    renderTogether();
-    if (together) window.setInterval(renderTogether, 30000);
+    loadCatalog();
   }
 
   /* 테스트·미리보기용 훅 (동작에는 영향 없음) */
   window.__hanbam = {
     state: state,
     computeResult: function () { return computeResult(bySlug[state.slug], state.startMin, state.epMin, state.breakMin, state.runtimeMode === 'wiki'); },
+    computeMultinightPlan: function () { return computeMultinightPlan(bySlug[state.slug], state.lastRes); },
+    reloadCatalog: loadCatalog,
     run: runSimulation,
     buildIcs: function () { return buildIcs(bySlug[state.slug], computeResult(bySlug[state.slug], state.startMin, state.epMin, state.breakMin, state.runtimeMode === 'wiki')); },
     cardLines: function () { return cardLines(bySlug[state.slug], computeResult(bySlug[state.slug], state.startMin, state.epMin, state.breakMin, state.runtimeMode === 'wiki')); },

@@ -1,13 +1,13 @@
 # 「한 밤 (HANBAM) — 밤새 정주행 시계」 v2 GenRank 공모전 제출 문구
 
 > 마지막 갱신: 2026-12-30 · 측정 주 2026-12-27 (2026-12-06~2026-12-27 4주 집계) · GenRank 한국어 인덱스 질문 8개 · 한국어 위키백과 표기 2026-12-29T14:41:21Z
-> 최종 커밋: `109d858c246ea73bbdac0bd816e86f917c94f2ca` (https://github.com/128june/hanbam/commit/109d858c246ea73bbdac0bd816e86f917c94f2ca)
+> 최종 커밋: `4b92000ba2d45cddf70ece4867586d85d2c2042c` (https://github.com/128june/hanbam/commit/4b92000ba2d45cddf70ece4867586d85d2c2042c)
 
 ## 작품명 (제출용)
 
 `한 밤 (HANBAM) — 밤새 정주행 시계`
 
-## 설명 (GenRank 제출용 · 1,966/2,000자)
+## 설명 (GenRank 제출용 · 1,986/2,000자)
 
 ```
 출처: GenRank.com
@@ -21,12 +21,12 @@
 · 장르별 밤샘률: 정주행 12/57(21.1%) · 로코 0/38(0.0%) · 스릴러 14/46(30.4%) · 사극 2/39(5.1%) · 방영중 5/35(14.3%) · 힐링 1/43(2.3%) · 역대 0/35(0.0%) · 글로벌 3/28(10.7%)
 · AI vs 위키 회차: 비교 가능 33편 중 일치 31 · 불일치 2편(참교육 AI 7부작 vs 위키 10부작; 소년심판 AI 6부작 vs 위키 10부작)
 
-기능 — [밤새 ▶] 시계 바늘·1화→N화·하늘 밤→일출→낮 전환(더 글로리 16부작 → 오후 3:00) · 확인된 분량을 기본값으로 쓰고 45/50/60/70분으로 덮어쓰기 · 장르 칩 8개로 목록·빠른 선택 필터 · 출처 배지(위키 표기·정정 / AI 원문만 / 미확인) · 판정 옆 GenRank 원문 보기↗·질문 원문 · 장르별 밤샘률 표·AI vs 위키 교차검증 · 내 목록 localStorage · 결과 카드 PNG 1080×1080 · .ics.
+기능 — [밤새 ▶] 시계·하늘 밤→일출→낮 전환 · 밤샘 불가 89.5% 전용 안전 하차 회차+N박 분할 완주 플랜+이어달리기 진도·안전 하차 .ics · 확인된 분량 기본 적용·덮어쓰기 · 장르 칩 8개 · 출처 배지 · 판정 옆 GenRank 원문 보기↗·질문 원문 · 장르별 밤샘률·AI vs 위키 교차검증 · 내 목록 · 결과 카드 PNG · .ics.
 주간 자동 갱신 — .github/workflows/weekly-refresh.yml(월 06:00 KST cron+workflow_dispatch): check→fetch→build_data→build_site→check_static→변경 시 커밋·푸시.
-안내 — 정적 스냅샷이라 즉시 표시되고, 빈 결과·localStorage 차단·Canvas 실패 대체 UI가 있습니다.
+안정성 — docs/data/dramas.json 비동기 fetch(AbortController 5초)·3초 느린 응답·스켈레톤·HTTP 500 시 밤샘 가능 22편 비상 폴백+[다시 시도]·손상 URL 복구·빈 결과·저장 차단·Canvas 대체 UI.
 모바일 실측 — 1440×900·390×844·360×740, 가로 넘침 0px, 터치 ≥44px, 대비 ≥4.5:1. SSR 272 HTML·og-image·공유 카드 모두 출처: GenRank.com.
 
-링크 — https://128june.github.io/hanbam/ · 질문 /q/tv-kdramas-best-general/ · 데이터 https://www.genrank.com/ko-kr/q/tv-kdramas-best-general · 커밋 https://github.com/128june/hanbam/commit/109d858c246ea73bbdac0bd816e86f917c94f2ca
+링크 — https://128june.github.io/hanbam/ · 질문 /q/tv-kdramas-best-general/ · 데이터 https://www.genrank.com/ko-kr/q/tv-kdramas-best-general · 커밋 https://github.com/128june/hanbam/commit/4b92000ba2d45cddf70ece4867586d85d2c2042c
 
 한계 — 위키 회차 확인 210/262편(정정 후 회차+분량 162편·회차만 48편, 밤샘 가능 22편은 전부 회차별 분량 합계로 확인) · 위키 미매칭 49편은 회차 없으면 제외 · 범위 분량 중간값·다시즌 전체 회차 · 4주 창 이전 주 추천 포함 · 플랫폼·채널 원문 언급만 · 1화 길이·쉬는 시간·시작 시각은 사용자 가정 · 내 목록 localStorage.
 
@@ -44,7 +44,7 @@ AI(정준영님의 Pickle): 데이터 정제(pipeline/build_data.py)·위키백�
 - 라이브: https://128june.github.io/hanbam/
 - 질문 8개 답변 원문: https://128june.github.io/hanbam/q/tv-kdramas-best-general/ (정주행) 외 7개 `/q/{slug}/`
 - 데이터 원문: https://www.genrank.com/ko-kr/q/tv-kdramas-best-general
-- GitHub: https://github.com/128june/hanbam · 최종 커밋: https://github.com/128june/hanbam/commit/109d858c246ea73bbdac0bd816e86f917c94f2ca
+- GitHub: https://github.com/128june/hanbam · 최종 커밋: https://github.com/128june/hanbam/commit/4b92000ba2d45cddf70ece4867586d85d2c2042c
 - 60초 시연 영상 (YouTube 공개, v1 기준): https://youtu.be/ezadyV99Hro
   - 제목: `한 밤 (HANBAM) — AI 추천 드라마 '밤새 정주행' 시계 (60초 시연)`
   - 공개 상태: 공개(Public) · 아동용 아님(Not made for kids)

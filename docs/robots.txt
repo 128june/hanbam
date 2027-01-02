@@ -30,3 +30,4 @@ User-agent: Daum
 Allow: /
 
 Sitemap: https://128june.github.io/hanbam/sitemap.xml
+# LLM-friendly index: https://128june.github.io/hanbam/llms.txt

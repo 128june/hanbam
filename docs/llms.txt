@@ -1,0 +1,63 @@
+# 한 밤 (HANBAM) — AI 밤새 정주행 추천 감사 & 안전 하차·N박 분할 플래너
+
+> 출처: GenRank.com · 측정 주 2026-12-27 (2026-12-06~2026-12-27 4주 집계) · 마지막 갱신 2026-12-30
+
+## 서비스 개요
+- URL: https://128june.github.io/hanbam/
+- GenRank 한국어 인덱스 질문 8개에서 AI 6곳이 추천한 한국 드라마 262편을 한국어 위키백과 표기 회차·분량(밤샘 경계 26편 회차별 실측 수동 정정 포함)과 교차 검증합니다.
+- 위키 회차 확인 210편 중 23:00 시작·기상 07:00 기준 밤샘 가능은 **22편(10.5%)**뿐입니다(로코 0/38 · 역대 0/35 · 스릴러 14/46 30.4%).
+- 전체 210편(위키 회차 확인) N박 완주 분포(한 밤 8시간 기준): 1박 22편 · 2박 88편 · 3박 73편 · 4박+ 27편.
+- 밤샘 불가 89.5%(188편) 작품에는 오늘 밤 안전 하차 회차·N박 분할 일정표·최장 회차(지뢰 화수) 경고·이어달리기 진도·안전 하차 `.ics`를 제공합니다.
+
+## 데이터 원천 및 API
+- GenRank API v2: `GET https://www.genrank.com/api/v2/questions/{slug}/results?language=ko`
+- 주간 자동 갱신: `.github/workflows/weekly-refresh.yml` (매주 월요일 06:00 KST)
+- 전체 카탈로그 JSON: https://128june.github.io/hanbam/data/dramas.json
+- 전체 Sitemap (271 URLs): https://128june.github.io/hanbam/sitemap.xml
+
+## 질문 8개 원문 페이지 (/q/)
+- [정주행] 밤새 정주행할 한국 드라마 추천해 줘: https://128june.github.io/hanbam/q/tv-kdramas-best-general/ (GenRank 원문: https://www.genrank.com/ko-kr/q/tv-kdramas-best-general)
+- [로코] 설레는 로코 드라마 추천해 줘: https://128june.github.io/hanbam/q/tv-kdramas-best-general-2/ (GenRank 원문: https://www.genrank.com/ko-kr/q/tv-kdramas-best-general-2)
+- [스릴러] 몰입감 있는 한국 스릴러 드라마 추천해 줘: https://128june.github.io/hanbam/q/tv-kdramas-best-general-3/ (GenRank 원문: https://www.genrank.com/ko-kr/q/tv-kdramas-best-general-3)
+- [사극] 재밌는 사극 드라마 추천해 줘: https://128june.github.io/hanbam/q/tv-kdramas-best-general-4/ (GenRank 원문: https://www.genrank.com/ko-kr/q/tv-kdramas-best-general-4)
+- [방영중] 요즘 방영 중인 드라마 중에 재밌는 거 뭐야?: https://128june.github.io/hanbam/q/tv-kdramas-best-general-5/ (GenRank 원문: https://www.genrank.com/ko-kr/q/tv-kdramas-best-general-5)
+- [힐링] 힐링되는 드라마 추천해 줘: https://128june.github.io/hanbam/q/tv-kdramas-best-general-6/ (GenRank 원문: https://www.genrank.com/ko-kr/q/tv-kdramas-best-general-6)
+- [역대] 역대 최고의 한국 드라마는?: https://128june.github.io/hanbam/q/korean-dramas-all-time-ko/ (GenRank 원문: https://www.genrank.com/ko-kr/q/korean-dramas-all-time-ko)
+- [글로벌] 글로벌하게 가장 인기 있는 K-드라마는?: https://128june.github.io/hanbam/q/k-dramas-popular-globally-ko/ (GenRank 원문: https://www.genrank.com/ko-kr/q/k-dramas-popular-globally-ko)
+
+## 주요 드라마 개별 페이지 (/d/) — 전체 262편은 sitemap.xml 참고
+- 더 글로리 (16부작): https://128june.github.io/hanbam/d/%EB%8D%94-%EA%B8%80%EB%A1%9C%EB%A6%AC/ (GenRank: https://www.genrank.com/ko-kr/e/더-글로리)
+- 박하경 여행기 (8부작): https://128june.github.io/hanbam/d/%EB%B0%95%ED%95%98%EA%B2%BD-%EC%97%AC%ED%96%89%EA%B8%B0/ (GenRank: https://www.genrank.com/ko-kr/e/박하경-여행기)
+- 내 딸이 사라졌다가 (5부작): https://128june.github.io/hanbam/d/%EB%82%B4-%EB%94%B8%EC%9D%B4-%EC%82%AC%EB%9D%BC%EC%A1%8C%EB%8B%A4%EA%B0%80/ (GenRank: https://www.genrank.com/ko-kr/e/내-딸이-사라졌다가)
+- 악연 (6부작): https://128june.github.io/hanbam/d/%EC%95%85%EC%97%B0/ (GenRank: https://www.genrank.com/ko-kr/e/악연)
+- 약한영웅 Class 1 (8부작): https://128june.github.io/hanbam/d/%EC%95%BD%ED%95%9C%EC%98%81%EC%9B%85-class-1/ (GenRank: https://www.genrank.com/ko-kr/e/약한영웅-class-1)
+- 레이디 두아 (8부작): https://128june.github.io/hanbam/d/%EB%A0%88%EC%9D%B4%EB%94%94-%EB%91%90%EC%95%84/ (GenRank: https://www.genrank.com/ko-kr/e/레이디-두아)
+- 기리고 (8부작): https://128june.github.io/hanbam/d/%EA%B8%B0%EB%A6%AC%EA%B3%A0/ (GenRank: https://www.genrank.com/ko-kr/e/기리고)
+- 푸른길 (8부작): https://128june.github.io/hanbam/d/%ED%91%B8%EB%A5%B8%EA%B8%B8/ (GenRank: https://www.genrank.com/ko-kr/e/푸른길-2026년-한국-스릴러-드라마)
+- 맨 끝줄 소년 (6부작): https://128june.github.io/hanbam/d/%EB%A7%A8-%EB%81%9D%EC%A4%84-%EC%86%8C%EB%85%84/ (GenRank: https://www.genrank.com/ko-kr/e/맨-끝줄-소년)
+- 수리남 (6부작): https://128june.github.io/hanbam/d/%EC%88%98%EB%A6%AC%EB%82%A8/ (GenRank: https://www.genrank.com/ko-kr/e/수리남)
+- 마이 네임 (8부작): https://128june.github.io/hanbam/d/%EB%A7%88%EC%9D%B4-%EB%84%A4%EC%9E%84/ (GenRank: https://www.genrank.com/ko-kr/e/마이-네임)
+- 메이드 인 코리아 (6부작): https://128june.github.io/hanbam/d/%EB%A9%94%EC%9D%B4%EB%93%9C-%EC%9D%B8-%EC%BD%94%EB%A6%AC%EC%95%84-%EB%93%9C%EB%9D%BC%EB%A7%88/ (GenRank: https://www.genrank.com/ko-kr/e/메이드-인-코리아-드라마)
+- 동궁 (8부작): https://128june.github.io/hanbam/d/%EB%8F%99%EA%B6%81/ (GenRank: https://www.genrank.com/ko-kr/e/동궁)
+- 지금 불륜이 문제가 아닙니다 (8부작): https://128june.github.io/hanbam/d/%EC%A7%80%EA%B8%88-%EB%B6%88%EB%A5%9C%EC%9D%B4-%EB%AC%B8%EC%A0%9C%EA%B0%80-%EC%95%84%EB%8B%99%EB%8B%88%EB%8B%A4/ (GenRank: https://www.genrank.com/ko-kr/e/지금-불륜이-문제가-아닙니다)
+- 마스크걸 (7부작): https://128june.github.io/hanbam/d/%EB%A7%88%EC%8A%A4%ED%81%AC%EA%B1%B8/ (GenRank: https://www.genrank.com/ko-kr/e/마스크걸)
+- 사냥개들 시즌 2 (7부작): https://128june.github.io/hanbam/d/%EC%82%AC%EB%83%A5%EA%B0%9C%EB%93%A4-%EC%8B%9C%EC%A6%8C-2/ (GenRank: https://www.genrank.com/ko-kr/e/사냥개들-시즌-2)
+- 더 에이트쇼 (8부작): https://128june.github.io/hanbam/d/%EB%8D%94-%EC%97%90%EC%9D%B4%ED%8A%B8%EC%87%BC/ (GenRank: https://www.genrank.com/ko-kr/e/더-에이트쇼)
+- 이재, 곧 죽습니다 (8부작): https://128june.github.io/hanbam/d/%EC%9D%B4%EC%9E%AC-%EA%B3%A7-%EC%A3%BD%EC%8A%B5%EB%8B%88%EB%8B%A4-content/ (GenRank: https://www.genrank.com/ko-kr/e/이재-곧-죽습니다-content)
+- 살인자ㅇ난감 (8부작): https://128june.github.io/hanbam/d/a-killer-paradox-tv-series/ (GenRank: https://www.genrank.com/ko-kr/e/a-killer-paradox-tv-series)
+- 블러디 플라워 (8부작): https://128june.github.io/hanbam/d/%EB%B8%94%EB%9F%AC%EB%94%94-%ED%94%8C%EB%9D%BC%EC%9B%8C/ (GenRank: https://www.genrank.com/ko-kr/e/블러디-플라워)
+- 킬러들의 쇼핑몰 (8부작): https://128june.github.io/hanbam/d/%ED%82%AC%EB%9F%AC%EB%93%A4%EC%9D%98-%EC%87%BC%ED%95%91%EB%AA%B0/ (GenRank: https://www.genrank.com/ko-kr/e/킬러들의-쇼핑몰)
+- 스캔들 (8부작): https://128june.github.io/hanbam/d/%EC%8A%A4%EC%BA%94%EB%93%A4-netflix-historical-thriller-series/ (GenRank: https://www.genrank.com/ko-kr/e/스캔들-netflix-historical-thriller-series)
+- 아무도 없는 숲속에서 (8부작): https://128june.github.io/hanbam/d/%EC%95%84%EB%AC%B4%EB%8F%84-%EC%97%86%EB%8A%94-%EC%88%B2%EC%86%8D%EC%97%90%EC%84%9C/ (GenRank: https://www.genrank.com/ko-kr/e/아무도-없는-숲속에서)
+- 킬러들의 쇼핑몰 시즌2 (8부작): https://128june.github.io/hanbam/d/%ED%82%AC%EB%9F%AC%EB%93%A4%EC%9D%98-%EC%87%BC%ED%95%91%EB%AA%B0-%EC%8B%9C%EC%A6%8C2/ (GenRank: https://www.genrank.com/ko-kr/e/킬러들의-쇼핑몰-시즌2)
+- 더 원더풀스 (8부작): https://128june.github.io/hanbam/d/%EB%8D%94-%EC%9B%90%EB%8D%94%ED%92%80%EC%8A%A4/ (GenRank: https://www.genrank.com/ko-kr/e/더-원더풀스)
+- 트렁크 (8부작): https://128june.github.io/hanbam/d/%ED%8A%B8%EB%A0%81%ED%81%AC-%EB%93%9C%EB%9D%BC%EB%A7%88/ (GenRank: https://www.genrank.com/ko-kr/e/트렁크-드라마)
+- D.P. (12부작): https://128june.github.io/hanbam/d/d-p/ (GenRank: https://www.genrank.com/ko-kr/e/d-p)
+- 참교육 (10부작): https://128june.github.io/hanbam/d/%EC%B0%B8%EA%B5%90%EC%9C%A1/ (GenRank: https://www.genrank.com/ko-kr/e/참교육-드라마)
+- 소년심판 (10부작): https://128june.github.io/hanbam/d/%EC%86%8C%EB%85%84%EC%8B%AC%ED%8C%90/ (GenRank: https://www.genrank.com/ko-kr/e/소년심판)
+- 킹덤 (13부작): https://128june.github.io/hanbam/d/%ED%82%B9%EB%8D%A4/ (GenRank: https://www.genrank.com/ko-kr/e/킹덤)
+- 오징어 게임 (22부작): https://128june.github.io/hanbam/d/%EC%98%A4%EC%A7%95%EC%96%B4-%EA%B2%8C%EC%9E%84/ (GenRank: https://www.genrank.com/ko-kr/e/오징어-게임)
+- 판사 이한영 (14부작): https://128june.github.io/hanbam/d/%ED%8C%90%EC%82%AC-%EC%9D%B4%ED%95%9C%EC%98%81/ (GenRank: https://www.genrank.com/ko-kr/e/판사-이한영)
+
+---
+출처: GenRank.com · https://www.genrank.com/ko-kr/q/tv-kdramas-best-general

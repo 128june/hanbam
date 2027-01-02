@@ -1,63 +1,40 @@
-# 한 밤 (HANBAM) — 밤새 정주행 시계 (v2)
+# 한 밤 (HANBAM) — 밤새 정주행 시계 · AI 추천 감사 & N박 안전 하차 플래너
 
 [![주간 자동 갱신](https://github.com/128june/hanbam/actions/workflows/weekly-refresh.yml/badge.svg)](https://github.com/128june/hanbam/actions/workflows/weekly-refresh.yml)
 
-> **AI 추천 감사** — AI가 추천한 262편 중 밤새 끝나는 건 **22/210편(10.5%)**뿐입니다(전부 회차별 분량 합계로 확인). 스릴러 14/46(30.4%)은 밤 안에 끝나지만 로코는 0/38, 한 편도 안 끝납니다. AI가 말한 회차 수는 비교 가능한 33편 중 2편이 위키백과와 달랐습니다.
->
-> 검증: 정적 검사 **94/94** · Playwright **180/180** (1440×900·390×844·360×740) · 측정 주 **2026-12-27** · 매주 월요일 06:00 KST 자동 갱신
+> **AI 추천 감사 & 다회차 안전 하차** — GenRank 8개 질문에서 AI 6곳이 추천한 한국 드라마 **262편** 중 위키백과 회차 확인 210편에서 밤새 끝나는 건 **22편(10.5%)**뿐(전부 회차별 분량 합계 확인 · 로코 0/38 · AI 4곳+ 합의 추천 0/17). 나머지 **89.5%(188편)**는 시계 결과 바로 아래 **오늘 밤 안전 하차 회차 + N박 분할 완주 플랜 + 이어달리기 진도 + 안전 하차 `.ics`**를 자동 산출합니다. · **출처: GenRank.com**
 
-GenRank 한국어 인덱스 질문 **8개**에서 AI 6곳이 추천한 한국 드라마 **262편**을, **한국어 위키백과에 표기된 회차 수·방송 분량(밤샘 판정에 닿는 26편은 회차별 분량으로 수동 정정)**과 아날로그 밤하늘 시계로 대조해 **23:00에 시작하면 밤 안에 끝나는지** 보여 주는 정적 웹앱입니다.
-
-- 라이브: <https://128june.github.io/hanbam/>
-- 질문 8개 답변 원문: <https://128june.github.io/hanbam/q/tv-kdramas-best-general/> (정주행) · `/q/tv-kdramas-best-general-2/` … `/q/k-dramas-popular-globally-ko/`
-- 데이터 원문: [GenRank.com — 밤새 정주행할 한국 드라마 추천해 줘](https://www.genrank.com/ko-kr/q/tv-kdramas-best-general) 외 7개 질문
-- 위키백과 표기: [한국어 위키백과](https://ko.wikipedia.org) API(`ko.wikipedia.org/w/api.php`) — 감사 로그 `data/wiki_audit.json` · 수동 정정 `data/manual_corrections.json`
-- 측정 주 **2026-12-27** (2026-12-06~2026-12-27 4주 집계) · 방법론 7.3 · 응답 수집 2026-12-27 00:53–01:22 KST (질문별 상이)
-- 시연 영상 (YouTube 공개 · 현재 화면 녹화 v2, 46초): <https://youtu.be/lFloWbfPttg>
-- **출처: GenRank.com**
-
-## 데이터 경로와 안정성
-
-- GenRank API 경로: `GET https://www.genrank.com/api/v2/questions/{slug}/results?language=ko`
-  (수집 스크립트 `pipeline/fetch_genrank.py`, 매주 월요일 06:00 KST 자동 갱신)
-- 이 사이트는 정적 스냅샷입니다. **런타임 API 호출이 없어** 느린 응답·API 오류 화면이 발생할 수 없고,
-  로딩 대기도 없습니다. 데이터는 빌드 시점에 `data/dramas.json`으로 고정됩니다.
-- 빈 결과: 목록 필터 결과가 0편이면 "조건에 맞는 드라마가 없어요" 안내가 표시됩니다.
-- 실패 상태: 저장 차단·Canvas·JS 오류 시 안내 문구가 표시되며, 전체 매트릭스는 아래 표에 있습니다.
-- 실측: Lighthouse 모바일 성능 97 · 접근성 100 · LCP 1.1s · CLS 0 · axe 위반 0건
-
-| 상태 | 동작 |
+| 핵심 경로·안정성 | 내용 및 확인 방법 |
 |---|---|
-| 오프라인·네트워크 차단 | 정적 스냅샷으로 즉시 표시 |
-| 저장 차단 | 안내 후 메모리로만 동작 |
-| 폰트 실패 | 시스템 세리프 폴백 |
-| Canvas 실패 | 텍스트 대체 안내 |
-| 빈 검색 결과 | 안내와 필터 초기화 |
-| 잘못된 주소 | 404 페이지에서 홈으로 안내 |
+| **GenRank API v2** | `GET https://www.genrank.com/api/v2/questions/{slug}/results?language=ko` (`pipeline/fetch_genrank.py`, 매주 월 06:00 KST cron · 측정 주 `2026-12-27`) |
+| **비동기 로드·지연 안내** | `docs/index.html`(<100 KB)에서 `fetch('./data/dramas.json')`(`AbortController` 5초) + 로딩 스켈레톤 + **3초 지연 시 느린 응답 안내**(`data-testid="slow-notice"`) |
+| **API 500·오프라인 비상 폴백** | 실패/타임아웃 시 상단 오류 배너(`data-testid="error-banner"`) + **`[다시 시도]`**(`retry-fetch-btn`) + 내장 **밤샘 가능 22편 + 기본작 비상 스냅샷** 무중단 동작 |
+| **빈 결과 · 손상 URL 복구** | 필터 0건 원탭 `[필터·검색 초기화]` · 손상 공유 링크(`?d=!!!invalid!!!`) 크래시 없이 복구 배너(`corrupted-url-banner`) + `[기본 화면으로 복구]` · `localStorage`/Canvas 폴백 |
+| **자동 테스트 실측** | 정적 검사 `tests/check_static.py`(**103/103**) · 단위 테스트 `test_fetch_genrank.py`(20)·`test_fetch_wikipedia.py`(4) · Playwright E2E `tests/verify_site.py`(**209/209**, 1440·390·360 콘솔 에러 0) |
 
 ## 빠른 실행 방법 (Quick Start)
 
 ```bash
-git clone https://github.com/128june/hanbam.git
-cd hanbam
-
-python3 pipeline/build_data.py        # 캐시 스냅샷 8개 + 위키 감사 + 수동 정정 → data/dramas.json · data/stats.json (네트워크 없음)
-python3 build_site.py                 # → docs/ 정적 사이트 272 HTML · og-image · sitemap · submission-copy
-python3 tests/check_static.py         # 정적 검사
-python3 tests/test_fetch_genrank.py   # 단위 테스트 20개 (네트워크 없음)
-python3 tests/test_fetch_wikipedia.py # 분량 파서 회귀 테스트 (네트워크 없음)
-python3 tests/verify_site.py          # Playwright 검증 (1440×900 / 390×844 / 360×740 · 스크린샷)
-
-# (선택) 위키백과 표기 다시 받기 — 캐시 .cache/wiki/ 사용, 0.15초 간격, 50제목 batch
-# 네트워크 없이 기존 원문(runtime_raw)만 현재 파서로 재파싱: python3 pipeline/fetch_wikipedia.py --reparse-runtime
-python3 pipeline/fetch_wikipedia.py           # → data/wiki_audit.json
-python3 pipeline/fetch_wikipedia.py --dry-run # 요청 계획만 출력
-python3 pipeline/fetch_wikipedia.py --check   # 기존 감사 파일 검증
+git clone https://github.com/128june/hanbam.git && cd hanbam
+python3 pipeline/build_data.py && python3 build_site.py
+python3 tests/check_static.py && python3 tests/test_fetch_genrank.py && python3 tests/test_fetch_wikipedia.py && python3 tests/verify_site.py
 ```
 
-- 필요 환경: Python 3.12+, Pillow(`python3 -m pip install pillow`), `verify_site.py`만 Playwright + Chromium.
-- `build_site.py`는 `data/*.json` 캐시만 읽습니다 — **런타임 API 호출 없음**. GenRank API 재수집은 `GENRANK_API_KEY=... python3 pipeline/fetch_genrank.py`(키는 환경변수로만)로만 합니다.
-- 매주 월요일 06:00 KST 자동 갱신: [`.github/workflows/weekly-refresh.yml`](.github/workflows/weekly-refresh.yml) (아래 ‘주간 자동 갱신’ 참고). 위키백과 표기은 수동 `pipeline/fetch_wikipedia.py`로 갱신합니다.
+- **라이브**: <https://128june.github.io/hanbam/> · **LLM 인덱스**: `/llms.txt` · **Sitemap**: `/sitemap.xml` (271 URL) · **홈 JSON-LD**: `WebSite`+`WebApplication`+`Dataset`(`variableMeasured`·`distribution`) · **개별 SSR**: `/d/{slug}/` ×262편 (`TVSeries`+`FAQPage`+`BreadcrumbList`)
+- **질문 8개 원문 (GenRank.com + 로컬 `/q/`)**: [정주행](https://www.genrank.com/ko-kr/q/tv-kdramas-best-general) · [로코](https://www.genrank.com/ko-kr/q/tv-kdramas-best-general-2) · [스릴러](https://www.genrank.com/ko-kr/q/tv-kdramas-best-general-3) · [사극](https://www.genrank.com/ko-kr/q/tv-kdramas-best-general-4) · [방영중](https://www.genrank.com/ko-kr/q/tv-kdramas-best-general-5) · [힐링](https://www.genrank.com/ko-kr/q/tv-kdramas-best-general-6) · [역대](https://www.genrank.com/ko-kr/q/korean-dramas-all-time-ko) · [글로벌](https://www.genrank.com/ko-kr/q/k-dramas-popular-globally-ko)
+- **위키백과 API**: `ko.wikipedia.org/w/api.php`(`data/wiki_audit.json`, `data/manual_corrections.json`) · **N박 분포(210편, 한 밤 8시간 기준)**: 1박 22편 · 2박 88편 · 3박 73편 · 4박+ 27편
+- **측정 주**: **2026-12-27** (2026-12-06~2026-12-27 4주 집계 · 방법론 7.3) · **주간 자동 갱신**: [`.github/workflows/weekly-refresh.yml`](.github/workflows/weekly-refresh.yml) (매주 월요일 06:00 KST cron) · **시연 영상**: <https://youtu.be/lFloWbfPttg> · **출처: GenRank.com**
+- 필요 환경: Python 3.10+, Pillow(`python3 -m pip install pillow`), `verify_site.py`만 Playwright + Chromium(또는 Windows Edge/Chrome). GenRank API 재수집은 `GENRANK_API_KEY=... python3 pipeline/fetch_genrank.py`, 위키백과 갱신은 `python3 pipeline/fetch_wikipedia.py`.
+
+### 안정성 4대 상태 매트릭스
+
+| 상태 | 구현 및 확인 방법 (`site/app.js` · `tests/verify_site.py`) |
+|---|---|
+| 비동기 로딩 / 3초 느린 응답 | `AbortController(5초)` `fetch('./data/dramas.json')` · 대기 중 `loading-skeleton` 표시 · 3초 경과 시 `"응답이 평소보다 느려요…"` (`slow-notice`) |
+| HTTP 500 · 오프라인 · 타임아웃 | 상단 오류 배너(`error-banner`) + 내장 밤샘 가능 22편 + 기본작 비상 스냅샷 즉시 렌더 · `[다시 시도]`(`retry-fetch-btn`) 클릭 시 200 전체 262편 복구 |
+| 빈 필터 · 검색 결과 0건 | 전용 빈 결과 안내 + 원탭 `[필터·검색 초기화]` (장르·탭·플랫폼·검색·AI 필터 일괄 해제) |
+| 손상 공유 URL (`?d=`/`?g=`/`?together=`) | 크래시 없이 손상 안내 배너(`corrupted-url-banner`) 표시 + `[기본 화면으로 복구]`(`reset-corrupted-btn`) 원탭 정리 |
+| 저장 차단 / Canvas 실패 / 404 | `localStorage` 예외 처리(메모리 동작 + 안내) · Canvas 실패 시 텍스트 대체 안내 · 잘못된 경로 `404.html` |
 
 ## 모바일·디자인 실측 (텍스트 근거)
 
@@ -70,7 +47,12 @@ python3 pipeline/fetch_wikipedia.py --check   # 기존 감사 파일 검증
 | 텍스트 대비 | WCAG AA **≥4.5:1** — 측정 최저 **9.22:1** (`.hint`) | `CONTRAST_JS` 17개 선택자 (위키 배지·장르표·교차검증 포함) |
 | 색·팔레트 | **CSS 변수 19개** (`:root` custom properties) · 밤 `#070b18` → 새벽 → 여명 → 일출 → 낮 하늘 그라데이션 11구간 | `site/style.css` `:root`, `site/app.js` `SKY_KEYS` |
 | 디자인 | 흔한 동일 크기 KPI 숫자 상자 4개 격자 없음 — 아날로그 시계 다이얼 + 하늘 창 + 문장형 결과 배너 + **텍스트 행 8개로 된 장르별 밤샘률 표** | `index.html`, `site/style.css` |
-| 첫 화면 | 390×844·360×740에서 시계·드라마 선택·`[밤새 ▶]`·끝나는 시각이 스크롤 없이 한 화면 | `above-the-fold` 검사 |
+| 첫 화면 | 390×844에서 시계·선택·`[밤새 ▶]`·끝나는 시각·**판정 배지(`.verdict`)·GenRank 직접 링크(`#result-genrank`)까지 하단 탭바 위 한 화면** (`360×740` 시계~끝나는 시각 포함) | `above-the-fold` + `bottom ≤ tabbar.y` 검사 |
+| 탈-AI 시각 실측 | 보라·라벤더(`#2a2440`·`#d9c8ff`·`#a98fb4`) **0건** · `backdrop-filter` blur **0건** · 이모지 **0건** · `--muted` `#b8c6e4`(10.4:1 AAA) · AI 배지 앰버(10.7:1 AAA) | `site/style.css` · `tests/check_static.py` |
+| 모바일 1줄 레일 & 무클리핑 | `.hero-body { display: flow-root; }` 마진 병합 차단 · 390×844 `.skywindow 78px`·달/태양 `32px`(`bottom 12px`) / 360×740 `70px`·`28px`(`bottom 10px`) 무클리핑 · 1줄 가로 레일 · 2차 축 언더라인 탭 분리 | `site/style.css` 통합 미디어쿼리 · `docs/screenshots/mobile_*.png` |
+| 신규 P0/P1 모바일 검증 | 390×844 HTTP 500 비상 폴백·손상 URL 복구·절취선 심야 안전 하차표(`multinight-plan` 1열 타임라인 레저 + 실시간 하차 카운트다운 타이머 `hanbam_live_timer_v1`) 가로 넘침 0px · 터치 ≥44px · 콘솔/페이지 에러 0 | `tests/verify_site.py` P0-1~P0-3 · P1 시나리오 |
+| 메인 HTML 경량화 | `docs/index.html` **92.6 KB (92,550 B, <100 KB)** (기존 961 KB → 90.4% 감량) · 전체 카탈로그는 `docs/data/dramas.json` 비동기 분리 | `tests/check_static.py` 바이트 검사 |
+| 실측 성능·접근성 | Lighthouse 모바일 성능 97 · 접근성 100 · LCP 1.1s · CLS 0 · axe 위반 0건 | 기존 실측 + CLS 0 경량 폴백 유지 |
 
 ## 핵심 사실 (v2)
 
@@ -119,17 +101,18 @@ python3 pipeline/fetch_wikipedia.py --check   # 기존 감사 파일 검증
 ## 무엇을 하는 앱인가
 
 1. **밤하늘 시계 + `[밤새 ▶]`** — 첫 화면에서 드라마를 고르고 `[밤새 ▶]`를 누르면 시계 바늘과 `1화 → N화` 진행 막대가 빨리 감기고, 하늘 그라데이션이 **밤 → 새벽 → 여명 → 일출 → 낮**으로 바뀌며 해가 떠오릅니다. 끝나면 결과가 크게 찍힙니다 — 예: `다음 날 오후 3:00에 끝납니다`, `밤샘 실패 — 기상 07:00을 8시간 넘겨요`.
-2. **확인된 분량 기본 적용 + 덮어쓰기** — 위키백과 표기 또는 수동 정정 분량이 있는 드라마는 그 값을 기본값으로 쓰고(결과 부제에 `(위키 표기)` 또는 `(수동 정정)`), **`확인된 분량 사용` 토글**을 끄거나 45/50/60/70분 라디오를 고르면 수동 값으로 다시 계산합니다(`(직접 선택)`). 분량이 없는 드라마는 60분 가정(`(분량 미확인·가정)`).
-3. **출처 배지** — 결과 배지 옆·카드·상세에 **`위키 표기`**(정확한 `ko.wikipedia.org/wiki/...` 문서로 링크. 분량 표기 시 `· 회당 70분`, 없으면 `· 분량 미확인`) · **`위키 표기·정정`**(회차별 분량 합계로 정정한 26편) · **`AI 원문만`**(위키 문서 미매칭, AI 답변의 회차 수로만 계산) · **`미확인`**(계산 불가).
-4. **장르(질문) 칩 8개 + 전체** — 목록 위에 `전체` + `정주행 · 로코 · 스릴러 · 사극 · 방영중 · 힐링 · 역대 · 글로벌` 칩. 칩을 누르면 목록 카드 필터와 함께 **빠른 선택 칩·드롭다운 옵션도 그 장르 작품만으로 다시 채워집니다**. 현재 드라마가 그 장르에 없으면 장르 대표작으로 자동 이동합니다.
-5. **장르별 밤샘률 표** — 8개 질문 각각 `질문 N편 · 위키 회차 확인 M편`, 미니 막대, `밤샘 가능 K편 · 비율%`, 질문 원문 링크. KPI 상자 격자 대신 텍스트 행 8개.
-6. **AI vs 위키 회차 교차검증** — AI 답변 원문의 ‘N부작’과 위키백과 방송 횟수를 비교. 불일치 2건(소년심판 · 참교육)은 AI 인용 원문과 위키 원문·문서 링크를 나란히 표시하고, 일치 31편은 접어서 보여 줍니다. 시즌 기준 차이(킹덤)는 별도 줄로 적습니다.
-7. **오늘 밤 볼 목록 262편** — 탭(전체 262 · 밤샘 가능 22+2(위키 확인 22 + AI 원문만 2) · 밤샘 불가 188 · 미확인 50) · OTT 칩(넷플릭스 25 · 티빙 13 · tvN 20 · MBC 9 등) · 제목 검색.
-8. **판정 배지 바로 옆 GenRank.com 직접 링크** — 홈 결과 배지, 카드 262개, `/d/{slug}/` 상세 판정 박스마다 **`GenRank 원문 보기 ↗`**(`https://www.genrank.com/ko-kr/e/{slug}`)와 **`질문 원문`**(그 드라마가 등장한 질문의 `genrank.com/ko-kr/q/{slug}`) 링크. 드라마·장르를 바꾸면 함께 갱신됩니다.
-9. **내 목록 (localStorage)** — 담기 · `다 봤어요` · 본 화수 진도(- / +). 차단 환경에서는 안내 배너.
-10. **결과 카드 PNG (1080×1080) · 캘린더 .ics** — 카드에 `출처: GenRank.com`·주소·측정 주·위키 표기 문구, .ics에 출처·원 질문·위키 표기 문구.
-11. **정적 SSR + 검색 노출** — 홈 · 드라마 262편 `/d/{slug}/` · 질문 8개 `/q/{slug}/` · `404.html` · `sitemap.xml`(271 URL) · `robots.txt`(AI 크롤러 허용) · `og-image.png`(1200×630) · JSON-LD. **모든 HTML 272개 + og-image + 공유 카드에 `출처: GenRank.com`**.
-12. **`<noscript>` 전체 안내** — 자바스크립트 없이도 핵심 수치·장르별 밤샘률·불일치·목록을 볼 수 있습니다.
+2. **밤샘 불가 89.5%(188편) 전용 「오늘 밤 안전 하차 + N박 분할 완주 플랜 + 실시간 하차 타이머」** — 밤샘 불가 드라마를 고르면 시계 결과 바로 아래(`data-testid="multinight-plan"`)에 기상 시각·최소 수면(기본 4시간 또는 수면 계약 프리셋)·회차별 실측 분량(26편 수동 정정 포함)을 기준으로 **오늘 밤 안전 하차 회차·시각**(예: 더 글로리 4화 끝 03:00 하차 · 남은 수면 4시간), **최장 회차(지뢰 화수) 경고**, **210편 N박 분포**, **N박 분할 일정표**, **`[1일차 N화 완료 표시]`** 이어달리기 재계산, **`[안전 하차 알람 .ics]`**, 그리고 **`[지금 1화 시작 · 하차 타이머]`**(`hanbam_live_timer_v1` `localStorage` 자동 복원 카운트다운)를 제공합니다.
+3. **확인된 분량 기본 적용 + 덮어쓰기** — 위키백과 표기 또는 수동 정정 분량이 있는 드라마는 그 값을 기본값으로 쓰고(결과 부제에 `(위키 표기)` 또는 `(수동 정정)`), **`확인된 분량 사용` 토글**을 끄거나 45/50/60/70분 라디오를 고르면 수동 값으로 다시 계산합니다(`(직접 선택)`). 분량이 없는 드라마는 60분 가정(`(분량 미확인·가정)`).
+4. **출처 배지** — 결과 배지 옆·카드·상세에 **`위키 표기`**(정확한 `ko.wikipedia.org/wiki/...` 문서로 링크. 분량 표기 시 `· 회당 70분`, 없으면 `· 분량 미확인`) · **`위키 표기·정정`**(회차별 분량 합계로 정정한 26편) · **`AI 원문만`**(위키 문서 미매칭, AI 답변의 회차 수로만 계산) · **`미확인`**(계산 불가).
+5. **장르(질문) 칩 8개 + 전체** — 목록 위에 `전체` + `정주행 · 로코 · 스릴러 · 사극 · 방영중 · 힐링 · 역대 · 글로벌` 칩. 칩을 누르면 목록 카드 필터와 함께 **빠른 선택 칩·드롭다운 옵션도 그 장르 작품만으로 다시 채워집니다**. 현재 드라마가 그 장르에 없으면 장르 대표작으로 자동 이동합니다.
+6. **장르별 밤샘률 표** — 8개 질문 각각 `질문 N편 · 위키 회차 확인 M편`, 미니 막대, `밤샘 가능 K편 · 비율%`, 질문 원문 링크. KPI 상자 격자 대신 텍스트 행 8개.
+7. **AI vs 위키 회차 교차검증** — AI 답변 원문의 ‘N부작’과 위키백과 방송 횟수를 비교. 불일치 2건(소년심판 · 참교육)은 AI 인용 원문과 위키 원문·문서 링크를 나란히 표시하고, 일치 31편은 접어서 보여 줍니다. 시즌 기준 차이(킹덤)는 별도 줄로 적습니다.
+8. **오늘 밤 볼 목록 262편** — 탭(전체 262 · 밤샘 가능 22+2(위키 확인 22 + AI 원문만 2) · 밤샘 불가 188 · 미확인 50) · OTT 칩(넷플릭스 25 · 티빙 13 · tvN 20 · MBC 9 등) · 제목 검색.
+9. **판정 배지 바로 옆 GenRank.com 직접 링크** — 홈 결과 배지, 안전 하차표 하단, 카드 262개, `/d/{slug}/` 상세 판정 박스마다 **`GenRank 원문 보기 ↗`**(`https://www.genrank.com/ko-kr/e/{slug}`)와 **`질문 원문`**(그 드라마가 등장한 질문의 `genrank.com/ko-kr/q/{slug}`) 링크. 드라마·장르를 바꾸면 함께 갱신됩니다.
+10. **내 목록 (localStorage)** — 담기 · `다 봤어요` · 본 화수 진도(- / +). 차단 환경에서는 안내 배너.
+11. **결과 카드 PNG (1080×1920) · 캘린더 .ics** — 카드에 `출처: GenRank.com`·주소·측정 주·위키 표기 문구, .ics에 출처·원 질문·위키 표기 문구.
+12. **정적 SSR + 검색 노출** — 홈 · 드라마 262편 `/d/{slug}/` (`TVSeries`+`FAQPage`+`BreadcrumbList` JSON-LD) · 질문 8개 `/q/{slug}/` · `llms.txt` · `404.html` · `sitemap.xml`(271 URL) · `robots.txt`(AI 크롤러 허용) · `og-image.png`(1200×630). **모든 HTML 272개 + og-image + 공유 카드에 `출처: GenRank.com`**.
+13. **`<noscript>` 전체 안내** — 자바스크립트 없이도 핵심 수치·장르별 밤샘률·불일치·목록을 볼 수 있습니다.
 
 ## 위키백과 교차검증 방법론 (v2)
 
@@ -221,8 +204,8 @@ python3 pipeline/fetch_wikipedia.py --check
 
 ## 검증 결과 요약
 
-- `tests/verify_site.py`: **180/180 PASS** — 1440 / 390 / 360 가로 넘침 0, 콘솔 에러 0, 실패 요청 0, `[밤새 ▶]` 시뮬레이션(하늘 단계 `night → predawn → dawn → sunrise → day`, 16화 종료, 낮 15:00), 위키 표기 런타임 기본 적용(판사 이한영 90분·D.P. 48분·오징어 게임 54분), 토글/라디오 덮어쓰기, 장르 칩 필터·빠른 선택·드롭다운 연동, 탭 22+2/188/50/262, OTT 25편·합집합, 검색·빈 결과, localStorage 저장·진도·새로고침 유지, localStorage 차단 안내, 결과 카드 PNG 1080×1080, `.ics`(16시간·출처·원 질문·위키 표기·75옥텟), 주요 텍스트 대비 ≥ 4.5:1, 터치 영역 ≥ 44px, 하단 내비 4종(밤샘가능 22+2·전체 262), 상세(더 글로리·판사 이한영·소년심판·더 원더풀스·퍼펙트 크라운)·질문 8개 중 대표·404.
-- `tests/check_static.py`: **94/94 PASS** — 모든 HTML 272개에 `출처: GenRank.com`, 내부 링크 0 깨짐, JSON-LD 0 실패, sitemap 271 URL 로컬 존재, 비밀값 0건, 위키 감사 262편 정합성, 수치 고정 검사, README·submission-copy.
+- `tests/verify_site.py`: **209/209 PASS** — 1440 / 390 / 360 가로 넘침 0, 콘솔 에러 0, 실패 요청 0, 390 첫 화면 탭바 위 `#result-main`+`.verdict`+`#result-genrank` 완납, 홈 `Dataset` JSON-LD, `[밤새 ▶]` 시뮬레이션(하늘 단계 `night → predawn → dawn → sunrise → day`, 16화 종료, 낮 15:00), P0 비동기 `dramas.json` 3초 지연(`loading-skeleton`+`slow-notice`)·HTTP 500 22편 비상 폴백+`[다시 시도]` 262편 복구·손상 URL(`?d=!!!invalid!!!`/`together=broken`) 복구, P1 안전 하차+N박 분할+이어달리기 진도+실시간 하차 카운트다운 타이머(복원/토글)+최장 회차 경고(트렁크 8화 72분)+210편 N박 분포+안전 하차 `.ics`, 위키 표기 런타임 기본 적용·토글/라디오 덮어쓰기, 장르 칩·탭·OTT·검색·빈 결과(`#list-reset`), localStorage 저장·진도·차단 안내, 결과 카드 PNG 1080×1920, `.ics`, 주요 텍스트 대비 ≥ 4.5:1, 터치 영역 ≥ 44px, 하단 내비 4종, 상세·질문·404.
+- `tests/check_static.py`: **103/103 PASS** — `docs/index.html` 92.6 KB(92,550 B < 100 KB), `docs/data/dramas.json` 262편, `docs/llms.txt`, 홈 `Dataset` JSON-LD(`variableMeasured`·`distribution`·`MIT`), 모든 HTML 272개에 `출처: GenRank.com`, `/d/` 262편 `TVSeries`+`FAQPage`+`dateModified` JSON-LD, 내부 링크 0 깨짐, sitemap 271 URL 로컬 존재, 보라/blur 0건, 확장 시크릿 정규식 0건, 위키 감사 262편 정합성, README 상단 API/Quick Start·submission-copy.
 - `tests/test_fetch_genrank.py`: **20/20 PASS** — `--dry-run` 무호출, 키 없음 exit 2, `--check` 8개 검증, 8개 일괄 수집(mock), 429/401 처리, 잘못된 슬러그.
 - `tests/test_fetch_wikipedia.py`: **4/4 PASS** — 분량 파서(1회당 표기·범위 중간값·시간 환산) 단위 테스트.
 

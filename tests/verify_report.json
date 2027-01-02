@@ -1,6 +1,6 @@
 {
- "passed": 180,
- "total": 180,
+ "passed": 209,
+ "total": 209,
  "failed": [],
  "results": [
   {
@@ -109,12 +109,17 @@
    "detail": ""
   },
   {
+   "check": "홈: JSON-LD Dataset 스키마 존재(variableMeasured · distribution)",
+   "ok": true,
+   "detail": ""
+  },
+  {
    "check": "홈: 카드 배지 옆 GenRank 직접 링크 262×2",
    "ok": true,
    "detail": ""
   },
   {
-   "check": "홈: 정적 스냅샷 즉시 표시 안내 문구",
+   "check": "홈: 비동기 카탈로그·비상 폴백 안내 문구",
    "ok": true,
    "detail": ""
   },
@@ -444,6 +449,11 @@
    "detail": ""
   },
   {
+   "check": "빈 결과 [필터·검색 초기화] 클릭 → 262편 복원·빈 안내 숨김",
+   "ok": true,
+   "detail": ""
+  },
+  {
    "check": "검색 지우기 → 262편·빈 안내 숨김",
    "ok": true,
    "detail": ""
@@ -769,6 +779,21 @@
    "detail": ""
   },
   {
+   "check": "모바일 390 첫 화면(탭바 위): 끝나는 시각 (bottom ≤ 785)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "모바일 390 첫 화면(탭바 위): 판정 배지 (bottom ≤ 785)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "모바일 390 첫 화면(탭바 위): GenRank 직접 링크 (bottom ≤ 785)",
+   "ok": true,
+   "detail": ""
+  },
+  {
    "check": "모바일 390: 하단 내비 라벨 4종(밤샘가능 22+2·전체 262)",
    "ok": true,
    "detail": ""
@@ -879,6 +904,11 @@
    "detail": ""
   },
   {
+   "check": "모바일 360: 상세·질문 이동 후 콘솔/페이지 에러 0",
+   "ok": true,
+   "detail": ""
+  },
+  {
    "check": "localStorage 차단: 안내 배너 표시",
    "ok": true,
    "detail": ""
@@ -900,6 +930,121 @@
   },
   {
    "check": "Canvas 실패: 오류 메시지 표시",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "Canvas 실패: 콘솔/페이지 에러 0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "P0-1 지연 로드: 대기 중 loading-skeleton 표시",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "P0-1 지연 로드: 3초 경과 시 slow-notice 표시",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "P0-1 지연 로드: 응답 완료 후 스켈레톤·느린 안내 숨김 + 262편 렌더",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "P0-1 지연 로드: 콘솔/페이지 에러 0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "P0-2 HTTP 500: error-banner 노출 + retry-fetch-btn 존재",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "P0-2 HTTP 500: 비상 스냅샷 23편(밤샘 가능 22편 + 기본작 더 글로리) 무중단 렌더",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "P0-2 HTTP 500: 비상 스냅샷에서도 가로 넘침 0 · pageerror 0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "P0-2 HTTP 500 → [다시 시도] 클릭 후 error-banner 숨김 + 전체 262편 복구 + 복구 구간 콘솔 에러 0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "P0-3 손상 URL(?d=!!!invalid!!!): corrupted-url-banner 표시 + 크래시 0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "P0-3 손상 URL: [기본 화면으로 복구] 후 배너 숨김 · URL 정리 · 더 글로리 복원",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "P0-3 손상 같이 밤새기 URL: corrupted-url-banner 표시 + 콘솔 에러 0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "P1 더 글로리: multinight-plan 노출 + 안전 하차 4화 끝(03:00) + 07:00 기상 사수",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "P1 더 글로리: 4박 분할 일정표 (1일차~4일차 · 완주) + 210편 N박 분포 캡션 + GenRank 직접 링크",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "P1 더 글로리: [1일차 4화 완료 표시] → localStorage 진도 4 + 내일 밤 남은 12화 재계산",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "P1 안전 하차 알람 .ics 다운로드(파일명·VALARM·출처·75옥텟)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "P1 밤샘 가능작(마스크걸): multinight-plan 숨김",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "P1 수동 정정(트렁크): 회차별 실측 분량 누적 → 3화 끝(02:02) 안전 하차 · 남은 수면 4시간 58분 + 최장 회차 경고 + GenRank 링크 갱신",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "P1 트렁크 1일차 3화 완료 → 내일 밤 남은 5화 1박 완주 가능",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "P1 실시간 하차 타이머: 클릭 시 live-timer-status 노출 + localStorage 저장 + 버튼 토글",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "P1 실시간 하차 타이머: 새로고침 후 자동 복원",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "P1 실시간 하차 타이머: 끄기 토글 시 상태 숨김 + localStorage 정리",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "P1 전체 시나리오 콘솔/페이지 에러 0",
    "ok": true,
    "detail": ""
   }

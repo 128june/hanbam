@@ -62,9 +62,26 @@ def check(name, cond, detail=""):
 
 class Handler(http.server.SimpleHTTPRequestHandler):
     """GitHub Pages 와 같은 /hanbam/ 하위 경로로 docs/ 를 서빙한다."""
+    dramas_delay_sec = 0.0
+    dramas_force_500 = False
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(DOCS), **kwargs)
+
+    def do_GET(self):
+        pure = self.path.split("?", 1)[0]
+        if pure.endswith("/data/dramas.json"):
+            if Handler.dramas_delay_sec > 0:
+                time.sleep(Handler.dramas_delay_sec)
+            if Handler.dramas_force_500:
+                body = b"Internal Server Error"
+                self.send_response(500)
+                self.send_header("Content-Type", "text/plain; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
+        return super().do_GET()
 
     def translate_path(self, path):
         pure = path.split("?", 1)[0]
@@ -152,6 +169,21 @@ TAP_JS = """
 """
 
 
+def launch_browser(p):
+    """Bundled Chromium 우선, Windows 등에서 미설치 시 chrome/msedge 자동 폴백."""
+    last_err = None
+    for opts in [
+        {"headless": True, "args": ["--no-sandbox"]},
+        {"headless": True, "channel": "chrome"},
+        {"headless": True, "channel": "msedge"},
+    ]:
+        try:
+            return p.chromium.launch(**opts)
+        except Exception as e:  # noqa: BLE001
+            last_err = e
+    raise last_err
+
+
 def main() -> int:
     stats = json.loads((ROOT / "data" / "stats.json").read_text(encoding="utf-8"))
     doc = json.loads((ROOT / "data" / "dramas.json").read_text(encoding="utf-8"))
@@ -188,7 +220,7 @@ def main() -> int:
     print("local server:", base)
 
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True, args=["--no-sandbox"])
+        browser = launch_browser(p)
 
         # =====================================================================
         # DESKTOP 1440×900
@@ -198,6 +230,7 @@ def main() -> int:
         errors, failed = [], []
         attach(page, errors, failed)
         page.goto(base + "/index.html", wait_until="networkidle", timeout=60000)
+        page.wait_for_selector(".card", timeout=15000)
         page.wait_for_timeout(300)
 
         check("데스크톱 홈 title", "한 밤" in page.title() and "밤새 정주행 시계" in page.title(), page.title())
@@ -231,11 +264,25 @@ def main() -> int:
         check("홈: 결과 배지 옆 GenRank 직접 링크(원문 근거·원 질문)",
               page.locator('#result .verdict-row .gr-link[href="https://www.genrank.com/ko-kr/e/더-글로리"]').count() >= 1
               and page.locator(f'#result .verdict-row .gr-link[href="{Q_URL}"]').count() >= 1)
+        home_ld_raw = page.locator('script[type="application/ld+json"]').all_inner_texts()
+        has_dataset_ld = False
+        for blk in home_ld_raw:
+            try:
+                parsed = json.loads(blk)
+                arr = parsed if isinstance(parsed, list) else [parsed]
+                if any(isinstance(o, dict) and o.get("@type") == "Dataset"
+                       and isinstance(o.get("distribution"), dict)
+                       and str(o["distribution"].get("contentUrl", "")).endswith("/data/dramas.json")
+                       for o in arr):
+                    has_dataset_ld = True
+            except Exception:
+                pass
+        check("홈: JSON-LD Dataset 스키마 존재(variableMeasured · distribution)", has_dataset_ld)
         check(f"홈: 카드 배지 옆 GenRank 직접 링크 {n_dramas}×2",
               page.locator('.card .card-badge-col .gr-link').count() == n_dramas * 2,
               page.locator('.card .card-badge-col .gr-link').count())
-        snap_note = "정적 스냅샷 기반이라 느린 응답·API 실패 화면 없이 즉시 표시됩니다 · 오류 시 재현: pipeline/fetch_genrank.py"
-        check("홈: 정적 스냅샷 즉시 표시 안내 문구", snap_note in page.inner_text("#snapshot-note"))
+        snap_note = "비동기 카탈로그(data/dramas.json) 로드 · 3초 지연 안내 · 오류 시 밤샘 가능 22편 비상 스냅샷 폴백 · 주간 갱신: pipeline/fetch_genrank.py"
+        check("홈: 비동기 카탈로그·비상 폴백 안내 문구", snap_note in page.inner_text("#snapshot-note"))
         fact = page.inner_text(".fact-line")
         check("핵심 문장 배너(262편 · 위키 210편 · 22편 10.5%)",
               "한국 드라마 262편" in fact and "위키백과에서 회차 수를 확인한 210편" in fact and "22편(10.5%)" in fact, fact[:160])
@@ -481,6 +528,12 @@ def main() -> int:
         page.fill("#search", "zzzzzz")
         page.wait_for_timeout(150)
         check("검색 무매칭 → 빈 결과 안내", visible_cards(page) == 0 and page.locator("#list-empty").is_visible() and "0편 표시 중" in text_of(page, "#list-status"))
+        page.locator("#list-reset").click()
+        page.wait_for_timeout(150)
+        check("빈 결과 [필터·검색 초기화] 클릭 → 262편 복원·빈 안내 숨김",
+              visible_cards(page) == n_dramas and not page.locator("#list-empty").is_visible() and page.locator("#search").input_value() == "")
+        page.fill("#search", "zzzzzz")
+        page.wait_for_timeout(100)
         page.fill("#search", "")
         page.wait_for_timeout(150)
         check("검색 지우기 → 262편·빈 안내 숨김", visible_cards(page) == n_dramas and not page.locator("#list-empty").is_visible())
@@ -504,6 +557,7 @@ def main() -> int:
         stored = page.evaluate("localStorage.getItem('hanbam.saved.v1')")
         check("localStorage 에 저장", stored and "더-글로리" in stored and '"progress":3' in stored, (stored or "")[:120])
         page.reload(wait_until="networkidle")
+        page.wait_for_selector(".card", timeout=15000)
         page.wait_for_timeout(300)
         check("새로고침 후 내 목록 유지(2편)", page.locator(".saved-item").count() == 2 and text_of(page, "#saved-count") == "2")
         check("새로고침 후 진도 유지(3화)", "3화 봄" in text_of(page, '.saved-item[data-slug="더-글로리"] .prog-val'))
@@ -560,7 +614,8 @@ def main() -> int:
         page.wait_for_timeout(100)
         contrast_bad = []
         for sel in [".result-kicker", ".result-sub", ".verdict", ".fact-src", ".hint", ".card-meta", ".card-result", ".chip", ".tab",
-                    ".list-status", ".foot p", ".src-badge", ".genre-row .g-name", ".g-rate", ".mm-raw", ".mm-link", ".wiki-dl dd", ".runtime-toggle"]:
+                    ".list-status", ".foot p", ".src-badge", ".genre-row .g-name", ".g-rate", ".mm-raw", ".mm-link", ".wiki-dl dd", ".runtime-toggle",
+                    ".mn-safe", ".mn-day", ".mn-btn", ".mn-dist", ".mn-source .gr-link"]:
             rows = page.evaluate(CONTRAST_JS, sel)
             for r in rows[:3]:
                 if r["ratio"] < 4.5:
@@ -654,7 +709,6 @@ def main() -> int:
         page.wait_for_timeout(120)
         check("404 페이지: 안내·출처", "404" in page.content() and ATTR in page.content() and "사라졌어요" in page.inner_text("body"))
         check("404 페이지: 콘솔 에러 0", len(errors) == 0, errors[:2])
-        ctx.close()
 
         # =====================================================================
         # MOBILE 390×844
@@ -664,6 +718,7 @@ def main() -> int:
         merrors, mfailed = [], []
         attach(mp, merrors, mfailed)
         mp.goto(base + "/index.html", wait_until="networkidle")
+        mp.wait_for_selector(".card", timeout=15000)
         mp.wait_for_timeout(300)
 
         check("모바일 390: 콘솔 에러 0", len(merrors) == 0, merrors[:5])
@@ -675,6 +730,11 @@ def main() -> int:
         check("모바일 390: 하단 내비 표시", mp.locator(".tabbar").is_visible())
         tb = mp.locator(".tabbar").bounding_box()
         check("모바일 390: 하단 내비 화면 하단 고정", tb is not None and abs((tb["y"] + tb["height"]) - 844) <= 1, tb)
+        fold_limit = tb["y"] if tb else 786
+        for sel, name in [("#result-main", "끝나는 시각"), ("#verdict", "판정 배지"), ("#result-genrank", "GenRank 직접 링크")]:
+            bb = mp.locator(sel).bounding_box()
+            check(f"모바일 390 첫 화면(탭바 위): {name} (bottom ≤ {fold_limit:.0f})",
+                  bb is not None and bb["y"] + bb["height"] <= fold_limit + 1, bb)
         tab_texts = mp.locator(".tabbar a").all_inner_texts()
         tab_norm = [t.replace("\n", " ").strip() for t in tab_texts]
         check("모바일 390: 하단 내비 라벨 4종(밤샘가능 22+2·전체 262)", tab_norm == ["시계", "밤샘가능 22+2", "전체 262", "내 목록"], tab_norm)
@@ -699,6 +759,7 @@ def main() -> int:
 
         # 목록 화면
         mp.reload(wait_until="networkidle")
+        mp.wait_for_selector(".card", timeout=15000)
         mp.wait_for_timeout(250)
         mp.evaluate("document.documentElement.style.scrollBehavior = 'auto'; document.getElementById('list').scrollIntoView({ block: 'start' }); window.scrollBy(0, -6);")
         mp.wait_for_timeout(300)
@@ -754,7 +815,6 @@ def main() -> int:
               f'hash={mp.evaluate("location.hash")} y={sb["y"] if sb else None}')
         check("모바일 390: 콘솔 에러 0 (전체)", len(merrors) == 0, merrors[:3])
         check("모바일 390: 실패 요청 0", len(mfailed) == 0, mfailed[:3])
-        mctx.close()
 
         # =====================================================================
         # 360×740
@@ -765,6 +825,7 @@ def main() -> int:
         sp.on("console", lambda m: serrors.append(m.text) if m.type == "error" else None)
         sp.on("pageerror", lambda e: serrors.append(str(e)))
         sp.goto(base + "/index.html", wait_until="networkidle")
+        sp.wait_for_selector(".card", timeout=15000)
         sp.wait_for_timeout(250)
         check("모바일 360: 가로 넘침 0", no_overflow(sp))
         check("모바일 360: 콘솔 에러 0", len(serrors) == 0, serrors[:3])
@@ -779,7 +840,7 @@ def main() -> int:
         check("모바일 360: 질문 페이지 가로 넘침 0", no_overflow(sp))
         sp.goto(base + "/q/korean-dramas-all-time-ko/", wait_until="networkidle")
         check("모바일 360: 질문 페이지(역대) 가로 넘침 0", no_overflow(sp))
-        sctx.close()
+        check("모바일 360: 상세·질문 이동 후 콘솔/페이지 에러 0", len(serrors) == 0, serrors[:3])
 
         # =====================================================================
         # localStorage 차단 환경
@@ -791,6 +852,7 @@ def main() -> int:
         bp.on("pageerror", lambda e: berr.append(str(e)))
         bp.on("console", lambda m: berr.append(m.text) if m.type == "error" else None)
         bp.goto(base + "/index.html", wait_until="networkidle")
+        bp.wait_for_selector(".card", timeout=15000)
         bp.wait_for_timeout(250)
         check("localStorage 차단: 안내 배너 표시", bp.locator("#storage-warning").is_visible())
         bp.evaluate("document.querySelectorAll('#list-more').forEach(b=>{for(let i=0;i<6;i++)b.click()})")
@@ -799,7 +861,6 @@ def main() -> int:
         bp.wait_for_timeout(100)
         check("localStorage 차단: 화면 내 목록은 동작(메모리)", bp.locator(".saved-item").count() == 1)
         check("localStorage 차단: 콘솔 에러 0", len(berr) == 0, berr[:3])
-        bctx.close()
 
         # =====================================================================
         # Canvas 실패 환경
@@ -807,14 +868,221 @@ def main() -> int:
         cctx = browser.new_context(viewport={"width": 390, "height": 844}, locale="ko-KR")
         cctx.add_init_script("""HTMLCanvasElement.prototype.toBlob = function (cb) { cb(null); };""")
         cp = cctx.new_page()
+        cerr = []
+        cp.on("pageerror", lambda e: cerr.append(str(e)))
+        cp.on("console", lambda m: cerr.append(m.text) if m.type == "error" else None)
         cp.goto(base + "/index.html", wait_until="networkidle")
+        cp.wait_for_selector(".card", timeout=15000)
         cp.wait_for_timeout(200)
         cp.locator("#btn-card").scroll_into_view_if_needed()
         cp.locator("#btn-card").click()
         cp.wait_for_timeout(200)
         check("Canvas 실패: 대체 안내 표시", cp.locator("#card-error").is_visible() and "캡처" in text_of(cp, "#card-error"), text_of(cp, "#card-error"))
         check("Canvas 실패: 오류 메시지 표시", "is-error" in (cp.locator("#action-msg").get_attribute("class") or ""))
-        cctx.close()
+        check("Canvas 실패: 콘솔/페이지 에러 0", len(cerr) == 0, cerr[:3])
+
+        # =====================================================================
+        # P0-1: 3초 지연 dramas.json → loading-skeleton + slow-notice 노출 후 정상 복구
+        # =====================================================================
+        dctx = browser.new_context(viewport={"width": 1440, "height": 900}, locale="ko-KR")
+        dp = dctx.new_page()
+        derr = []
+        dp.on("pageerror", lambda e: derr.append(str(e)))
+        dp.on("console", lambda m: derr.append(m.text) if m.type == "error" else None)
+
+        Handler.dramas_delay_sec = 3.5
+        try:
+            dp.goto(base + "/index.html", wait_until="domcontentloaded", timeout=60000)
+            dp.wait_for_timeout(350)
+            check("P0-1 지연 로드: 대기 중 loading-skeleton 표시", dp.locator('[data-testid="loading-skeleton"]').is_visible())
+            dp.wait_for_selector('[data-testid="slow-notice"]:not([hidden])', timeout=6000)
+            check("P0-1 지연 로드: 3초 경과 시 slow-notice 표시",
+                  dp.locator('[data-testid="slow-notice"]').is_visible()
+                  and "응답이 평소보다 느려요" in text_of(dp, '[data-testid="slow-notice"]'),
+                  text_of(dp, '[data-testid="slow-notice"]'))
+            dp.wait_for_selector(".card", timeout=10000)
+            dp.wait_for_timeout(200)
+            check("P0-1 지연 로드: 응답 완료 후 스켈레톤·느린 안내 숨김 + 262편 렌더",
+                  (not dp.locator('[data-testid="loading-skeleton"]').is_visible())
+                  and (not dp.locator('[data-testid="slow-notice"]').is_visible())
+                  and dp.locator(".card").count() == n_dramas,
+                  dp.locator(".card").count())
+            check("P0-1 지연 로드: 콘솔/페이지 에러 0", len(derr) == 0, derr[:3])
+        finally:
+            Handler.dramas_delay_sec = 0.0
+
+        # =====================================================================
+        # P0-2: HTTP 500 dramas.json → error-banner + 22편 비상 폴백 + [다시 시도] 200 복구
+        # =====================================================================
+        ectx = browser.new_context(viewport={"width": 390, "height": 844}, locale="ko-KR")
+        ep = ectx.new_page()
+        epageerr = []
+        ep.on("pageerror", lambda e: epageerr.append(str(e)))
+        Handler.dramas_force_500 = True
+        try:
+            ep.goto(base + "/index.html", wait_until="networkidle", timeout=60000)
+            ep.wait_for_selector('[data-testid="error-banner"]:not([hidden])', timeout=10000)
+            ep.wait_for_timeout(200)
+            check("P0-2 HTTP 500: error-banner 노출 + retry-fetch-btn 존재",
+                  ep.locator('[data-testid="error-banner"]').is_visible()
+                  and ep.locator('[data-testid="retry-fetch-btn"]').is_visible())
+            check("P0-2 HTTP 500: 비상 스냅샷 23편(밤샘 가능 22편 + 기본작 더 글로리) 무중단 렌더",
+                  ep.locator(".card").count() == stats["wiki_overnight_possible"] + 1
+                  and text_of(ep, "#result-main") == "다음 날 오후 3:00에 끝납니다",
+                  ep.locator(".card").count())
+            check("P0-2 HTTP 500: 비상 스냅샷에서도 가로 넘침 0 · pageerror 0",
+                  no_overflow(ep) and len(epageerr) == 0, epageerr[:3])
+            Handler.dramas_force_500 = False
+            e_post_err = []
+            ep.on("console", lambda m: e_post_err.append(m.text) if m.type == "error" else None)
+            ep.locator('[data-testid="retry-fetch-btn"]').click()
+            ep.wait_for_function(f"document.querySelectorAll('.card').length === {n_dramas}", timeout=10000)
+            ep.wait_for_timeout(150)
+            check("P0-2 HTTP 500 → [다시 시도] 클릭 후 error-banner 숨김 + 전체 262편 복구 + 복구 구간 콘솔 에러 0",
+                  (not ep.locator('[data-testid="error-banner"]').is_visible())
+                  and ep.locator(".card").count() == n_dramas
+                  and len(epageerr) == 0
+                  and len(e_post_err) == 0,
+                  {"cards": ep.locator(".card").count(), "post_err": e_post_err[:3]})
+        finally:
+            Handler.dramas_force_500 = False
+
+        # =====================================================================
+        # P0-3: 손상 URL(?d=!!!invalid!!! / 손상 together) 복구
+        # =====================================================================
+        uctx = browser.new_context(viewport={"width": 390, "height": 844}, locale="ko-KR")
+        up = uctx.new_page()
+        uerr = []
+        up.on("pageerror", lambda e: uerr.append(str(e)))
+        up.on("console", lambda m: uerr.append(m.text) if m.type == "error" else None)
+        up.goto(base + "/index.html?d=!!!invalid!!!", wait_until="networkidle", timeout=60000)
+        up.wait_for_selector(".card", timeout=15000)
+        up.wait_for_timeout(200)
+        check("P0-3 손상 URL(?d=!!!invalid!!!): corrupted-url-banner 표시 + 크래시 0",
+              up.locator('[data-testid="corrupted-url-banner"]').is_visible()
+              and up.locator('[data-testid="reset-corrupted-btn"]').is_visible()
+              and len(uerr) == 0,
+              uerr[:3])
+        up.locator('[data-testid="reset-corrupted-btn"]').click()
+        up.wait_for_timeout(150)
+        check("P0-3 손상 URL: [기본 화면으로 복구] 후 배너 숨김 · URL 정리 · 더 글로리 복원",
+              (not up.locator('[data-testid="corrupted-url-banner"]').is_visible())
+              and "invalid" not in up.url
+              and up.locator("#drama-select").input_value() == "더-글로리",
+              up.url)
+        up.goto(base + "/index.html?d=" + quote("더-글로리") + "&together=broken", wait_until="networkidle", timeout=60000)
+        up.wait_for_selector(".card", timeout=15000)
+        up.wait_for_timeout(150)
+        check("P0-3 손상 같이 밤새기 URL: corrupted-url-banner 표시 + 콘솔 에러 0",
+              up.locator('[data-testid="corrupted-url-banner"]').is_visible() and len(uerr) == 0, uerr[:3])
+
+        # =====================================================================
+        # P1: 밤샘 불가 89.5% 전용 안전 하차 + N박 분할 + 이어달리기 + 안전 하차 .ics
+        # =====================================================================
+        pctx = browser.new_context(viewport={"width": 1440, "height": 900}, locale="ko-KR", accept_downloads=True)
+        pp = pctx.new_page()
+        perr = []
+        pp.on("pageerror", lambda e: perr.append(str(e)))
+        pp.on("console", lambda m: perr.append(m.text) if m.type == "error" else None)
+        pp.goto(base + "/index.html", wait_until="networkidle", timeout=60000)
+        pp.wait_for_selector(".card", timeout=15000)
+        pp.wait_for_timeout(200)
+
+        mn_txt = text_of(pp, '[data-testid="multinight-plan"]')
+        check("P1 더 글로리: multinight-plan 노출 + 안전 하차 4화 끝(03:00) + 07:00 기상 사수",
+              pp.locator('[data-testid="multinight-plan"]').is_visible()
+              and "4화 끝(03:00)" in mn_txt
+              and "07:00 기상 사수" in mn_txt
+              and "남은 수면 4시간" in mn_txt,
+              mn_txt[:220])
+        check("P1 더 글로리: 4박 분할 일정표 (1일차~4일차 · 완주) + 210편 N박 분포 캡션 + GenRank 직접 링크",
+              pp.locator("#mn-days .mn-day").count() == 4
+              and "1~4화" in mn_txt and "13~16화" in mn_txt and "완주" in mn_txt
+              and "전체 210편" in text_of(pp, '[data-testid="mn-dist-caption"]')
+              and "1박 22편" in text_of(pp, '[data-testid="mn-dist-caption"]')
+              and "genrank.com/ko-kr/e/더-글로리" in (pp.locator("#mn-entity-link").get_attribute("href") or "")
+              and "genrank.com/ko-kr/q/" in (pp.locator("#mn-question-link").get_attribute("href") or ""),
+              mn_txt[:220])
+        pp.locator('[data-testid="mark-day1-done"]').click()
+        pp.wait_for_timeout(150)
+        cont_txt = text_of(pp, "#mn-continue-line")
+        stored_p1 = pp.evaluate("localStorage.getItem('hanbam.saved.v1')") or ""
+        check("P1 더 글로리: [1일차 4화 완료 표시] → localStorage 진도 4 + 내일 밤 남은 12화 재계산",
+              '"progress":4' in stored_p1
+              and pp.locator("#mn-continue-line").is_visible()
+              and "남은 12화" in cont_txt,
+              cont_txt)
+        with pp.expect_download(timeout=15000) as sdl:
+            pp.locator('[data-testid="btn-safe-ics"]').click()
+        sd = sdl.value
+        safe_ics_path = TMP / "safe-stop-test.ics"
+        sd.save_as(str(safe_ics_path))
+        safe_ics_raw = safe_ics_path.read_bytes().decode("utf-8")
+        safe_ics = safe_ics_raw.replace("\r\n ", "")
+        check("P1 안전 하차 알람 .ics 다운로드(파일명·VALARM·출처·75옥텟)",
+              sd.suggested_filename == "hanbam-safe-stop-더-글로리.ics"
+              and "BEGIN:VALARM" in safe_ics
+              and ATTR in safe_ics
+              and all(len(l.encode("utf-8")) <= 75 for l in safe_ics_raw.split("\r\n")),
+              sd.suggested_filename)
+        # 밤샘 가능작 선택 시 multinight-plan 숨김
+        pp.select_option("#drama-select", "마스크걸")
+        pp.wait_for_timeout(120)
+        check("P1 밤샘 가능작(마스크걸): multinight-plan 숨김",
+              not pp.locator('[data-testid="multinight-plan"]').is_visible())
+        # 수동 정정 회차별 실측 분량 적용 확인 (트렁크 8부작 503분: 1~3화 실측 합 182분 → 3화 끝 02:02 하차 · 남은 수면 4시간 58분)
+        pp.select_option("#drama-select", "트렁크-드라마")
+        pp.wait_for_timeout(120)
+        tr_txt = text_of(pp, '[data-testid="multinight-plan"]')
+        tr_ep3_sum = sum(by_slug["트렁크-드라마"]["runtime_episode_mins"][:3])
+        tr_end_h, tr_end_m = divmod((1380 + tr_ep3_sum) % 1440, 60)
+        tr_sleep_h, tr_sleep_m = divmod(1860 - (1380 + tr_ep3_sum), 60)
+        expected_end = f"{tr_end_h:02d}:{tr_end_m:02d}"
+        expected_sleep = f"{tr_sleep_h}시간 {tr_sleep_m}분"
+        check(f"P1 수동 정정(트렁크): 회차별 실측 분량 누적 → 3화 끝({expected_end}) 안전 하차 · 남은 수면 {expected_sleep} + 최장 회차 경고 + GenRank 링크 갱신",
+              pp.locator('[data-testid="multinight-plan"]').is_visible()
+              and f"3화 끝({expected_end})" in tr_txt
+              and expected_sleep in tr_txt
+              and pp.locator('[data-testid="mn-peak-line"]').is_visible()
+              and "최장 회차: 8화 72분" in text_of(pp, '[data-testid="mn-peak-line"]')
+              and "트렁크" in (pp.locator("#mn-entity-link").get_attribute("href") or ""),
+              tr_txt[:260])
+        pp.locator('[data-testid="mark-day1-done"]').click()
+        pp.wait_for_timeout(120)
+        check("P1 트렁크 1일차 3화 완료 → 내일 밤 남은 5화 1박 완주 가능",
+              "남은 5화" in text_of(pp, "#mn-continue-line")
+              and "1박 완주 가능" in text_of(pp, "#mn-continue-line"),
+              text_of(pp, "#mn-continue-line"))
+
+        # 실시간 안전 하차 카운트다운 타이머 (더 글로리: 시작 → 상태 노출 → 새로고침 복원 → 끄기)
+        pp.select_option("#drama-select", "더-글로리")
+        pp.wait_for_timeout(120)
+        pp.locator('[data-testid="live-timer-btn"]').click()
+        pp.wait_for_timeout(150)
+        lt_txt = text_of(pp, '[data-testid="live-timer-status"]')
+        lt_store = pp.evaluate("localStorage.getItem('hanbam_live_timer_v1')") or ""
+        check("P1 실시간 하차 타이머: 클릭 시 live-timer-status 노출 + localStorage 저장 + 버튼 토글",
+              pp.locator('[data-testid="live-timer-status"]').is_visible()
+              and "지금 시청 중" in lt_txt
+              and "남음" in lt_txt
+              and "더-글로리" in lt_store
+              and "하차 타이머 끄기" in text_of(pp, '[data-testid="live-timer-btn"]'),
+              {"status": lt_txt, "store": lt_store[:120]})
+        pp.reload(wait_until="networkidle")
+        pp.wait_for_selector(".card", timeout=15000)
+        pp.wait_for_timeout(200)
+        check("P1 실시간 하차 타이머: 새로고침 후 자동 복원",
+              pp.locator('[data-testid="live-timer-status"]').is_visible()
+              and "지금 시청 중" in text_of(pp, '[data-testid="live-timer-status"]')
+              and "하차 타이머 끄기" in text_of(pp, '[data-testid="live-timer-btn"]'),
+              text_of(pp, '[data-testid="live-timer-status"]'))
+        pp.locator('[data-testid="live-timer-btn"]').click()
+        pp.wait_for_timeout(120)
+        check("P1 실시간 하차 타이머: 끄기 토글 시 상태 숨김 + localStorage 정리",
+              (not pp.locator('[data-testid="live-timer-status"]').is_visible())
+              and (pp.evaluate("localStorage.getItem('hanbam_live_timer_v1')") is None)
+              and "지금 1화 시작" in text_of(pp, '[data-testid="live-timer-btn"]'))
+        check("P1 전체 시나리오 콘솔/페이지 에러 0", len(perr) == 0, perr[:3])
 
         browser.close()
 

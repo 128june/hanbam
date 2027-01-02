@@ -57,7 +57,9 @@ jobs:
         run: python3 tests/check_static.py
 
       - name: Unit tests
-        run: python3 -m unittest tests/test_fetch_genrank.py
+        run: |
+          python3 -m unittest tests/test_fetch_genrank.py
+          python3 -m unittest tests/test_fetch_wikipedia.py
 
       - name: Commit and push data/ and docs/ only if changed
         run: |

@@ -41,7 +41,7 @@ WINDOW_TO = "2026-12-27"
 ATTRIBUTION = "출처: GenRank.com"
 ASSET_V = hashlib.sha256((SITE_DIR / "app.js").read_bytes() + (SITE_DIR / "style.css").read_bytes()).hexdigest()[:8]
 GR_LINK_LABEL = "GenRank 원문 보기 ↗"
-SNAPSHOT_NOTE = "정적 스냅샷 기반이라 느린 응답·API 실패 화면 없이 즉시 표시됩니다 · 오류 시 재현: pipeline/fetch_genrank.py"
+SNAPSHOT_NOTE = "비동기 카탈로그(data/dramas.json) 로드 · 3초 지연 안내 · 오류 시 밤샘 가능 22편 비상 스냅샷 폴백 · 주간 갱신: pipeline/fetch_genrank.py"
 WIKI_NOTE = "위키백과 표기: 한국어 위키백과 API(pipeline/fetch_wikipedia.py)로 방송 횟수·방송 분량을 읽어 캐시 .cache/wiki/ · 감사 로그 data/wiki_audit.json"
 BUILD_DATE = "2026-12-30"
 
@@ -188,7 +188,7 @@ def span_pcts(res: dict):
 
 def jsonld(obj) -> str:
     s = json.dumps(obj, ensure_ascii=False)
-    return s.replace("</", "<\\/")
+    return s.replace("&", "\\u0026").replace("<", "\\u003c").replace(">", "\\u003e")
 
 
 def qmeta(stats_by_q: dict, qslug: str) -> dict:
@@ -208,12 +208,13 @@ def icon(name: str) -> str:
     return f'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">{svgs[name]}</svg>'
 
 
-def gr_links_html(entity_url: str, question_slug: str = PRIMARY_Q, entity_id: str = "", q_id: str = "") -> str:
+def gr_links_html(entity_url: str, question_slug: str = PRIMARY_Q, entity_id: str = "", q_id: str = "", wrap_id: str = "") -> str:
     """판정 배지 바로 옆에 붙는 GenRank.com 직접 링크 (원문 근거 + 원 질문)."""
+    wid = f' id="{wrap_id}"' if wrap_id else ""
     eid = f' id="{entity_id}"' if entity_id else ""
     qid = f' id="{q_id}"' if q_id else ""
     qurl = GENRANK_Q_BASE + question_slug
-    return (f'<span class="gr-links">'
+    return (f'<span class="gr-links"{wid}>'
             f'<a class="gr-link"{eid} href="{esc(entity_url)}" rel="noopener" target="_blank">{GR_LINK_LABEL}</a>'
             f'<a class="gr-link"{qid} href="{esc(qurl)}" rel="noopener" target="_blank">질문 원문</a>'
             f'</span>')
@@ -291,7 +292,7 @@ def footer_html(prefix: str, stats: dict) -> str:
   <p><strong>{ATTRIBUTION}</strong> — GenRank 한국어 인덱스 질문 8개(<a href="{q1_href}">‘밤새 정주행할 한국 드라마 추천해 줘’</a> 등) · <a href="https://www.genrank.com" rel="noopener" target="_blank">GenRank.com</a> · <a href="https://ko.wikipedia.org" rel="noopener" target="_blank">한국어 위키백과</a> 표기</p>
   <p>측정 주 {WEEK} ({WINDOW_FROM}~{WINDOW_TO} 4주 집계, 방법론 7.3) · AI 6곳: {esc(" · ".join(KOREAN_MODELS))}</p>
   <p>회차 수는 한국어 위키백과 표기 {eps_wiki}편(수동 정정 {stats["manual_corrections"]["count"]}편 포함) → 없으면 AI 답변 원문 {eps_ai}편 → 둘 다 없으면 미확인 {eps_none}편. 확인된 분량 {stats["runtime_known"]}편은 기본값으로 쓰고, 나머지는 60분 가정입니다. 쉬는 시간·시작 시각은 사용자가 정합니다. · <a href="{prefix}#method">방법론</a> · <a href="{prefix}#list">전체 {stats["dramas_total"]}편</a></p>
-  <p>검증: 정적 검사 94/94 · Playwright 180/180 (1440×900·390×844·360×740) · <a href="https://github.com/128june/hanbam/actions/workflows/weekly-refresh.yml" rel="noopener" target="_blank">주간 자동 갱신 워크플로</a> (매주 월요일 06:00 KST) · 마지막 갱신 {BUILD_DATE}</p>
+  <p>검증: 정적 검사·단위 테스트·Playwright E2E (1440×900·390×844·360×740 · 지연/500 폴백/손상 URL/N박 분할) · <a href="https://github.com/128june/hanbam/actions/workflows/weekly-refresh.yml" rel="noopener" target="_blank">주간 자동 갱신 워크플로</a> (매주 월요일 06:00 KST) · 마지막 갱신 {BUILD_DATE}</p>
   <p>한 밤 (HANBAM) — 밤새 정주행 시계 · 128june.github.io/hanbam</p>
   <p class="snapshot-note">{SNAPSHOT_NOTE}</p>
 </footer>'''
@@ -521,11 +522,11 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
         )
     ott_chips_html = "".join(ott_chips)
 
-    cards = []
-    for d in dramas:
-        r = compute_result(d, DEFAULT_START, None, DEFAULT_BREAK, True)
-        cards.append(card_html(d, r))
-    cards_html = "\n".join(cards)
+    # 비동기 로드 전 CLS 0 유지용 경량 폴백 스냅샷 (기본작 더 글로리 + 위키 확인 밤샘 가능 22편)
+    fallback_dramas = [default] + [
+        d for d in dramas
+        if d["slug"] != default["slug"] and d.get("episodes_wiki") is not None and d.get("overnight_default")
+    ]
 
     # 장르별 밤샘률 행
     genre_rows = []
@@ -619,11 +620,19 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
     <li>밤샘 가능(위키 표기 기준) {len(poss_list)}편: {esc(", ".join(d["short_name"] + " " + str(d["episodes"]) + "부작" for d in poss_list))}</li>
     <li>미확인 {len(unk_list)}편: {esc(", ".join(d["short_name"] for d in unk_list))}</li>
   </ul>
-  <p>전체 {stats["dramas_total"]}편은 아래 ‘오늘 밤 볼 목록’에 정적으로 들어 있고, 카드마다 상세 페이지(<code>d/{{slug}}/</code>)와 위키백과 문서·GenRank.com 엔티티·원 질문 링크가 있습니다. 질문별 답변 원문: <a href="q/{PRIMARY_Q}/">정주행 질문</a> 외 7개.</p>
+  <p>전체 {stats["dramas_total"]}편 목록은 JavaScript로 <code>data/dramas.json</code>에서 불러오며, 스크립트 없이도 질문별 답변 원문(<a href="q/{PRIMARY_Q}/">정주행 질문</a> 외 7개)과 드라마별 개별 정적 페이지(<code>d/{{slug}}/</code>)를 바로 볼 수 있습니다.</p>
 </section>
 </noscript>'''
 
-    # JSON-LD
+    # JSON-LD (홈 ItemList는 경량화를 위해 대표 25편 포함 + 전체 262편은 sitemap.xml 및 /d/<slug>/ 개별 페이지에 완비)
+    ld_sample = []
+    _seen_ld = set()
+    for _cand in ([default] + [d for d in dramas if d.get("overnight_default")] + dramas):
+        if _cand["slug"] not in _seen_ld:
+            _seen_ld.add(_cand["slug"])
+            ld_sample.append(_cand)
+        if len(ld_sample) >= 25:
+            break
     item_list = {
         "@context": "https://schema.org", "@type": "ItemList",
         "name": f"GenRank 한국어 인덱스 8개 질문에서 AI가 추천한 한국 드라마 {stats['dramas_total']}편",
@@ -631,53 +640,50 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
         "itemListOrder": "https://schema.org/ItemListOrderDescending",
         "itemListElement": [
             {"@type": "ListItem", "position": i + 1, "name": d["name"], "url": detail_url(d["slug"])}
-            for i, d in enumerate(dramas)
+            for i, d in enumerate(ld_sample)
         ],
     }
     ld = [
         {"@context": "https://schema.org", "@type": "WebSite", "name": "한 밤 (HANBAM) — 밤새 정주행 시계",
          "url": SITE + "/", "inLanguage": "ko-KR",
-         "description": f"GenRank 한국어 인덱스 질문 8개에서 AI 6곳이 추천한 한국 드라마 {stats['dramas_total']}편을 한국어 위키백과 표기 회차·분량으로 밤샘 정주행 가능 시간과 비교합니다."},
+         "description": f"GenRank 한국어 인덱스 질문 8개에서 AI 6곳이 추천한 한국 드라마 {stats['dramas_total']}편을 한국어 위키백과 표기 회차·분량으로 감사하고, 밤샘 불가 89.5% 작품의 안전 하차·N박 분할 완주 플랜을 제공합니다."},
         {"@context": "https://schema.org", "@type": "WebApplication", "name": "한 밤 — 밤새 정주행 시계",
          "url": SITE + "/", "applicationCategory": "EntertainmentApplication", "operatingSystem": "Web",
-         "inLanguage": "ko-KR", "browserRequirements": "시계 시뮬레이션에 JavaScript가 필요합니다.",
+         "inLanguage": "ko-KR", "browserRequirements": "시계 시뮬레이션과 다회차 안전 하차 플랜에 JavaScript가 필요합니다.",
          "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"},
          "isBasedOn": GENRANK_Q_BASE + PRIMARY_Q, "citation": GENRANK_Q_BASE + PRIMARY_Q},
         {"@context": "https://schema.org", "@type": "Dataset",
-         "name": "GenRank 한국어 인덱스 — 한국 드라마 질문 8개 + 한국어 위키백과 표기",
-         "description": f"AI 6곳의 답변 8개 질문에서 나온 한국 드라마 {stats['dramas_total']}편, 위키백과 표기 회차 {stats['episodes_known_wiki']}편. 측정 주 {WEEK}.",
-         "url": GENRANK_Q_BASE + PRIMARY_Q,
+         "name": f"GenRank 한국어 인덱스 한국 드라마 {stats['dramas_total']}편 밤샘 정주행 감사 데이터셋",
+         "description": (
+             f"GenRank 한국어 인덱스 질문 8개에서 AI 6곳이 추천한 한국 드라마 {stats['dramas_total']}편 중 "
+             f"한국어 위키백과 회차 확인 {stats['wiki_overnight_calculable']}편, 밤샘 가능 {stats['wiki_overnight_possible']}편"
+             f"({stats['wiki_overnight_rate_pct']}%), 회차별 분량 수동 정정 {stats['manual_corrections']['count']}편 실측 데이터셋. {ATTRIBUTION}"
+         ),
+         "url": SITE + "/",
          "creator": {"@type": "Organization", "name": "GenRank.com", "url": "https://www.genrank.com"},
-         "temporalCoverage": f"{WINDOW_FROM}/{WINDOW_TO}", "isBasedOn": GENRANK_Q_BASE + PRIMARY_Q,
-         "license": "https://www.genrank.com/data/api",
-         "keywords": ["한국 드라마", "밤샘 정주행", "GenRank", "한 밤", "HANBAM", "위키백과"]},
+         "temporalCoverage": f"{WINDOW_FROM}/{WINDOW_TO}",
+         "dateModified": WEEK,
+         "isBasedOn": GENRANK_Q_BASE + PRIMARY_Q,
+         "license": "https://opensource.org/licenses/MIT",
+         "variableMeasured": ["episodeCount", "runtimeMinutes", "overnightPossible", "nightsRequired"],
+         "distribution": {
+             "@type": "DataDownload",
+             "encodingFormat": "application/json",
+             "contentUrl": f"{SITE}/data/dramas.json",
+         },
+         "keywords": ["한국 드라마", "밤샘 정주행", "안전 하차", "N박 분할", "GenRank", "한 밤", "HANBAM", "위키백과"]},
         item_list,
     ]
 
-    data_js = {
-        "constants": {
-            "site": SITE, "question_url": GENRANK_Q_BASE + PRIMARY_Q, "attribution": ATTRIBUTION,
-            "week_start": WEEK, "window_from": WINDOW_FROM, "window_to": WINDOW_TO,
-            "wake_abs": WAKE_ABS, "default_start": DEFAULT_START, "default_ep": DEFAULT_EP, "default_break": DEFAULT_BREAK,
-            "primary_question": PRIMARY_Q,
-        },
-        "default_slug": default["slug"],
-        "questions": [{"slug": x["slug"], "chip": x["chip"], "label": x["label"], "text": x["text"],
-                       "url": GENRANK_Q_BASE + x["slug"], "page": x["page"], "dramas_total": x["dramas_total"]}
-                      for x in stats["questions"]],
-        "ott": [{"key": k, "label": stats["ott_counts"][k]["label"], "dramas": stats["ott_counts"][k]["dramas"]}
-                for k in stats["ott_counts"]],
-        "dramas": [{
+    def _serialize_drama(d: dict, compact: bool = False) -> dict:
+        row = {
             "slug": d["slug"], "name": d["name"], "short_name": d["short_name"],
-            "aliases": sorted(set(list((d.get("aliases") or {}).keys()) + list((d.get("aliases") or {}).values()))),
             "episodes": d["episodes"], "episodes_wiki": d["episodes_wiki"], "episodes_ai": d["episodes_ai"],
             "episodes_source": d["episodes_source"], "episodes_note": d.get("episodes_note"),
-            "runtime_min": d.get("runtime_min"), "runtime_raw": d.get("runtime_raw"),
+            "runtime_min": d.get("runtime_min"),
             "runtime_total_min": d.get("runtime_total_min"),
             "runtime_episode_mins": d.get("runtime_episode_mins"),
             "runtime_source": d.get("runtime_source"),
-            "runtime_source_label": d.get("runtime_source_label"),
-            "runtime_source_url": d.get("runtime_source_url"),
             "manual_correction": bool(d.get("manual_correction")),
             "badge": d["badge"], "badge_label": d["badge_label"],
             "wiki_url": d.get("wiki_url"), "wiki_title": d.get("wiki_title"),
@@ -690,9 +696,46 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
             "question_url": GENRANK_Q_BASE + (PRIMARY_Q if PRIMARY_Q in d["questions"] else d["questions"][0]),
             "overnight_default": d.get("overnight_default"),
             "named_models": sorted({x["model_name"] for x in d["named_by"]}),
-        } for d in dramas],
+        }
+        if not compact:
+            row["aliases"] = sorted(set(list((d.get("aliases") or {}).keys()) + list((d.get("aliases") or {}).values())))
+            row["runtime_raw"] = d.get("runtime_raw")
+            row["runtime_source_label"] = d.get("runtime_source_label")
+            row["runtime_source_url"] = d.get("runtime_source_url")
+        return row
+
+    data_js = {
+        "constants": {
+            "site": SITE, "question_url": GENRANK_Q_BASE + PRIMARY_Q, "attribution": ATTRIBUTION,
+            "week_start": WEEK, "window_from": WINDOW_FROM, "window_to": WINDOW_TO,
+            "wake_abs": WAKE_ABS, "default_start": DEFAULT_START, "default_ep": DEFAULT_EP, "default_break": DEFAULT_BREAK,
+            "primary_question": PRIMARY_Q,
+        },
+        "default_slug": default["slug"],
+        "total_catalog_count": len(dramas),
+        "questions": [{"slug": x["slug"], "chip": x["chip"], "label": x["label"], "text": x["text"],
+                       "url": GENRANK_Q_BASE + x["slug"], "page": x["page"], "dramas_total": x["dramas_total"]}
+                      for x in stats["questions"]],
+        "ott": [{"key": k, "label": stats["ott_counts"][k]["label"], "dramas": stats["ott_counts"][k]["dramas"]}
+                for k in stats["ott_counts"]],
+        "dramas": [_serialize_drama(d, compact=False) for d in dramas],
     }
-    data_json = json.dumps(data_js, ensure_ascii=False).replace("</", "<\\/")
+    (DOCS / "data").mkdir(parents=True, exist_ok=True)
+    (DOCS / "data" / "dramas.json").write_text(
+        json.dumps(data_js, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8",
+    )
+
+    fallback_js = {
+        "constants": data_js["constants"],
+        "default_slug": default["slug"],
+        "fallback": True,
+        "total_catalog_count": len(dramas),
+        "questions": data_js["questions"],
+        "ott": data_js["ott"],
+        "dramas": [_serialize_drama(d, compact=True) for d in fallback_dramas],
+    }
+    fallback_json = json.dumps(fallback_js, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
     poss = poss_label(stats)
     over = stats["overnight_impossible_default"]
@@ -713,9 +756,31 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
     qs_json = json.dumps([{"slug": x["slug"], "chip": x["chip"], "label": x["label"]} for x in stats["questions"]], ensure_ascii=False)
     default_src_badge = source_badge_html(default, as_link=True, extra_cls="result-badge").replace('class="', 'id="result-source" class="', 1)
 
+    # AI 4곳 이상 합의 추천작 역설 집계 (실측) + 위키 회차 확인 210편 N박 완주 분포(한 밤 8시간 기준)
+    _consensus_wiki = [d for d in dramas if d["models_count"] >= 4 and d["episodes_wiki"] is not None]
+    _consensus_ok = [d for d in _consensus_wiki if d.get("overnight_default")]
+    _wiki_calc_dramas = [d for d in dramas if d["episodes_wiki"] is not None]
+    _n_dist = {1: 0, 2: 0, 3: 0, 4: 0}
+    for _d in _wiki_calc_dramas:
+        _nb = math.ceil(_d["total_min_default"] / 480)
+        _n_dist[min(4, max(1, _nb))] += 1
+    _dist_caption = (
+        f'전체 {len(_wiki_calc_dramas)}편(위키 회차 확인) N박 분포(한 밤 8시간 기준): '
+        f'1박 {_n_dist[1]}편 · 2박 {_n_dist[2]}편 · 3박 {_n_dist[3]}편 · 4박+ {_n_dist[4]}편'
+    )
+
     body = f'''<a class="sr-only" href="#list">오늘 밤 볼 목록으로 건너뛰기</a>
 {masthead_html("./", stats, topnav=True)}
 <main class="wrap">
+  <div class="status-banner is-warn" id="corrupted-url-banner" data-testid="corrupted-url-banner" role="alert" hidden>
+    <p class="status-text" id="corrupted-url-msg">공유 주소가 깨졌거나 목록에 없는 작품이에요. 기본 시계로 되돌릴 수 있어요.</p>
+    <button type="button" class="banner-btn" id="reset-corrupted-btn" data-testid="reset-corrupted-btn">기본 화면으로 복구</button>
+  </div>
+  <div class="status-banner is-error" id="error-banner" data-testid="error-banner" role="alert" hidden>
+    <p class="status-text" id="error-banner-msg">전체 {stats["dramas_total"]}편 목록을 못 불러왔어요. 내장된 밤샘 가능 {wiki_poss}편으로 먼저 시계를 띄웠어요.</p>
+    <button type="button" class="banner-btn" id="retry-fetch-btn" data-testid="retry-fetch-btn">다시 시도</button>
+  </div>
+
   <section class="hero" id="clock" aria-labelledby="hero-title">
     <div class="skywindow" id="sky" data-phase="night">
       <div class="sky" aria-hidden="true"></div>
@@ -729,10 +794,10 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
       <div class="hero-row">
         {dial_svg(hour_deg, minute_deg)}
         <div class="hero-col">
-          <h1 class="hero-lede" id="hero-title">금요일 밤 11시 — 밤새 정주행, 밤 안에 끝날까?</h1>
-          <p class="hero-fact">AI가 추천한 {stats["dramas_total"]}편 중, 위키백과에서 회차를 확인한 {stats["wiki_overnight_calculable"]}편에서 밤새 끝나는 건 <strong>{wiki_poss}편({stats["wiki_overnight_rate_pct"]}%)</strong>뿐입니다. {assumed_txt}</p>
-          <p class="hero-audit">AI 추천 감사 — 스릴러 {thr["overnight_rate_wiki_pct"]:.1f}%는 끝나지만 로코는 {rom["overnight_possible_wiki"]}/{rom["calculable_wiki"]}편. AI별 밤샘률은 {model_worst_txt}~{model_best_txt}로 갈립니다.</p>
-          <p class="hero-meta">정적 스냅샷 · 런타임 API 호출 없음 · 측정 주 {WEEK} · 출처: GenRank.com</p>
+          <h1 class="hero-lede" id="hero-title">AI ‘밤새 정주행’ 추천 감사 — 밤 안에 끝날까, 몇 화서 하차할까?</h1>
+          <p class="hero-fact">AI가 추천한 {stats["dramas_total"]}편 중 위키 회차 확인 {stats["wiki_overnight_calculable"]}편에서 밤새 끝나는 건 <strong>{wiki_poss}편({stats["wiki_overnight_rate_pct"]}%)</strong>뿐입니다. {assumed_txt}</p>
+          <p class="hero-audit">AI 추천 감사 — 합의 추천(4곳+) {len(_consensus_ok)}/{len(_consensus_wiki)}편 · 로코 {rom["overnight_possible_wiki"]}/{rom["calculable_wiki"]}편 vs 스릴러 {thr["overnight_rate_wiki_pct"]:.1f}% · AI별 {model_worst_txt}~{model_best_txt}.</p>
+          <p class="hero-meta">AI ‘밤새 정주행’ 추천 감사 · 다회차 안전 하차·N박 분할 플래너 · 측정 주 {WEEK} · 출처: GenRank.com</p>
           <p class="ep-line"><strong id="ep-now">1화</strong> / <span id="ep-total">{default["episodes"]}화</span> · <span id="ep-status">정주행 전</span></p>
           <div class="ep-strip" id="ep-strip" aria-hidden="true" style="grid-template-columns: repeat({default["episodes"]}, minmax(0, 1fr))">{ticks}</div>
         </div>
@@ -744,7 +809,7 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
           <input type="search" class="drama-search" id="drama-search" placeholder="제목으로 찾기" aria-label="드라마 제목 검색" autocomplete="off">
           <ul class="search-results" id="drama-search-results" hidden></ul>
         </div>
-        <select class="drama-select" id="drama-select" aria-label="드라마 고르기">{select_options(dramas, default["slug"])}</select>
+        <select class="drama-select" id="drama-select" aria-label="드라마 고르기">{select_options(fallback_dramas, default["slug"])}</select>
         <div class="quick">
           <span class="quick-label">빠른 선택 · ● = 23:00 시작·기상 07:00 밤샘 가능</span>
           <div class="chips" id="quick-picks">{quick_chips_html(dramas, default["slug"], "all")}</div>
@@ -759,13 +824,13 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
         <p class="result-kicker" id="result-kicker">{esc(res["kicker"])}</p>
         <p class="result-main" id="result-main">{esc(res["main"])}</p>
         <p class="result-sub" id="result-sub">{esc(res["sub"])}</p>
-        <p class="result-note" id="result-note" hidden></p>
-        <p class="now-line" id="now-line" aria-live="off"></p>
         <div class="verdict-row">
           <p class="verdict {res["kind"]}" id="verdict">{esc(res["verdict"])}</p>
           {default_src_badge}
-          {gr_links_html(default["genrank_entity_url"], PRIMARY_Q, entity_id="result-entity-link", q_id="result-question-link")}
+          {gr_links_html(default["genrank_entity_url"], PRIMARY_Q, entity_id="result-entity-link", q_id="result-question-link", wrap_id="result-genrank")}
         </div>
+        <p class="result-note" id="result-note" hidden></p>
+        <p class="now-line" id="now-line" aria-live="off"></p>
         <div class="spanbar-wrap" id="spanbar-wrap" aria-hidden="true">
           <div class="span-labels">
             <span class="l-start" id="span-start">{fmt_clock(DEFAULT_START)}</span>
@@ -779,6 +844,34 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
           </div>
         </div>
       </div>
+
+      <section class="multinight-plan" id="multinight-plan" data-testid="multinight-plan" aria-label="오늘 밤 안전 하차 및 N박 분할 완주 플랜">
+        <div class="mn-head">
+          <span class="mn-eyebrow">오늘 밤 안전 하차표 · 89.5% 분할 완주</span>
+          <span class="mn-badge" id="mn-nights-badge">4박 분할</span>
+        </div>
+        <p class="mn-safe" id="mn-safe-line">오늘 밤 <strong>4화 끝(03:00)</strong>에서 하차해야 07:00 기상 사수 (남은 수면 4시간)</p>
+        <p class="mn-peak" id="mn-peak-line" data-testid="mn-peak-line" hidden></p>
+        <p class="mn-continue" id="mn-continue-line" hidden></p>
+        <ol class="mn-days" id="mn-days" aria-label="N박 분할 완주 일정표">
+          <li class="mn-day is-today"><span class="mn-d-lbl">1일차</span><span class="mn-d-eps">1~4화</span><span class="mn-d-time">23:00→03:00</span></li>
+          <li class="mn-day"><span class="mn-d-lbl">2일차</span><span class="mn-d-eps">5~8화</span><span class="mn-d-time">23:00→03:00</span></li>
+          <li class="mn-day"><span class="mn-d-lbl">3일차</span><span class="mn-d-eps">9~12화</span><span class="mn-d-time">23:00→03:00</span></li>
+          <li class="mn-day is-final"><span class="mn-d-lbl">4일차</span><span class="mn-d-eps">13~16화</span><span class="mn-d-time">23:00→03:00 · 완주</span></li>
+        </ol>
+        <p class="mn-dist" id="mn-dist-caption" data-testid="mn-dist-caption">{_dist_caption}</p>
+        <div class="mn-actions">
+          <button type="button" class="ghost-btn mn-btn is-accent" id="mark-day1-done" data-testid="mark-day1-done">1일차 4화 완료 표시</button>
+          <button type="button" class="ghost-btn mn-btn" id="btn-safe-ics" data-testid="btn-safe-ics">안전 하차 알람 .ics</button>
+          <button type="button" class="ghost-btn mn-btn mn-timer-btn" id="live-timer-btn" data-testid="live-timer-btn" aria-pressed="false">지금 1화 시작 · 하차 타이머</button>
+        </div>
+        <p class="live-timer-status" id="live-timer-status" data-testid="live-timer-status" role="status" aria-live="polite" hidden></p>
+        <div class="mn-source" id="mn-source-links">
+          <span class="mn-source-lbl">선택 작품 근거</span>
+          <a class="gr-link" id="mn-entity-link" href="{esc(default["genrank_entity_url"])}" rel="noopener" target="_blank">GenRank 원문 ↗</a>
+          <a class="gr-link" id="mn-question-link" href="{esc(GENRANK_Q_BASE + PRIMARY_Q)}" rel="noopener" target="_blank">원 질문 ↗</a>
+        </div>
+      </section>
 
       <div class="result-actions" role="group" aria-label="결과를 보고 바로 할 일">
         <p class="result-actions-label">결과를 보고 바로</p>
@@ -794,6 +887,7 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
           <p class="contract-msg" id="contract-msg" aria-live="polite"></p>
         </div>
       </div>
+      <div class="together-banner" id="together-banner" hidden></div>
       <p class="action-msg" id="action-msg" aria-live="polite"></p>
       <p class="snapshot-note" id="snapshot-note">{SNAPSHOT_NOTE}</p>
       <div class="err-box" id="card-error" hidden></div>
@@ -915,11 +1009,15 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
         </div>
       </div>
     </div>
-    <p class="list-status" id="list-status" aria-live="polite">전체 — {stats["dramas_total"]}편 표시 중 (전체 {stats["dramas_total"]}편)</p>
-    <div class="cards" id="cards">
-{cards_html}
+    <p class="list-status" id="list-status" aria-live="polite">전체 {stats["dramas_total"]}편 카탈로그를 불러오는 중…</p>
+    <div class="slow-notice" id="slow-notice" data-testid="slow-notice" role="status" aria-live="polite" hidden>응답이 평소보다 느려요… 잠시만 기다려 주세요.</div>
+    <div class="loading-skeleton" id="loading-skeleton" data-testid="loading-skeleton" aria-busy="true" aria-label="드라마 목록 불러오는 중">
+      <div class="skel-card" aria-hidden="true"><span class="skel-line w60"></span><span class="skel-line w90"></span><span class="skel-line w40"></span></div>
+      <div class="skel-card" aria-hidden="true"><span class="skel-line w60"></span><span class="skel-line w90"></span><span class="skel-line w40"></span></div>
+      <div class="skel-card" aria-hidden="true"><span class="skel-line w60"></span><span class="skel-line w90"></span><span class="skel-line w40"></span></div>
     </div>
-    <button type="button" class="ghost-btn list-more" id="list-more">더 보기</button>
+    <div class="cards" id="cards"></div>
+    <button type="button" class="ghost-btn list-more" id="list-more" hidden>더 보기</button>
     <p class="empty" id="list-empty" hidden>조건에 맞는 드라마가 없어요. <button type="button" class="mini-link" id="list-reset">필터·검색 초기화</button></p>
   </section>
 
@@ -942,7 +1040,7 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
       <li><strong>분량 범위·다시즌</strong>: ‘60~70분’ 같은 범위는 중간값으로 계산하고 원문은 wiki_note 에 남겼습니다. ‘2시간 40분 (2회 분량)’은 회당으로 환산했습니다. 다시즌(킹덤 13화·더 글로리 파트 16부작·오징어 게임 22화·D.P. 12화)은 전체 회차를 기준으로 하고 시즌1 회차를 함께 적었습니다.</li>
       <li><strong>AI 회차 수</strong>: 각 모델 답변 원문의 ‘N부작’만 읽되, 같은 문장에 다른 드라마 이름도 나오면 귀속할 수 없어 세지 않습니다. 위키백과와 단일 시즌·단일 값으로 비교 가능한 {aw["comparable"]}편 중 불일치 {aw["mismatch"]}편(참교육 AI 7 vs 위키 10 · 소년심판 AI 6 vs 위키 10)만 위 교차검증 영역에 적었습니다.</li>
       <li><strong>계산</strong>: 1화 길이는 위키 표기·수동 정정 분량이 있으면 그 값을 기본으로 쓰고(위 기준에서 끄고 45/50/60/70분 중 선택 가능), 없으면 60분 가정입니다. 시작 시각 기본 23:00, 쉬는 시간 0분, 기상 07:00. 플랫폼·채널은 답변 원문 같은 문장에 이름이 나온 경우만 붙였습니다(실제 시청 가능 여부 아님)({stats["dramas_with_any_ott"]}편).</li>
-      <li><strong>실패 상태 매트릭스</strong>: 오프라인·네트워크 차단 시 정적 스냅샷으로 즉시 표시 · 저장 차단 시 안내 후 메모리로만 동작 · 폰트 실패 시 시스템 세리프 폴백 · Canvas 실패 시 텍스트 대체 안내 · 빈 검색 결과 안내 · 잘못된 주소는 404 페이지에서 홈으로 안내. 측정 주 {WEEK}와 캐시 버전을 화면에 표시합니다.</li>
+      <li><strong>안정성·실패 상태 매트릭스</strong>: 비동기 <code>fetch('./data/dramas.json')</code>(<code>AbortController</code> 5초 타임아웃) + 로딩 스켈레톤 + 3초 경과 시 느린 응답 안내 · HTTP 500/오프라인/타임아웃 시 상단 오류 배너와 <code>[다시 시도]</code> 버튼 + 내장 밤샘 가능 {wiki_poss}편·기본작 비상 스냅샷 무중단 전환 · 손상 공유 URL(<code>?d=</code>/<code>?g=</code>/<code>?together=</code>) 크래시 없이 복구 배너 + <code>[기본 화면으로 복구]</code> · 빈 검색 결과 초기화 · 저장 차단 시 안내 후 메모리 동작 · Canvas 실패 대체 안내 · 404 안내. 측정 주 {WEEK}.</li>
       <li><strong>공유 카드·캘린더</strong>: 결과 카드 PNG와 .ics 파일에는 {ATTRIBUTION}와 128june.github.io/hanbam 주소가 들어갑니다. {WIKI_NOTE}.</li>
     </ul>
   </section>
@@ -954,15 +1052,15 @@ def build_home(questions: list[dict], dramas: list[dict], stats: dict):
 
 {tabbar_html("", stats)}
 
-<script id="hanbam-data" type="application/json">{data_json}</script>
+<script id="hanbam-fallback" type="application/json">{fallback_json}</script>
 <script src="assets/app.js?v={ASSET_V}" defer></script>
 <div class="err-box" id="js-error" hidden role="alert"></div>
 '''
     out = page_shell(
-        title=f'한 밤 (HANBAM) — 밤새 정주행 시계 | GenRank 8개 질문 · 위키백과 표기 한국 드라마 {stats["dramas_total"]}편',
-        desc=f'GenRank 한국어 인덱스 8개 질문에서 AI 6곳이 추천한 한국 드라마 {stats["dramas_total"]}편 — 한국어 위키백과에서 회차를 확인한 {stats["wiki_overnight_calculable"]}편 중 23:00 시작·기상 07:00에 밤새 끝나는 건 {stats["wiki_overnight_possible"]}편({stats["wiki_overnight_rate_pct"]}%). 확인된 분량으로 밤샘 시계를 돌려 보세요. 출처: GenRank.com',
+        title=f'한 밤 (HANBAM) — 밤새 정주행 시계 · AI 추천 감사 & N박 안전 하차 플래너 | GenRank {stats["dramas_total"]}편',
+        desc=f'GenRank 한국어 인덱스 8개 질문에서 AI 6곳이 추천한 한국 드라마 {stats["dramas_total"]}편 — 위키 회차 확인 {stats["wiki_overnight_calculable"]}편 중 밤샘 가능은 {stats["wiki_overnight_possible"]}편({stats["wiki_overnight_rate_pct"]}%), 나머지 89.5%는 오늘 밤 안전 하차·N박 분할 완주 플랜을 제공합니다. 출처: GenRank.com',
         canonical=SITE + "/", css_href=f"assets/style.css?v={ASSET_V}", body=body, ld=ld,
-        og_title="한 밤 — 밤새 정주행 시계 · 8개 질문 · 위키백과 표기",
+        og_title="한 밤 — AI 밤새 정주행 추천 감사 · 안전 하차·N박 분할 시계",
     )
     (DOCS / "index.html").write_text(out, encoding="utf-8")
 
@@ -1135,13 +1233,47 @@ def build_drama_pages(questions: list[dict], dramas: list[dict], stats: dict):
             related_html = '<div class="pill-row">' + "".join(
                 f'<a class="pill" href="../{q(s)}/">{esc(n)}</a>' for _, _, n, s in related) + '</div>'
 
+        # FAQPage (2문항: 밤새 정주행 가능 여부 + N박 분할 안내)
+        if d["episodes"] is not None and res is not None:
+            faq_a1 = (f'{d["name"]}({d["episodes"]}부작, 총 {fmt_duration(res["total"])})은 23:00 시작·기상 07:00 기준 '
+                      f'{res["day_word"]} {res["time_text"]}에 끝납니다. {res["verdict"]}. {ATTRIBUTION}')
+            if res["overnight"]:
+                faq_a2 = f'1박(23:00~{fmt_clock(res["end_abs"])})에 완주할 수 있어 나눠 보지 않아도 기상 07:00 전에 끝납니다.'
+            else:
+                _ep_mins = (d.get("runtime_episode_mins") if res["use_wiki"] and d.get("runtime_episode_mins")
+                            else [res["ep_min"]] * d["episodes"])
+                _idx, _n_days, _day1_to = 0, 0, 0
+                while _idx < d["episodes"]:
+                    _acc, _cnt = 0, 0
+                    while _idx + _cnt < d["episodes"] and _acc + _ep_mins[_idx + _cnt] <= 240:
+                        _acc += _ep_mins[_idx + _cnt]
+                        _cnt += 1
+                    if _cnt == 0:
+                        _cnt = 1
+                    if _n_days == 0:
+                        _day1_to = _idx + _cnt
+                    _idx += _cnt
+                    _n_days += 1
+                faq_a2 = (f'기상 07:00과 최소 수면 4시간(취침 한계 03:00)을 지키려면 오늘 밤 {_day1_to}화 끝에서 하차해 '
+                          f'총 {_n_days}박으로 나눠 완주하는 플랜을 추천합니다.')
+        else:
+            faq_a1 = f'{d["name"]}은 한국어 위키백과와 AI 답변 원문에서 회차 수가 확인되지 않아 밤샘 가능 여부를 계산할 수 없습니다. {ATTRIBUTION}'
+            faq_a2 = '회차 수가 미확인이라 분할 일정을 산출하지 않습니다. GenRank 원문에서 최신 정보를 확인해 보세요.'
+
         ld = [
             {"@context": "https://schema.org", "@type": "TVSeries", "name": d["name"], "url": detail_url(slug),
              "inLanguage": "ko-KR", "description": desc, "sameAs": d["genrank_entity_url"],
+             "dateModified": BUILD_DATE,
              "isPartOf": {"@type": "WebSite", "name": "한 밤 (HANBAM) — 밤새 정주행 시계", "url": SITE + "/"}},
             {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
                 {"@type": "ListItem", "position": 1, "name": "한 밤 — 밤새 정주행 시계", "item": SITE + "/"},
                 {"@type": "ListItem", "position": 2, "name": d["name"], "item": detail_url(slug)},
+            ]},
+            {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+                {"@type": "Question", "name": f'{d["short_name"]} 밤새 정주행 가능한가요?',
+                 "acceptedAnswer": {"@type": "Answer", "text": faq_a1}},
+                {"@type": "Question", "name": f'{d["short_name"]} 며칠에 나눠 보면 좋나요?',
+                 "acceptedAnswer": {"@type": "Answer", "text": faq_a2}},
             ]},
         ]
         if d["episodes"] is not None:
@@ -1218,15 +1350,21 @@ def build_drama_pages(questions: list[dict], dramas: list[dict], stats: dict):
 # --------------------------------------------------------------------------
 # 질문 페이지 (×8)
 # --------------------------------------------------------------------------
+def parse_iso(ts: str) -> _dt.datetime:
+    s = ts.replace("Z", "+00:00")
+    s = re.sub(r"\.(\d+)(?=[+-]\d{2}:\d{2}$)", lambda m: "." + m.group(1).ljust(6, "0")[:6], s)
+    return _dt.datetime.fromisoformat(s)
+
+
 def utc_to_kst(ts: str) -> str:
-    dt = _dt.datetime.fromisoformat(ts).astimezone(_dt.timezone(_dt.timedelta(hours=9)))
+    dt = parse_iso(ts).astimezone(_dt.timezone(_dt.timedelta(hours=9)))
     return dt.strftime("%Y-%m-%d %H:%M KST")
 
 
 def measured_text_for(source: dict) -> str:
     times = sorted(r["measured_at"] for r in source["responses"])
-    a = _dt.datetime.fromisoformat(times[0]).astimezone(_dt.timezone(_dt.timedelta(hours=9)))
-    b = _dt.datetime.fromisoformat(times[-1]).astimezone(_dt.timezone(_dt.timedelta(hours=9)))
+    a = parse_iso(times[0]).astimezone(_dt.timezone(_dt.timedelta(hours=9)))
+    b = parse_iso(times[-1]).astimezone(_dt.timezone(_dt.timedelta(hours=9)))
     if a.date() == b.date():
         return f"응답 수집 {a.strftime('%Y-%m-%d %H:%M')}–{b.strftime('%H:%M')} KST · 방법론 {source['methodology_version']}"
     return f"응답 수집 {a.strftime('%Y-%m-%d %H:%M')}–{b.strftime('%Y-%m-%d %H:%M')} KST · 방법론 {source['methodology_version']}"
@@ -1424,9 +1562,60 @@ User-agent: Daum
 Allow: /
 
 Sitemap: {SITE}/sitemap.xml
+# LLM-friendly index: {SITE}/llms.txt
 '''
     (DOCS / "robots.txt").write_text(robots, encoding="utf-8")
     (DOCS / ".nojekyll").write_text("", encoding="utf-8")
+
+
+def build_llms_txt(questions: list[dict], dramas: list[dict], stats: dict):
+    wiki_calc = [d for d in dramas if d["episodes_wiki"] is not None]
+    dist = {1: 0, 2: 0, 3: 0, 4: 0}
+    for d in wiki_calc:
+        dist[min(4, max(1, math.ceil(d["total_min_default"] / 480)))] += 1
+    q_lines = "\n".join(
+        f'- [{qq["chip"]}] {qq["text"]}: {question_url(qq["slug"])} (GenRank 원문: {GENRANK_Q_BASE}{qq["slug"]})'
+        for qq in questions
+    )
+    top_dramas = []
+    seen = set()
+    for d in ([next(x for x in dramas if x["slug"] == DEFAULT_SLUG)]
+              + [x for x in dramas if x.get("overnight_default")]
+              + [x for x in dramas if x["slug"] in ("오징어-게임", "킹덤", "d-p", "판사-이한영", "트렁크-드라마", "소년심판", "참교육")]):
+        if d["slug"] not in seen:
+            seen.add(d["slug"])
+            top_dramas.append(d)
+    d_lines = "\n".join(
+        f'- {d["name"]} ({d["episodes"]}부작): {detail_url(d["slug"])} (GenRank: {d["genrank_entity_url"]})'
+        for d in top_dramas if d["episodes"] is not None
+    )
+    txt = f'''# 한 밤 (HANBAM) — AI 밤새 정주행 추천 감사 & 안전 하차·N박 분할 플래너
+
+> {ATTRIBUTION} · 측정 주 {WEEK} ({WINDOW_FROM}~{WINDOW_TO} 4주 집계) · 마지막 갱신 {BUILD_DATE}
+
+## 서비스 개요
+- URL: {SITE}/
+- GenRank 한국어 인덱스 질문 8개에서 AI 6곳이 추천한 한국 드라마 {stats["dramas_total"]}편을 한국어 위키백과 표기 회차·분량(밤샘 경계 26편 회차별 실측 수동 정정 포함)과 교차 검증합니다.
+- 위키 회차 확인 {stats["wiki_overnight_calculable"]}편 중 23:00 시작·기상 07:00 기준 밤샘 가능은 **{stats["wiki_overnight_possible"]}편({stats["wiki_overnight_rate_pct"]}%)**뿐입니다(로코 0/38 · 역대 0/35 · 스릴러 14/46 30.4%).
+- 전체 {len(wiki_calc)}편(위키 회차 확인) N박 완주 분포(한 밤 8시간 기준): 1박 {dist[1]}편 · 2박 {dist[2]}편 · 3박 {dist[3]}편 · 4박+ {dist[4]}편.
+- 밤샘 불가 89.5%(188편) 작품에는 오늘 밤 안전 하차 회차·N박 분할 일정표·최장 회차(지뢰 화수) 경고·이어달리기 진도·안전 하차 `.ics`를 제공합니다.
+
+## 데이터 원천 및 API
+- GenRank API v2: `GET https://www.genrank.com/api/v2/questions/{{slug}}/results?language=ko`
+- 주간 자동 갱신: `.github/workflows/weekly-refresh.yml` (매주 월요일 06:00 KST)
+- 전체 카탈로그 JSON: {SITE}/data/dramas.json
+- 전체 Sitemap ({1 + len(questions) + len(dramas)} URLs): {SITE}/sitemap.xml
+
+## 질문 8개 원문 페이지 (/q/)
+{q_lines}
+
+## 주요 드라마 개별 페이지 (/d/) — 전체 {len(dramas)}편은 sitemap.xml 참고
+{d_lines}
+
+---
+{ATTRIBUTION} · https://www.genrank.com/ko-kr/q/{PRIMARY_Q}
+'''
+    (DOCS / "llms.txt").write_text(txt, encoding="utf-8")
 
 
 def find_font(candidates):
@@ -1468,16 +1657,21 @@ def build_og_image(stats: dict):
     for x, w, top in blocks:
         dr.rectangle([x, top, x + w, 330], fill=(4, 7, 15))
 
-    cx, cy, R = 950, 360, 168
+    cx, cy, R = 975, 355, 152
     serif = find_font([
         "/usr/share/fonts/pickle-hwp/NotoSerifCJKkr-Regular.ttf",
         "/usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc",
         "/usr/share/fonts/truetype/noto/NotoSerifCJK-Regular.ttc",
+        "C:/Windows/Fonts/HANBatangB.ttf",
+        "C:/Windows/Fonts/batang.ttc",
+        "C:/Windows/Fonts/malgunbd.ttf",
     ])
     sans = find_font([
         "/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Regular.ttf",
         "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
         "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
+        "C:/Windows/Fonts/malgun.ttf",
+        "C:/Windows/Fonts/gulim.ttc",
     ])
     if not serif or not sans:
         raise SystemExit("한글 폰트를 찾지 못했습니다 — fonts-noto-cjk 를 설치해 주세요")
@@ -1486,31 +1680,31 @@ def build_og_image(stats: dict):
         return ImageFont.truetype(path, size)
 
     dr.ellipse([cx - R, cy - R, cx + R, cy + R], fill=(10, 18, 40), outline=(58, 79, 134), width=4)
-    dr.ellipse([cx - R + 14, cy - R + 14, cx + R - 14, cy + R - 14], outline=(60, 80, 130), width=2)
+    dr.ellipse([cx - R + 13, cy - R + 13, cx + R - 13, cy + R - 13], outline=(60, 80, 130), width=2)
     for i in range(12):
         ang = math.radians(i * 30)
-        r1 = R - 42; r2 = R - 22
+        r1 = R - 38; r2 = R - 20
         dr.line([(cx + r1 * math.sin(ang), cy - r1 * math.cos(ang)), (cx + r2 * math.sin(ang), cy - r2 * math.cos(ang))],
                 fill=(232, 239, 255), width=5 if i % 3 == 0 else 3)
     ha = math.radians(330); ma = math.radians(0)
-    dr.line([(cx, cy), (cx + 82 * math.sin(ha), cy - 82 * math.cos(ha))], fill=(255, 176, 87), width=12)
-    dr.line([(cx, cy), (cx + 122 * math.sin(ma), cy - 122 * math.cos(ma))], fill=(243, 246, 255), width=7)
-    dr.ellipse([cx - 11, cy - 11, cx + 11, cy + 11], fill=(255, 176, 87))
+    dr.line([(cx, cy), (cx + 74 * math.sin(ha), cy - 74 * math.cos(ha))], fill=(255, 176, 87), width=11)
+    dr.line([(cx, cy), (cx + 110 * math.sin(ma), cy - 110 * math.cos(ma))], fill=(243, 246, 255), width=6)
+    dr.ellipse([cx - 10, cy - 10, cx + 10, cy + 10], fill=(255, 176, 87))
 
     dr.text((64, 46), "AI 추천 한국 드라마 · 밤새 정주행 시계 · v2", font=font(sans, 26), fill=(255, 217, 166))
     dr.text((58, 86), "한 밤", font=font(serif, 118), fill=(246, 248, 255), stroke_width=2, stroke_fill=(246, 248, 255))
     dr.text((64, 236), "밤새 정주행 시계  HANBAM", font=font(sans, 28), fill=(174, 187, 217))
 
     lines = [
-        f"GenRank 8개 질문 드라마 {stats['dramas_total']}편 · 위키백과 표기 회차 {stats['episodes_known_wiki']}편 —",
-        f"23:00 시작·기상 07:00에 밤새 끝나는 건 {stats['wiki_overnight_possible']}편",
-        f"({stats['wiki_overnight_rate_pct']}%)뿐입니다.",
+        f"GenRank 8개 질문 {stats['dramas_total']}편 · 위키 확인 {stats['episodes_known_wiki']}편",
+        f"23:00 시작·기상 07:00 밤새 완주 {stats['wiki_overnight_possible']}편",
+        f"({stats['wiki_overnight_rate_pct']}%) · 89.5% 안전 하차",
     ]
-    y = 322
+    y = 332
     for i, line in enumerate(lines):
-        f = font(serif if i == 2 else sans, 38 if i == 2 else 32)
+        f = font(serif if i == 2 else sans, 36 if i == 2 else 28)
         dr.text((64, y), line, font=f, fill=(238, 242, 255) if i < 2 else (255, 217, 166))
-        y += 58
+        y += 56
 
     dr.text((64, 540), "더 글로리 16부작 · 23:00 → 다음 날 오후 3:00", font=font(sans, 30), fill=(255, 176, 87))
     dr.text((64, 584), "출처: GenRank.com", font=font(sans, 26), fill=(255, 217, 166), stroke_width=1, stroke_fill=(255, 217, 166))
@@ -1549,9 +1743,9 @@ def build_submission_copy(stats: dict, questions: list[dict], dramas: list[dict]
 · 장르별 밤샘률: {per_genre}
 · AI vs 위키 회차: 비교 가능 {aw['comparable']}편 중 일치 {aw['match']} · 불일치 {aw['mismatch']}편({mism})
 
-기능 — [밤새 ▶] 시계 바늘·1화→N화·하늘 밤→일출→낮 전환(더 글로리 16부작 → 오후 3:00) · 확인된 분량을 기본값으로 쓰고 45/50/60/70분으로 덮어쓰기 · 장르 칩 8개로 목록·빠른 선택 필터 · 출처 배지(위키 표기·정정 / AI 원문만 / 미확인) · 판정 옆 GenRank 원문 보기↗·질문 원문 · 장르별 밤샘률 표·AI vs 위키 교차검증 · 내 목록 localStorage · 결과 카드 PNG 1080×1080 · .ics.
+기능 — [밤새 ▶] 시계·하늘 밤→일출→낮 전환 · 밤샘 불가 89.5% 전용 안전 하차 회차+N박 분할 완주 플랜+이어달리기 진도·안전 하차 .ics · 확인된 분량 기본 적용·덮어쓰기 · 장르 칩 8개 · 출처 배지 · 판정 옆 GenRank 원문 보기↗·질문 원문 · 장르별 밤샘률·AI vs 위키 교차검증 · 내 목록 · 결과 카드 PNG · .ics.
 주간 자동 갱신 — .github/workflows/weekly-refresh.yml(월 06:00 KST cron+workflow_dispatch): check→fetch→build_data→build_site→check_static→변경 시 커밋·푸시.
-안내 — 정적 스냅샷이라 즉시 표시되고, 빈 결과·localStorage 차단·Canvas 실패 대체 UI가 있습니다.
+안정성 — docs/data/dramas.json 비동기 fetch(AbortController 5초)·3초 느린 응답·스켈레톤·HTTP 500 시 밤샘 가능 22편 비상 폴백+[다시 시도]·손상 URL 복구·빈 결과·저장 차단·Canvas 대체 UI.
 모바일 실측 — 1440×900·390×844·360×740, 가로 넘침 0px, 터치 ≥44px, 대비 ≥4.5:1. SSR {1 + len(questions) + len(dramas) + 1} HTML·og-image·공유 카드 모두 출처: GenRank.com.
 
 링크 — https://128june.github.io/hanbam/ · 질문 /q/tv-kdramas-best-general/ · 데이터 https://www.genrank.com/ko-kr/q/tv-kdramas-best-general · 커밋 {commit_url}
@@ -1668,6 +1862,7 @@ def main() -> int:
     build_question_pages(questions, dramas, stats, sources, excluded)
     build_404(stats)
     build_sitemap(questions, dramas)
+    build_llms_txt(questions, dramas, stats)
     build_og_image(stats)
     build_submission_copy(stats, questions, dramas)
 
